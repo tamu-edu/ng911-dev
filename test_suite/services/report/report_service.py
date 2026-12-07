@@ -10,7 +10,7 @@ import csv
 import os
 from datetime import datetime
 
-from docxtpl import DocxTemplate, RichText
+from docform import DocxTemplate, RichText
 
 from .format_types.reportlab_pdf import generate_pdf_with_reportlab
 from .format_types.html_report import generate_html_report
