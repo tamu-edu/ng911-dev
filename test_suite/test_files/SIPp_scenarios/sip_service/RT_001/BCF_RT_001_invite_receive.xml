@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+<!--
+
+  BCF stub: receive-only, mirrors the existing SIP_INVITE_RECEIVE.xml
+  convention used elsewhere in the framework (e.g. BCF_009) - no answer sent.
+
+-->
+<scenario name="RT_001_BCF_INVITE_RECEIVE">
+  <recv request="INVITE"></recv>
+</scenario>

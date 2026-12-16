@@ -1,0 +1,644 @@
+test_config:
+  conformance:
+    tests:
+      - name: "ESRP_024"
+        variations:
+          # Variation 1
+          - name: "ACK_for_2xx"
+            description: "Verify that ESRP sends the ACK received from Test System BCF to Test System CHFE"
+            interfaces:
+              - name: "IF_BCF_ESRP"
+                port_names: []
+              - name: "IF_CHFE_ESRP"
+                port_names: []
+            params:
+              messages:
+                # Test System CHFE
+                - action: "receive"
+                  id: "receive_chfe"
+                  prep_steps: []
+                  if_name: "IF_CHFE_ESRP"
+                  if_port_name: ""  # Optional
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""  # part after f.e. http://IP:PORT
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/CALLS/SIP_RECEIVE_basic_call_and_answer_with_RTP.xml",
+                    dependencies: [ "file.test_suite/test_files/SIPp_scenarios/CALLS/g711ulaw_rtp_stream.pcap" ],
+                    kwargs: {
+                    },
+                    save_response_as: "ESRP_024_var1_CHFE_response.log",
+                    save_log_as: "ESRP_024_var1_CHFE.log"
+                  }
+                  run_in_background: "True"
+                  next_action: "send_invite"
+
+                # Test System BCF
+                - action: "send"
+                  id: "send_invite"
+                  if_name: "IF_BCF_ESRP"
+                  if_port_name: ""  # Optional
+                  prep_steps:
+                    - method_name: "get_interface_address"
+                      kwargs:
+                        interface_name: "IF_BCF_ESRP"
+                      "save_result_as": "var.IF_BCF_ESRP"
+                    - method_name: "generate_identifier"
+                      kwargs: {
+                        identifier_type: "callid",
+                        fqdn: "var.IF_BCF_ESRP",
+                        set_default: "True"
+                      }
+                      save_result_as: "var.callid"
+                    - method_name: "generate_identifier"
+                      kwargs: {
+                        identifier_type: "incidentid",
+                        fqdn: "var.IF_BCF_ESRP",
+                        set_default: "True"
+                      }
+                      save_result_as: "var.incidentid"
+                    - "method_name": "replace_string_in_file"
+                      "kwargs":
+                        "input_file": "file.test_suite/test_files/SIPp_scenarios/CALLS/SIP_basic_call_with_RTP.xml"
+                        "param_name": "urn:emergency:uid:callid:123ABCdefg123ABCdefg123ABCdefg12:test.com"
+                        "value": "var.callid"
+                        "output_file": "file./tmp/ESRP_024/SIP_basic_call_with_RTP.xml"
+                    - "method_name": "replace_string_in_file"
+                      "kwargs":
+                        "input_file": "file./tmp/ESRP_024/SIP_basic_call_with_RTP.xml"
+                        "param_name": "urn:emergency:uid:incidentid:123ABCdefg123ABCdefg123ABCdefg12:test.com"
+                        "value": "var.incidentid"
+                        "output_file": "file./tmp/ESRP_024/SIP_basic_call_with_RTP.xml"
+                    - "method_name": "get_first_file_line_containing_text"
+                      "kwargs":
+                        "path": "file.test_suite/test_files/SIPp_scenarios/CALLS/SIP_RECEIVE_basic_call_and_answer_with_RTP.xml"
+                        "text": "Contact:"
+                      "save_result_as": "var.contact_header"
+                    - "method_name": "extract_text_between"
+                      "kwargs":
+                        "text": "var.contact_header"
+                        "start": "<"
+                        "end": ">"
+                      "output_file": "/tmp/ESRP_024/contact_header_value"
+                    - method_name: "get_interface_address"
+                      kwargs:
+                        interface_name: "IF_CHFE_ESRP"
+                      "save_result_as": "var.IF_CHFE_ESRP"
+                    - method_name: "get_interface_port_number"
+                      kwargs:
+                        interface_name: "IF_CHFE_ESRP"
+                        protocol: "SIP"
+                      "save_result_as": "var.IF_CHFE_ESRP_SIP_PORT"
+                    - "method_name": "replace_string_in_file"
+                      "kwargs":
+                        "input_file": "file./tmp/ESRP_024/contact_header_value"
+                        "param_name": "[local_ip]"
+                        "value": "var.IF_CHFE_ESRP"
+                        "output_file": "file./tmp/ESRP_024/contact_header_value"
+                    - "method_name": "replace_string_in_file"
+                      "kwargs":
+                        "input_file": "file./tmp/ESRP_024/contact_header_value"
+                        "param_name": "[local_port]"
+                        "value": "var.IF_CHFE_ESRP_SIP_PORT"
+                        "output_file": "file./tmp/ESRP_024/contact_header_value"
+                    - method_name: "get_file_string_content"
+                      kwargs:
+                        path: "file./tmp/ESRP_024/contact_header_value"
+                      save_result_as: "var.contact_header_value"
+                    - method_name: "generate_str"
+                      kwargs:
+                        string_to_modify: "ACK {0} SIP/2.0"
+                        variables: "list.[var.contact_header_value,]"
+                      save_result_as: "var.ack_request_uri"
+                    - "method_name": "replace_string_in_file"
+                      "kwargs":
+                        "input_file": "file./tmp/ESRP_024/SIP_basic_call_with_RTP.xml"
+                        "param_name": "ACK urn:service:sos SIP/2.0"
+                        "value": "var.ack_request_uri"
+                        "output_file": "file./tmp/ESRP_024/SIP_basic_call_with_RTP.xml"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""  # part after f.e. http://IP:PORT
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file./tmp/ESRP_024/SIP_basic_call_with_RTP.xml",
+                    dependencies: [ "file.test_suite/test_files/SIPp_scenarios/CALLS/g711ulaw_rtp_stream.pcap" ],
+                    kwargs: {},
+                    save_response_as: "ESRP_024_var1_response.log",
+                    save_log_as: "ESRP_024_var1.log"
+                  }
+                  run_in_background: "False"
+
+            filtering_options: # optional
+              - message_type: "stimulus" # stimulus/output/other
+                src_interface: "IF_BCF_ESRP"
+                dst_interface: "IF_ESRP_BCF"
+                sip_method: "ACK" #  leave empty if not needed
+                http_request_method: "" #  leave empty if not needed
+                response_status_code: "" #  leave empty if not needed
+                header_contains: ""
+                body_contains: ""
+              - message_type: "output" # stimulus/output/other
+                src_interface: "IF_ESRP_CHFE"
+                dst_interface: "IF_CHFE_ESRP"
+                sip_method: "ACK" #  leave empty if not needed
+                http_request_method: "" #  leave empty if not needed
+                response_status_code: "" #  leave empty if not needed
+                header_contains: ""
+                body_contains: ""
+
+          # Variation 2
+          - name: "Late_offer"
+            description: "Verify that ESRP sends this ACK to Test System CHFE with the SDP body"
+            interfaces:
+              - name: "IF_BCF_ESRP"
+                port_names: []
+              - name: "IF_CHFE_ESRP"
+                port_names: []
+            params:
+              messages:
+                # Test System CHFE
+                - action: "receive"
+                  id: "receive_chfe"
+                  prep_steps: []
+                  if_name: "IF_CHFE_ESRP"
+                  if_port_name: ""  # Optional
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""  # part after f.e. http://IP:PORT
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/CALLS/SIP_RECEIVE_basic_call_and_answer_late_offer.xml",
+                    kwargs: {
+                    },
+                    save_response_as: "ESRP_024_var2_CHFE_response.log",
+                    save_log_as: "ESRP_024_var2_CHFE.log"
+                  }
+                  run_in_background: "True"
+                  next_action: "send_invite"
+
+                # Test System BCF
+                - action: "send"
+                  id: "send_invite"
+                  if_name: "IF_BCF_ESRP"
+                  if_port_name: ""  # Optional
+                  prep_steps:
+                    - method_name: "get_interface_address"
+                      kwargs:
+                        interface_name: "IF_BCF_ESRP"
+                      "save_result_as": "var.IF_BCF_ESRP"
+                    - method_name: "generate_identifier"
+                      kwargs: {
+                        identifier_type: "callid",
+                        fqdn: "var.IF_BCF_ESRP",
+                        set_default: "True"
+                      }
+                      save_result_as: "var.callid"
+                    - method_name: "generate_identifier"
+                      kwargs: {
+                        identifier_type: "incidentid",
+                        fqdn: "var.IF_BCF_ESRP",
+                        set_default: "True"
+                      }
+                      save_result_as: "var.incidentid"
+                    - "method_name": "replace_string_in_file"
+                      "kwargs":
+                        "input_file": "file.test_suite/test_files/SIPp_scenarios/CALLS/SIP_basic_call_late_offer.xml"
+                        "param_name": "urn:emergency:uid:callid:123ABCdefg123ABCdefg123ABCdefg12:test.com"
+                        "value": "var.callid"
+                        "output_file": "file./tmp/ESRP_024/SIP_basic_call_late_offer.xml"
+                    - "method_name": "replace_string_in_file"
+                      "kwargs":
+                        "input_file": "file./tmp/ESRP_024/SIP_basic_call_late_offer.xml"
+                        "param_name": "urn:emergency:uid:incidentid:123ABCdefg123ABCdefg123ABCdefg12:test.com"
+                        "value": "var.incidentid"
+                        "output_file": "file./tmp/ESRP_024/SIP_basic_call_late_offer.xml"
+                    - "method_name": "get_first_file_line_containing_text"
+                      "kwargs":
+                        "path": "file.test_suite/test_files/SIPp_scenarios/CALLS/SIP_RECEIVE_basic_call_and_answer_late_offer.xml"
+                        "text": "Contact:"
+                      "save_result_as": "var.contact_header"
+                    - "method_name": "extract_text_between"
+                      "kwargs":
+                        "text": "var.contact_header"
+                        "start": "<"
+                        "end": ">"
+                      "output_file": "/tmp/ESRP_024/contact_header_value"
+                    - method_name: "get_interface_address"
+                      kwargs:
+                        interface_name: "IF_CHFE_ESRP"
+                      "save_result_as": "var.IF_CHFE_ESRP"
+                    - method_name: "get_interface_port_number"
+                      kwargs:
+                        interface_name: "IF_CHFE_ESRP"
+                        protocol: "SIP"
+                      "save_result_as": "var.IF_CHFE_ESRP_SIP_PORT"
+                    - "method_name": "replace_string_in_file"
+                      "kwargs":
+                        "input_file": "file./tmp/ESRP_024/contact_header_value"
+                        "param_name": "[local_ip]"
+                        "value": "var.IF_CHFE_ESRP"
+                        "output_file": "file./tmp/ESRP_024/contact_header_value"
+                    - "method_name": "replace_string_in_file"
+                      "kwargs":
+                        "input_file": "file./tmp/ESRP_024/contact_header_value"
+                        "param_name": "[local_port]"
+                        "value": "var.IF_CHFE_ESRP_SIP_PORT"
+                        "output_file": "file./tmp/ESRP_024/contact_header_value"
+                    - method_name: "get_file_string_content"
+                      kwargs:
+                        path: "file./tmp/ESRP_024/contact_header_value"
+                      save_result_as: "var.contact_header_value"
+                    - method_name: "generate_str"
+                      kwargs:
+                        string_to_modify: "ACK {0} SIP/2.0"
+                        variables: "list.[var.contact_header_value,]"
+                      save_result_as: "var.ack_request_uri"
+                    - "method_name": "replace_string_in_file"
+                      "kwargs":
+                        "input_file": "file./tmp/ESRP_024/SIP_basic_call_late_offer.xml"
+                        "param_name": "ACK urn:service:sos SIP/2.0"
+                        "value": "var.ack_request_uri"
+                        "output_file": "file./tmp/ESRP_024/SIP_basic_call_late_offer.xml"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""  # part after f.e. http://IP:PORT
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file./tmp/ESRP_024/SIP_basic_call_late_offer.xml",
+                    kwargs: {},
+                    save_response_as: "ESRP_024_var2_response.log",
+                    save_log_as: "ESRP_024_var2.log"
+                  }
+                  run_in_background: "False"
+
+            filtering_options: # optional
+              - message_type: "stimulus" # stimulus/output/other
+                src_interface: "IF_BCF_ESRP"
+                dst_interface: "IF_ESRP_BCF"
+                sip_method: "ACK" #  leave empty if not needed
+                http_request_method: "" #  leave empty if not needed
+                response_status_code: "" #  leave empty if not needed
+                header_contains: ""
+                body_contains: ""
+              - message_type: "output" # stimulus/output/other
+                src_interface: "IF_ESRP_CHFE"
+                dst_interface: "IF_CHFE_ESRP"
+                sip_method: "ACK" #  leave empty if not needed
+                http_request_method: "" #  leave empty if not needed
+                response_status_code: "" #  leave empty if not needed
+                header_contains: ""
+                body_contains: ""
+
+          # Variation 3
+          - name: "re_INVITE_and_BYE"
+            description: "Verify that ESRP sends the ACK for 200 OK after re-INVITE and no ACK is sent for the 200 OK to BYE"
+            interfaces:
+              - name: "IF_BCF_ESRP"
+                port_names: []
+              - name: "IF_CHFE_ESRP"
+                port_names: []
+            params:
+              messages:
+                # Test System CHFE
+                - action: "receive"
+                  id: "receive_chfe"
+                  prep_steps: []
+                  if_name: "IF_CHFE_ESRP"
+                  if_port_name: ""  # Optional
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""  # part after f.e. http://IP:PORT
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/SIP_RECEIVE/SIP_ReINVITE_BYE_RECEIVE.xml",
+                    kwargs: {
+                    },
+                    save_response_as: "ESRP_024_var3_CHFE_response.log",
+                    save_log_as: "ESRP_024_var3_CHFE.log"
+                  }
+                  run_in_background: "True"
+                  next_action: "send_invite"
+
+                # Test System BCF
+                - action: "send"
+                  id: "send_invite"
+                  if_name: "IF_BCF_ESRP"
+                  if_port_name: ""  # Optional
+                  prep_steps:
+                    - method_name: "get_interface_address"
+                      kwargs:
+                        interface_name: "IF_BCF_ESRP"
+                      "save_result_as": "var.IF_BCF_ESRP"
+                    - method_name: "generate_identifier"
+                      kwargs: {
+                        identifier_type: "callid",
+                        fqdn: "var.IF_BCF_ESRP",
+                        set_default: "True"
+                      }
+                      save_result_as: "var.callid"
+                    - method_name: "generate_identifier"
+                      kwargs: {
+                        identifier_type: "incidentid",
+                        fqdn: "var.IF_BCF_ESRP",
+                        set_default: "True"
+                      }
+                      save_result_as: "var.incidentid"
+                    - "method_name": "replace_string_in_file"
+                      "kwargs":
+                        "input_file": "file.test_suite/test_files/SIPp_scenarios/SIP_INVITE/SIP_INVITE_ReINVITE_BYE.xml"
+                        "param_name": "urn:emergency:uid:callid:123ABCdefg123ABCdefg123ABCdefg12:test.com"
+                        "value": "var.callid"
+                        "output_file": "file./tmp/ESRP_024/SIP_INVITE_ReINVITE_BYE.xml"
+                    - "method_name": "replace_string_in_file"
+                      "kwargs":
+                        "input_file": "file./tmp/ESRP_024/SIP_INVITE_ReINVITE_BYE.xml"
+                        "param_name": "urn:emergency:uid:incidentid:123ABCdefg123ABCdefg123ABCdefg12:test.com"
+                        "value": "var.incidentid"
+                        "output_file": "file./tmp/ESRP_024/SIP_INVITE_ReINVITE_BYE.xml"
+                    - "method_name": "get_first_file_line_containing_text"
+                      "kwargs":
+                        "path": "file.test_suite/test_files/SIPp_scenarios/SIP_RECEIVE/SIP_ReINVITE_BYE_RECEIVE.xml"
+                        "text": "Contact:"
+                      "save_result_as": "var.contact_header"
+                    - "method_name": "extract_text_between"
+                      "kwargs":
+                        "text": "var.contact_header"
+                        "start": "<"
+                        "end": ">"
+                      "output_file": "/tmp/ESRP_024/contact_header_value"
+                    - method_name: "get_interface_address"
+                      kwargs:
+                        interface_name: "IF_CHFE_ESRP"
+                      "save_result_as": "var.IF_CHFE_ESRP"
+                    - method_name: "get_interface_port_number"
+                      kwargs:
+                        interface_name: "IF_CHFE_ESRP"
+                        protocol: "SIP"
+                      "save_result_as": "var.IF_CHFE_ESRP_SIP_PORT"
+                    - "method_name": "replace_string_in_file"
+                      "kwargs":
+                        "input_file": "file./tmp/ESRP_024/contact_header_value"
+                        "param_name": "[local_ip]"
+                        "value": "var.IF_CHFE_ESRP"
+                        "output_file": "file./tmp/ESRP_024/contact_header_value"
+                    - "method_name": "replace_string_in_file"
+                      "kwargs":
+                        "input_file": "file./tmp/ESRP_024/contact_header_value"
+                        "param_name": "[local_port]"
+                        "value": "var.IF_CHFE_ESRP_SIP_PORT"
+                        "output_file": "file./tmp/ESRP_024/contact_header_value"
+                    - method_name: "get_file_string_content"
+                      kwargs:
+                        path: "file./tmp/ESRP_024/contact_header_value"
+                      save_result_as: "var.contact_header_value"
+                    - method_name: "generate_str"
+                      kwargs:
+                        string_to_modify: "ACK {0} SIP/2.0"
+                        variables: "list.[var.contact_header_value,]"
+                      save_result_as: "var.ack_request_uri"
+                    - "method_name": "replace_string_in_file"
+                      "kwargs":
+                        "input_file": "file./tmp/ESRP_024/SIP_INVITE_ReINVITE_BYE.xml"
+                        "param_name": "ACK urn:service:sos SIP/2.0"
+                        "value": "var.ack_request_uri"
+                        "output_file": "file./tmp/ESRP_024/SIP_INVITE_ReINVITE_BYE.xml"
+
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""  # part after f.e. http://IP:PORT
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file./tmp/ESRP_024/SIP_INVITE_ReINVITE_BYE.xml",
+                    kwargs: {},
+                    save_response_as: "ESRP_024_var3_response.log",
+                    save_log_as: "ESRP_024_var3.log"
+                  }
+                  run_in_background: "False"
+
+            filtering_options: # optional
+              - message_type: "stimulus" # stimulus/output/other
+                src_interface: "IF_BCF_ESRP"
+                dst_interface: "IF_ESRP_BCF"
+                sip_method: "ACK" #  leave empty if not needed
+                http_request_method: "" #  leave empty if not needed
+                response_status_code: "" #  leave empty if not needed
+                header_contains: ""
+                body_contains: ""
+              - message_type: "output" # stimulus/output/other
+                src_interface: "IF_ESRP_CHFE"
+                dst_interface: "IF_CHFE_ESRP"
+                sip_method: "ACK" #  leave empty if not needed
+                http_request_method: "" #  leave empty if not needed
+                response_status_code: "" #  leave empty if not needed
+                header_contains: ""
+                body_contains: ""
+
+          # Variation 4
+          - name: "CANCEL_ACK_for_487"
+            description: "Verify that ESRP generates its own ACK for 487 Request Terminated and does not forward the ACK received from Test System BCF."
+            interfaces:
+              - name: "IF_BCF_ESRP"
+                port_names: []
+              - name: "IF_CHFE_ESRP"
+                port_names: []
+            params:
+              messages:
+                # Test System CHFE
+                - action: "receive"
+                  id: "receive_chfe"
+                  prep_steps: []
+                  if_name: "IF_CHFE_ESRP"
+                  if_port_name: ""  # Optional
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""  # part after f.e. http://IP:PORT
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/ESRP_024/SIP_INVITE_RECEIVE_CANCEL_487.xml",
+                    kwargs: {
+                    },
+                    save_response_as: "ESRP_024_var4_CHFE_response.log",
+                    save_log_as: "ESRP_024_var4_CHFE.log"
+                  }
+                  run_in_background: "True"
+                  next_action: "send_invite"
+
+                # Test System BCF
+                - action: "send"
+                  id: "send_invite"
+                  if_name: "IF_BCF_ESRP"
+                  if_port_name: ""  # Optional
+                  prep_steps:
+                    - method_name: "get_interface_address"
+                      kwargs:
+                        interface_name: "IF_BCF_ESRP"
+                      "save_result_as": "var.IF_BCF_ESRP"
+                    - method_name: "generate_identifier"
+                      kwargs: {
+                        identifier_type: "callid",
+                        fqdn: "var.IF_BCF_ESRP",
+                        set_default: "True"
+                      }
+                      save_result_as: "var.callid"
+                    - method_name: "generate_identifier"
+                      kwargs: {
+                        identifier_type: "incidentid",
+                        fqdn: "var.IF_BCF_ESRP",
+                        set_default: "True"
+                      }
+                      save_result_as: "var.incidentid"
+                    - "method_name": "replace_string_in_file"
+                      "kwargs":
+                        "input_file": "file.test_suite/test_files/SIPp_scenarios/SIP_INVITE/SIP_INVITE_with_CANCEL_ACK_487.xml"
+                        "param_name": "urn:emergency:uid:callid:123ABCdefg123ABCdefg123ABCdefg12:test.com"
+                        "value": "var.callid"
+                        "output_file": "file./tmp/ESRP_024/SIP_INVITE_with_CANCEL_ACK_487.xml"
+                    - "method_name": "replace_string_in_file"
+                      "kwargs":
+                        "input_file": "file./tmp/ESRP_024/SIP_INVITE_with_CANCEL_ACK_487.xml"
+                        "param_name": "urn:emergency:uid:incidentid:123ABCdefg123ABCdefg123ABCdefg12:test.com"
+                        "value": "var.incidentid"
+                        "output_file": "file./tmp/ESRP_024/SIP_INVITE_with_CANCEL_ACK_487.xml"
+
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""  # part after f.e. http://IP:PORT
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file./tmp/ESRP_024/SIP_INVITE_with_CANCEL_ACK_487.xml",
+                    kwargs: {},
+                    save_response_as: "ESRP_024_var4_response.log",
+                    save_log_as: "ESRP_024_var4.log"
+                  }
+                  run_in_background: "False"
+
+            filtering_options: # optional
+              - message_type: "stimulus" # stimulus/output/other
+                src_interface: "IF_BCF_ESRP"
+                dst_interface: "IF_ESRP_BCF"
+                sip_method: "INVITE" #  leave empty if not needed
+                http_request_method: "" #  leave empty if not needed
+                response_status_code: "487" #  leave empty if not needed
+                header_contains: ""
+                body_contains: ""
+              - message_type: "output" # stimulus/output/other
+                src_interface: "IF_ESRP_CHFE"
+                dst_interface: "IF_CHFE_ESRP"
+                sip_method: "ACK" #  leave empty if not needed
+                http_request_method: "" #  leave empty if not needed
+                response_status_code: "" #  leave empty if not needed
+                header_contains: ""
+                body_contains: ""
+
+          # Variation 5
+          - name: "Busy_ACK_for_486_and_600"
+            description: "Verify that ESRP sends its own ACK for 486 Busy Here and does not forward the ACK received from BCF for 600 Busy Everywhere"
+            interfaces:
+              - name: "IF_BCF_ESRP"
+                port_names: []
+              - name: "IF_CHFE_ESRP"
+                port_names: []
+            params:
+              messages:
+                # Test System CHFE
+                - action: "receive"
+                  id: "receive_chfe"
+                  prep_steps: []
+                  if_name: "IF_CHFE_ESRP"
+                  if_port_name: ""  # Optional
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""  # part after f.e. http://IP:PORT
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/SIP_RECEIVE/SIP_INVITE_RECEIVE_486_Busy.xml",
+                    kwargs: {
+                    },
+                    save_response_as: "ESRP_024_var5_ESRP_response.log",
+                    save_log_as: "ESRP_024_var5_ESRP.log"
+                  }
+                  run_in_background: "True"
+                  next_action: "send_invite"
+
+                # Test System BCF
+                - action: "send"
+                  id: "send_invite"
+                  if_name: "IF_BCF_ESRP"
+                  if_port_name: ""  # Optional
+                  prep_steps:
+                    - method_name: "get_interface_address"
+                      kwargs:
+                        interface_name: "IF_BCF_ESRP"
+                      "save_result_as": "var.IF_BCF_ESRP"
+                    - method_name: "generate_identifier"
+                      kwargs: {
+                        identifier_type: "callid",
+                        fqdn: "var.IF_BCF_ESRP",
+                        set_default: "True"
+                      }
+                      save_result_as: "var.callid"
+                    - method_name: "generate_identifier"
+                      kwargs: {
+                        identifier_type: "incidentid",
+                        fqdn: "var.IF_BCF_ESRP",
+                        set_default: "True"
+                      }
+                      save_result_as: "var.incidentid"
+                    - "method_name": "replace_string_in_file"
+                      "kwargs":
+                        "input_file": "file.test_suite/test_files/SIPp_scenarios/SIP_INVITE/SIP_INVITE_busy_from_BCF.xml"
+                        "param_name": "urn:emergency:uid:callid:123ABCdefg123ABCdefg123ABCdefg12:test.com"
+                        "value": "var.callid"
+                        "output_file": "file./tmp/ESRP_024/SIP_INVITE_busy_from_BCF.xml"
+                    - "method_name": "replace_string_in_file"
+                      "kwargs":
+                        "input_file": "file./tmp/ESRP_024/SIP_INVITE_busy_from_BCF.xml"
+                        "param_name": "urn:emergency:uid:incidentid:123ABCdefg123ABCdefg123ABCdefg12:test.com"
+                        "value": "var.incidentid"
+                        "output_file": "file./tmp/ESRP_024/SIP_INVITE_busy_from_BCF.xml"
+
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""  # part after f.e. http://IP:PORT
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file./tmp/ESRP_024/SIP_INVITE_busy_from_BCF.xml",
+                    kwargs: {},
+                    save_response_as: "ESRP_024_var5_response.log",
+                    save_log_as: "ESRP_024_var5.log"
+                  }
+                  run_in_background: "False"
+
+            filtering_options: # optional
+              - message_type: "stimulus" # stimulus/output/other
+                src_interface: "IF_BCF_ESRP"
+                dst_interface: "IF_ESRP_BCF"
+                sip_method: "INVITE" #  leave empty if not needed
+                http_request_method: "" #  leave empty if not needed
+                response_status_code: "600" #  leave empty if not needed
+                header_contains: ""
+                body_contains: ""
+              - message_type: "output" # stimulus/output/other
+                src_interface: "IF_ESRP_CHFE"
+                dst_interface: "IF_CHFE_ESRP"
+                sip_method: "ACK" #  leave empty if not needed
+                http_request_method: "" #  leave empty if not needed
+                response_status_code: "" #  leave empty if not needed
+                header_contains: ""
+                body_contains: ""
+
+        requirements:
+          - name: "RQ_ESRP_180"
+            variations: ["all"]

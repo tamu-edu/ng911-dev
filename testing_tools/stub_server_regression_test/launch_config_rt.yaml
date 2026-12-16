@@ -1,0 +1,45 @@
+launch_config:
+  output_folder: "results/rt_001/"
+  global_config:
+    lab_info: "templates/lab_configs/lab__info.yaml"
+    type: "conformance"
+    report_files:
+      prefix: "RT"
+      suffix: "regression"
+      output_folder_path: ""
+      detailed_view: true
+      types: []
+    id_summary:
+      eng_name: "Nemsh"
+      supplier:
+        name: "Nemsh"
+        addr_line_1: "1"
+        addr_line_2: "2"
+        city: "Web"
+        state: "Internet"
+        country: "Earth"
+        zip: "001001"
+        url: "www"
+      test_env:
+        ixit_id: "11111"
+        test_method: "test_method"
+        test_period_start: "31.08.2026"
+        test_period_end: "31.08.2026"
+        log_ref: "123412"
+        log_ret_date: "1234124"
+    log:
+      level: "DEBUG"
+      output_file: "RT_001_logger.log"
+      dev_mode: true
+    comments: []
+  tests:
+    - iut:
+        type: "RT"
+        name: "STUB_SERVER_REGRESSION_HARNESS"
+        version: "0.0.0.1"
+        date_of_receipt: "31.08.2026"
+        location: "Home"
+        cs_id: "RT001"
+        cs_static_conform: false
+      lab_config: "templates/artem_env/lab_config_rt.yaml"
+      requirements: ["RQ_RT_001"]

@@ -1,0 +1,18 @@
+{
+  "policyOwner": "agency.test.example",
+  "policyType": "OriginationRoutePolicy",
+  "policyQueueName": "POLICY_QUEUE_NAME",
+  "policyRules": [
+    {
+      "description": "Default route to DOWNSTREAM_SIP_URI",
+      "id": "R01",
+      "priority": 0,
+      "actions": [
+        {
+          "actionType": "RouteAction",
+          "recipientUri": "sip:DOWNSTREAM_SIP_URI"
+        }
+      ]
+    }
+  ]
+}

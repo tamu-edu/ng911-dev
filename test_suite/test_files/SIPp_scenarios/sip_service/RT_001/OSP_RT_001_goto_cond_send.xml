@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+<scenario name="RT_001_OSP_GOTO_COND_SEND">
+  <send>
+    <![CDATA[
+
+      MESSAGE sip:bcf@[remote_ip]:[remote_port] SIP/2.0
+      Via: SIP/2.0/[transport] [local_ip]:[local_port];branch=[branch]
+      From: "RT_001 OSP stub" <sip:osp@[local_ip]:[local_port]>;tag=[call_number]
+      To: <sip:bcf@[remote_ip]:[remote_port]>
+      Call-ID: [call_id]
+      CSeq: 1 MESSAGE
+      Contact: <sip:osp@[local_ip]:[local_port]>
+      Max-Forwards: 70
+      Content-Length: 0
+
+    ]]>
+  </send>
+
+  <goto ref="after_skip" test="0"/>
+
+  <send>
+    <![CDATA[
+
+      MESSAGE sip:bcf@[remote_ip]:[remote_port] SIP/2.0
+      Via: SIP/2.0/[transport] [local_ip]:[local_port];branch=[branch]
+      From: "RT_001 OSP stub" <sip:osp@[local_ip]:[local_port]>;tag=[call_number]
+      To: <sip:bcf@[remote_ip]:[remote_port]>
+      Call-ID: [call_id]
+      CSeq: 2 MESSAGE
+      Contact: <sip:osp@[local_ip]:[local_port]>
+      Max-Forwards: 70
+      Content-Length: 0
+
+    ]]>
+  </send>
+
+  <label id="after_skip"/>
+
+  <send>
+    <![CDATA[
+
+      MESSAGE sip:bcf@[remote_ip]:[remote_port] SIP/2.0
+      Via: SIP/2.0/[transport] [local_ip]:[local_port];branch=[branch]
+      From: "RT_001 OSP stub" <sip:osp@[local_ip]:[local_port]>;tag=[call_number]
+      To: <sip:bcf@[remote_ip]:[remote_port]>
+      Call-ID: [call_id]
+      CSeq: 3 MESSAGE
+      Contact: <sip:osp@[local_ip]:[local_port]>
+      Max-Forwards: 70
+      Content-Length: 0
+
+    ]]>
+  </send>
+</scenario>

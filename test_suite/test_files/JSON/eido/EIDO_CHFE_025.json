@@ -1,0 +1,25 @@
+{
+  "$id": "urn:emergency:uid:incidentid:chfe025001:ng911.test",
+  "lastUpdateTimeStamp": "2026-11-17T12:00:00Z",
+  "updatedByAgencyReference": {
+    "$ref": "psap.ng911.test"
+  },
+  "eidoVersion": "1.0",
+  "issuingElementIdentification": "chfe.source.ng911.test",
+  "agencyComponent": [
+    {
+      "$id": "psap.ng911.test",
+      "lastUpdateTimeStamp": "2026-11-17T12:00:00Z",
+      "updatedByAgencyReference": {
+        "$ref": "psap.ng911.test"
+      },
+      "agencyRoleDescriptionRegistryText": [
+        "CallReceiving"
+      ],
+      "incidentOwningAgencyIndicator": true,
+      "agencyType": [
+        "police"
+      ]
+    }
+  ]
+}

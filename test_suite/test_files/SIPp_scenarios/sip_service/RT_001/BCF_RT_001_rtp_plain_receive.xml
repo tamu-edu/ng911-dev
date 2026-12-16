@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+<!--
+
+  BCF: receives the stimulus INVITE, then injects one RTP packet (via
+  rtp_send_text, used purely as an injector, since XML has no generic
+  "send raw RTP payload" step) into OSP's plain RTP listener at
+  [remote_ip]:16000.
+
+-->
+<scenario name="RT_001_BCF_RTP_PLAIN_RECEIVE">
+  <recv></recv>
+  <media type="rtp_send_text" src_ip="[local_ip]" dst_ip="[peer_ip]" dst_port="16000" text="RT001-PLAIN-PING"/>  <pause milliseconds="500"/>
+</scenario>

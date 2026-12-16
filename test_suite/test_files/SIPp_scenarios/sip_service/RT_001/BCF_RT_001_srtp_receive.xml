@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+<!--
+  BCF: receives OSP's INVITE, starts its own standalone SDES-SRTP transport
+  (own port 19100, same tx/rx key+profile as OSP so the two ends actually
+  agree on session keys), then injects one SRTP-protected packet into OSP's
+  listener via <media type="srtp_send_text">. srtp_send_text requires an
+  already-active standalone SRTP transport on this stub (scenario_runner.py's
+  _find_srtp_transport) - that's why the <media type="srtp"> step must run
+  first here, unlike plain rtp_send_text which needs no prior transport.
+-->
+<scenario name="RT_001_BCF_SRTP_RECEIVE">
+  <recv request="INVITE"></recv>
+  <media type="srtp" dst_ip="[local_ip]" dst_port="19100"
+         tx_key="SqiWFAuLRKGP2a4E72dD1PuarzPIkksD8plGFRbs"
+         rx_key="SqiWFAuLRKGP2a4E72dD1PuarzPIkksD8plGFRbs"
+         profile="AES_CM_128_HMAC_SHA1_80"/>
+  <media type="srtp_send_text" src_ip="[local_ip]" dst_ip="[peer_ip]" dst_port="19000" text="RT001-SRTP-PING"/>
+  <pause milliseconds="500"/>
+</scenario>

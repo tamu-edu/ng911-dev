@@ -1,0 +1,451 @@
+
+# M4.1 — Declarative migration of TC_BCF_016
+# Existing TC_BCF_016 implementation is the behavioral reference.
+# Variation 2 expects a 6xx response, as implemented in the legacy test.
+
+test_id: "BCF_016"
+
+variations:
+  - name: "LogEvents_JWS_format"
+    ref: "variations/BCF_016/LogEvents_JWS_format.yaml"
+    filtering_options:
+      - id: "osp_to_bcf_invite"
+        message_type: "stimulus"
+        src_interface: "IF_OSP_BCF"
+        dst_interface: "IF_BCF_OSP"
+        sip_method: "INVITE"
+
+      - id: "bcf_to_logger_post"
+        message_type: "output"
+        src_interface: "IF_BCF_LOG"
+        dst_interface: "IF_LOG_BCF"
+        http_request_method: "POST"
+        header_contains: "/LogEvents"
+
+  - name: "Incorrect_XACML_policy_JWS"
+    ref: "variations/BCF_016/Incorrect_XACML_policy_JWS.yaml"
+    filtering_options:
+      - id: "esrp_to_bcf_subscribe"
+        message_type: "stimulus"
+        src_interface: "IF_ESRP_BCF"
+        dst_interface: "IF_BCF_ESRP"
+        sip_method: "SUBSCRIBE"
+        header_contains: "emergency-ElementState"
+
+      - id: "bcf_to_ps_policy_get"
+        message_type: "other"
+        src_interface: "IF_BCF_PS"
+        dst_interface: "IF_PS_BCF"
+        http_request_method: "GET"
+        header_contains: "Policies?policyType=ElementState"
+
+      - id: "ps_to_bcf_200"
+        message_type: "other"
+        src_interface: "IF_PS_BCF"
+        dst_interface: "IF_BCF_PS"
+        packet_type: "HTTP"
+        response_status_code: "200"
+
+      - id: "bcf_to_esrp_subscribe_response"
+        message_type: "output"
+        src_interface: "IF_BCF_ESRP"
+        dst_interface: "IF_ESRP_BCF"
+        sip_response_method: "SUBSCRIBE"
+
+  - name: "Correct_XACML_policy_JWS"
+    ref: "variations/BCF_016/Correct_XACML_policy_JWS.yaml"
+    filtering_options:
+      - id: "esrp_to_bcf_subscribe"
+        message_type: "stimulus"
+        src_interface: "IF_ESRP_BCF"
+        dst_interface: "IF_BCF_ESRP"
+        sip_method: "SUBSCRIBE"
+        header_contains: "emergency-ElementState"
+
+      - id: "bcf_to_ps_policy_get"
+        message_type: "other"
+        src_interface: "IF_BCF_PS"
+        dst_interface: "IF_PS_BCF"
+        http_request_method: "GET"
+        header_contains: "Policies?policyType=ElementState"
+
+      - id: "ps_to_bcf_200"
+        message_type: "other"
+        src_interface: "IF_PS_BCF"
+        dst_interface: "IF_BCF_PS"
+        packet_type: "HTTP"
+        response_status_code: "200"
+
+      - id: "bcf_to_esrp_subscribe_response"
+        message_type: "output"
+        src_interface: "IF_BCF_ESRP"
+        dst_interface: "IF_ESRP_BCF"
+        sip_response_method: "SUBSCRIBE"
+
+      - id: "bcf_to_esrp_notify"
+        message_type: "output"
+        src_interface: "IF_BCF_ESRP"
+        dst_interface: "IF_ESRP_BCF"
+        sip_method: "NOTIFY"
+        header_contains: "emergency-ElementState"
+
+requirements:
+  - name: "RQ_BCF_203"
+    variations:
+      - "LogEvents_JWS_format"
+      - "Incorrect_XACML_policy_JWS"
+      - "Correct_XACML_policy_JWS"
+    checks:
+      - name: "Verify BCF to Logging Service HTTP POST with 'CallSignalingMessageLogEvent' is present"
+        check: "is_data_present"
+        evidence:
+          - "osp_to_bcf_invite"
+          - "bcf_to_logger_post"
+
+        prep_steps:
+          - method_name: "get_http_messages_by_log_event_type"
+            kwargs:
+              http_post_messages:
+                $evidence: "bcf_to_logger_post"
+                extract: "packets"
+              log_event_type: "CallSignalingMessageLogEvent"
+              call_id:
+                $evidence: "osp_to_bcf_invite"
+                extract: "sip_field"
+                field: "call_id"
+            save_result_as: "var.matched_logevents"
+
+        precondition:
+          $evidence: "osp_to_bcf_invite"
+          extract: "exists"
+
+        precondition_error: &not_run_no_stimulus_msg "NOT RUN -> No stimulus message found."
+
+        parameters:
+          test_data: "var.matched_logevents"
+          error: "FAILED -> BCF to Logging Service HTTP POST with 'CallSignalingMessageLogEvent' not found"
+
+      - name: "Verify BCF to Logging Service HTTP POST body is a JWS JSON object"
+        check: "is_data_present"
+        evidence:
+          - "osp_to_bcf_invite"
+          - "bcf_to_logger_post"
+
+        prep_steps:
+          - method_name: "get_http_messages_by_log_event_type"
+            kwargs:
+              http_post_messages:
+                $evidence: "bcf_to_logger_post"
+                extract: "packets"
+              log_event_type: "CallSignalingMessageLogEvent"
+              call_id:
+                $evidence: "osp_to_bcf_invite"
+                extract: "sip_field"
+                field: "call_id"
+            save_result_as: "var.matched_logevents"
+
+          - method_name: "get_first_packet"
+            kwargs:
+              packets: "var.matched_logevents"
+            save_result_as: "var.logevent_packet"
+
+          - method_name: "get_http_body"
+            kwargs:
+              packet: "var.logevent_packet"
+            save_result_as: "var.http_body"
+
+          - method_name: "get_json"
+            kwargs:
+              json_source: "var.http_body"
+            save_result_as: "var.jws_json"
+
+          - method_name: "is_json_object"
+            kwargs:
+              value: "var.jws_json"
+            save_result_as: "var.has_jws"
+
+          - &chain_jws_error
+            method_name: "get_first_missing_error"
+            kwargs:
+              errors_chain:
+                - &fail_check_logevent_post
+                  value: "var.logevent_packet"
+                  error: "FAILED -> BCF to Logging Service HTTP POST with 'CallSignalingMessageLogEvent' not found"
+                - &fail_check_http_body
+                  value: "var.http_body"
+                  error: "FAILED -> BCF to Logging Service HTTP POST with 'CallSignalingMessageLogEvent' has no body"
+                - &fail_check_jws_json
+                  value: "var.has_jws"
+                  error: "FAILED -> BCF to Logging Service HTTP POST body is not a JSON object"
+            save_result_as: "var.jws_error"
+
+        precondition:
+          $evidence: "osp_to_bcf_invite"
+          extract: "exists"
+
+        precondition_error: *not_run_no_stimulus_msg
+
+        parameters:
+          test_data: "var.has_jws"
+          error: "var.jws_error"
+
+      - name: "Verify JWS 'alg' is 'EdDSA' for signed and 'none' for unsigned JWS"
+        check: "is_data_present"
+        evidence:
+          - "osp_to_bcf_invite"
+          - "bcf_to_logger_post"
+
+        prep_steps:
+          - method_name: "get_http_messages_by_log_event_type"
+            kwargs:
+              http_post_messages:
+                $evidence: "bcf_to_logger_post"
+                extract: "packets"
+              log_event_type: "CallSignalingMessageLogEvent"
+              call_id:
+                $evidence: "osp_to_bcf_invite"
+                extract: "sip_field"
+                field: "call_id"
+            save_result_as: "var.matched_logevents"
+
+          - method_name: "get_first_packet"
+            kwargs:
+              packets: "var.matched_logevents"
+            save_result_as: "var.logevent_packet"
+
+          - method_name: "get_http_body"
+            kwargs:
+              packet: "var.logevent_packet"
+            save_result_as: "var.http_body"
+
+          - method_name: "get_json"
+            kwargs:
+              json_source: "var.http_body"
+            save_result_as: "var.jws_json"
+
+          - method_name: "is_json_object"
+            kwargs:
+              value: "var.jws_json"
+            save_result_as: "var.has_jws"
+
+          - method_name: "is_valid_algorithm"
+            kwargs:
+              jws: "var.http_body"
+            save_result_as: "var.algorithm_valid"
+
+          - method_name: "get_first_missing_error"
+            kwargs:
+              errors_chain:
+                - *fail_check_logevent_post
+                - *fail_check_http_body
+                - *fail_check_jws_json
+                - value: "var.algorithm_valid"
+                  error: "FAILED -> JWS protected header 'alg' is invalid or does not match the signature"
+            save_result_as: "var.alg_error"
+
+        precondition:
+          $evidence: "osp_to_bcf_invite"
+          extract: "exists"
+
+        precondition_error: *not_run_no_stimulus_msg
+
+        parameters:
+          test_data: "var.algorithm_valid"
+          error: "var.alg_error"
+
+      - name: "Verify JWS flattened serialization, signature and certificates"
+        check: "validate_jws_payload_serialization_format"
+        evidence:
+          - "osp_to_bcf_invite"
+          - "bcf_to_logger_post"
+
+        prep_steps:
+          - method_name: "get_http_messages_by_log_event_type"
+            kwargs:
+              http_post_messages:
+                $evidence: "bcf_to_logger_post"
+                extract: "packets"
+              log_event_type: "CallSignalingMessageLogEvent"
+              call_id:
+                $evidence: "osp_to_bcf_invite"
+                extract: "sip_field"
+                field: "call_id"
+            save_result_as: "var.matched_logevents"
+
+          - method_name: "get_first_packet"
+            kwargs:
+              packets: "var.matched_logevents"
+            save_result_as: "var.logevent_packet"
+
+          - method_name: "get_http_body"
+            kwargs:
+              packet: "var.logevent_packet"
+            save_result_as: "var.http_body"
+
+          - method_name: "get_json"
+            kwargs:
+              json_source: "var.http_body"
+            save_result_as: "var.jws_json"
+
+          - method_name: "is_json_object"
+            kwargs:
+              value: "var.jws_json"
+            save_result_as: "var.has_jws"
+
+          - method_name: "has_x5u"
+            kwargs:
+              jws_input: "var.http_body"
+            save_result_as: "var.check_x5t"
+
+          - *chain_jws_error
+
+        precondition:
+          $evidence: "osp_to_bcf_invite"
+          extract: "exists"
+
+        precondition_error: *not_run_no_stimulus_msg
+
+        parameters:
+          content_body: "var.http_body"
+          json_body: "var.jws_json"
+          cert_filepath:
+            $entity: "BCF"
+            field: "certificate_file"
+            optional: true
+          key_filepath:
+            $entity: "BCF"
+            field: "certificate_key"
+            optional: true
+          check_x5t: "var.check_x5t"
+          missing_error: "var.jws_error"
+
+
+    variation_specific_checks:
+      - variation: "Incorrect_XACML_policy_JWS"
+        exclude:
+          - "Verify BCF to Logging Service HTTP POST with 'CallSignalingMessageLogEvent' is present"
+          - "Verify BCF to Logging Service HTTP POST body is a JWS JSON object"
+          - "Verify JWS 'alg' is 'EdDSA' for signed and 'none' for unsigned JWS"
+          - "Verify JWS flattened serialization, signature and certificates"
+      - variation: "Correct_XACML_policy_JWS"
+        exclude:
+          - "Verify BCF to Logging Service HTTP POST with 'CallSignalingMessageLogEvent' is present"
+          - "Verify BCF to Logging Service HTTP POST body is a JWS JSON object"
+          - "Verify JWS 'alg' is 'EdDSA' for signed and 'none' for unsigned JWS"
+          - "Verify JWS flattened serialization, signature and certificates"
+
+  - name: "RQ_BCF_205"
+    variations:
+      - "LogEvents_JWS_format"
+      - "Incorrect_XACML_policy_JWS"
+      - "Correct_XACML_policy_JWS"
+
+    checks:
+      - name: "Verify BCF to Policy Store HTTP GET ElementState policy request is present"
+        check: "is_data_present"
+        evidence:
+          - "bcf_to_ps_policy_get"
+
+        parameters:
+          test_data:
+            $evidence: "bcf_to_ps_policy_get"
+            extract: "exists"
+          error: "FAILED -> BCF to Policy Store HTTP GET ElementState policy request not found"
+
+      - name: "Verify Policy Store to BCF HTTP response is present"
+        check: "is_data_present"
+        evidence:
+          - "bcf_to_ps_policy_get"
+          - "ps_to_bcf_200"
+
+        precondition:
+          $evidence: "bcf_to_ps_policy_get"
+          extract: "exists"
+
+        precondition_error: "FAILED -> No BCF to Policy Store HTTP GET request found, Policy Store response cannot be verified"
+
+        parameters:
+          test_data:
+            $evidence: "ps_to_bcf_200"
+            extract: "exists"
+          error: "NOT RUN -> Policy Store to BCF HTTP response not found"
+
+      - name: "Verify BCF to ESRP SIP SUBSCRIBE response is present"
+        check: "is_data_present"
+        evidence:
+          - "esrp_to_bcf_subscribe"
+          - "bcf_to_esrp_subscribe_response"
+
+        precondition:
+          $evidence: "esrp_to_bcf_subscribe"
+          extract: "exists"
+
+        precondition_error: *not_run_no_stimulus_msg
+
+        parameters:
+          test_data:
+            $evidence: "bcf_to_esrp_subscribe_response"
+            extract: "exists"
+          error: "FAILED -> BCF to ESRP SIP SUBSCRIBE response not found"
+
+    variation_specific_checks:
+      - variation: "LogEvents_JWS_format"
+        exclude:
+          - "Verify BCF to Policy Store HTTP GET ElementState policy request is present"
+          - "Verify Policy Store to BCF HTTP response is present"
+          - "Verify BCF to ESRP SIP SUBSCRIBE response is present"
+      - variation: "Incorrect_XACML_policy_JWS"
+        include:
+          - name: "Verify BCF to ESRP SIP SUBSCRIBE response status code after rejected policy"
+            check: "validate_response_code"
+            evidence: "bcf_to_esrp_subscribe_response"
+
+            precondition:
+              $evidence: "esrp_to_bcf_subscribe"
+              extract: "exists"
+
+            precondition_error: *not_run_no_stimulus_msg
+
+            parameters:
+              expected_response_code: ["403", "603"]
+              response_code:
+                $evidence: "bcf_to_esrp_subscribe_response"
+                extract: "sip_field"
+                field: "status_code"
+
+      - variation: "Correct_XACML_policy_JWS"
+        include:
+          - name: "Verify BCF to ESRP SIP SUBSCRIBE response status code is 200"
+            check: "validate_response_code"
+            evidence: "bcf_to_esrp_subscribe_response"
+
+            precondition:
+              $evidence: "esrp_to_bcf_subscribe"
+              extract: "exists"
+
+            precondition_error: *not_run_no_stimulus_msg
+
+            parameters:
+              expected_response_code: "200"
+              response_code:
+                $evidence: "bcf_to_esrp_subscribe_response"
+                extract: "sip_field"
+                field: "status_code"
+
+          - name: "Verify BCF to ESRP SIP NOTIFY is present with expected Event value"
+            check: "is_data_present"
+            evidence:
+              - "bcf_to_esrp_notify"
+              - "esrp_to_bcf_subscribe"
+
+            precondition:
+              $evidence: "esrp_to_bcf_subscribe"
+              extract: "exists"
+
+            precondition_error: *not_run_no_stimulus_msg
+
+            parameters:
+              test_data:
+                $evidence: "bcf_to_esrp_notify"
+                extract: "first"
+              error: "FAILED -> BCF to ESRP SIP NOTIFY with expected Event value not found"

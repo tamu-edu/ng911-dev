@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+<!--
+
+  OSP stub: sends a single INVITE and waits (unanswered - BCF stub never
+  replies) to see whether the engine automatically retransmits it while
+  waiting. Regression check for "retransmissions".
+
+-->
+<scenario name="RT_001_OSP_RETRANS_SEND">
+  <send>
+    <![CDATA[
+
+      INVITE sip:bcf@[remote_ip]:[remote_port] SIP/2.0
+      Via: SIP/2.0/[transport] [local_ip]:[local_port];branch=[branch]
+      From: "RT_001 OSP stub" <sip:osp@[local_ip]:[local_port]>;tag=[call_number]
+      To: <sip:bcf@[remote_ip]:[remote_port]>
+      Call-ID: [call_id]
+      CSeq: 1 INVITE
+      Contact: <sip:osp@[local_ip]:[local_port]>
+      Max-Forwards: 70
+      Content-Length: 0
+
+    ]]>
+  </send>
+  <recv response="200" optional="true" timeout="4000"></recv>
+</scenario>

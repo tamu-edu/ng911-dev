@@ -1,0 +1,43 @@
+lab_config:
+  pca_certificate_file: ""
+  pca_certificate_key: ""
+  test_suite_host_ip: "10.140.140.253"
+  entities:
+    - name: "ESRP"
+      mode: "STUB_SERVER"
+      role: ["SENDER"]
+      function: "ESRP"
+      fqdn: ""
+      certificate_file: ""
+      certificate_key: ""
+      interfaces:
+        - name: "IF_ESRP_PS"
+          fqdn: ""
+          ip: "192.168.64.15"
+          mask: "255.255.255.128"
+          gateway: ""  #  Leave empty if not required
+          dns: [ ]  #  Leave empty if not required
+          port_mapping:
+            - protocol: "HTTP"
+              name: "IF_ESRP_PS_HTTP_80_TCP"
+              transport_protocol: "TCP"
+              port: 80
+    - name: "PS"
+      mode: "REAL_DEVICE"
+      role: ["IUT"]
+      function: "PS"
+      fqdn: ""
+      certificate_file: ""
+      certificate_key: ""
+      interfaces:
+        - name: "IF_PS_ESRP"
+          fqdn: ""
+          ip: "192.168.64.16"
+          mask: "255.255.255.0"
+          gateway: ""  #  Leave empty if not required
+          dns: []  #  Leave empty if not required
+          port_mapping:
+            - protocol: "HTTP"
+              name: "IF_PS_ESRP_HTTP_8080_TCP"
+              transport_protocol: "TCP"
+              port: 8080

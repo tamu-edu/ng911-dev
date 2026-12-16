@@ -1,0 +1,542 @@
+test_config:
+  conformance:
+    tests:
+      - name: "CHFE_020"
+        variations:
+          # Variation 1:
+          - name: "Audio_media"
+            description: "Verify SIP REFER Replaces header field and Refer-To feature tags for audio media in initial SDP"
+            interfaces:
+              - name: "IF_BCF_CHFE"
+                port_names: []
+              - name: "IF_BCF_ESRP"
+                port_names: []
+              - name: "IF_ESRP_BCF"
+                port_names: []
+              - name: "IF_BRIDGE_CHFE"
+                port_names: []
+            params:
+              messages:
+                # Test System BRIDGE
+                - action: "receive"
+                  if_name: "IF_BRIDGE_CHFE"
+                  if_port_name: ""
+                  prep_steps:
+                    - method_name: "extract_from_config"
+                      kwargs:
+                        config_part: "lab_config['lab_config']['entities']"
+                        where_field: "name"
+                        where_value: "BRIDGE"
+                        extract_field: "api"
+                      "save_result_as": "var.api"
+                    - method_name: "extract_from_config"
+                      kwargs:
+                        config_part: "var.api"
+                        extract_field: "conference_id"
+                      "save_result_as": "var.conference_id"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/FEs/BRIDGE_receive_INVITE_add_to_the_conference_and_handle_REFER.xml",
+                    kwargs: {
+                        set: {
+                          conference_id: "var.conference_id",
+                        }
+                      },
+                    save_response_as: "BRIDGE_CHFE_020_var_1_response.log",
+                    save_log_as: "BRIDGE_CHFE_020_var_1.log"
+                  }
+                  run_in_background: "True"
+
+                  # Test System ESRP
+                - action: "receive"
+                  if_name: "IF_ESRP_BCF"
+                  if_port_name: ""  # Optional
+                  prep_steps:
+                    - method_name: "get_interface_address"
+                      kwargs:
+                        interface_name: "IF_BCF_ESRP"
+                      "save_result_as": "var.IF_BCF_ESRP"
+                    - method_name: "get_interface_address"
+                      kwargs:
+                        interface_name: "IF_CHFE_ESRP"
+                      "save_result_as": "var.IF_CHFE_ESRP"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""  # part after f.e. http://IP:PORT
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/FEs/ESRP_simple_call.xml",
+                    kwargs: {
+                      set: {
+                        IF_BCF_ESRP: "var.IF_BCF_ESRP",
+                        IF_CHFE_ESRP: "var.IF_CHFE_ESRP",
+                      }
+                    },
+                    save_response_as: "ESRP_CHFE_020_var_1_response.log",
+                    save_log_as: "ESRP_CHFE_020_var_1.log"
+                  }
+                  run_in_background: "True"
+
+                # Test System ESRP: signaling on ESRP, media on BCF.
+                - action: "send"
+                  if_name: "IF_BCF_ESRP"
+                  if_port_name: ""
+                  prep_steps:
+                    - method_name: "get_interface_address"
+                      kwargs:
+                        interface_name: "IF_BCF_CHFE"
+                      "save_result_as": "var.IF_BCF_CHFE"
+                    - method_name: "get_interface_port_number"
+                      kwargs:
+                        interface_name: "IF_BCF_CHFE"
+                        protocol: "RTP"
+                      "save_result_as": "var.IF_BCF_CHFE_RTP_PORT"
+                    - "method_name": "replace_string_in_file"
+                      "kwargs":
+                        "input_file": "file.test_suite/test_files/SIPp_scenarios/CALLS/SIP_basic_call_from_BCF.xml"
+                        "param_name": "[media_ip]"
+                        "value": "var.IF_BCF_CHFE"
+                        "output_file": "file./tmp/CHFE_020/SIP_basic_call_from_BCF.xml"
+                    - "method_name": "replace_string_in_file"
+                      "kwargs":
+                        "input_file": "file./tmp/CHFE_020/SIP_basic_call_from_BCF.xml"
+                        "param_name": "[media_port]"
+                        "value": "var.IF_BCF_CHFE_RTP_PORT"
+                        "output_file": "file./tmp/CHFE_020/SIP_basic_call_from_BCF.xml"
+                    - method_name: "generate_identifier"
+                      kwargs: {
+                        identifier_type: "callid",
+                        fqdn: "var.IF_BCF_ESRP",
+                        set_default: "True"
+                      }
+                      save_result_as: "var.callid"
+                    - method_name: "generate_identifier"
+                      kwargs: {
+                        identifier_type: "incidentid",
+                        fqdn: "var.IF_BCF_ESRP",
+                        set_default: "True"
+                      }
+                      save_result_as: "var.incidentid"
+                    - "method_name": "replace_string_in_file"
+                      "kwargs":
+                        "input_file": "file./tmp/CHFE_020/SIP_basic_call_from_BCF.xml"
+                        "param_name": "urn:emergency:uid:callid:123ABCdefg123ABCdefg123ABCdefg12:test.com"
+                        "value": "var.callid"
+                        "output_file": "file./tmp/CHFE_020/SIP_basic_call_from_BCF.xml"
+                    - "method_name": "replace_string_in_file"
+                      "kwargs":
+                        "input_file": "file./tmp/CHFE_020/SIP_basic_call_from_BCF.xml"
+                        "param_name": "urn:emergency:uid:incidentid:123ABCdefg123ABCdefg123ABCdefg12:test.com"
+                        "value": "var.incidentid"
+                        "output_file": "file./tmp/CHFE_020/SIP_basic_call_from_BCF.xml"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: "200"
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file./tmp/CHFE_020/SIP_basic_call_from_BCF.xml",
+                    dependencies: ["file.test_suite/test_files/SIPp_scenarios/CALLS/g711ulaw_rtp_stream.pcap"],
+                    kwargs: {},
+                    save_response_as: "BCF_CHFE_020_var_1_response.log",
+                    save_log_as: "BCF_CHFE_020_var_1.log"
+                  }
+                  run_in_background: "True"
+                  next_action: "manual_chfe_transfer"
+
+                - action: "manual"
+                  id: "manual_chfe_transfer"
+                  if_name: ""
+                  type: "SIP"
+                  method: ""
+                  prompt: "Answer the incoming audio call on CHFE then trigger attended transfer to another PSAP. Press any key to continue..."
+                  next_action: "manual_chfe_end_calls"
+                - action: "manual"
+                  id: "manual_chfe_end_calls"
+                  if_name: ""
+                  type: "SIP"
+                  method: ""
+                  prompt: "End all ongoing calls on CHFE. Press any key to continue..."
+
+            filtering_options:
+                - message_type: "stimulus"
+                  src_interface: "IF_BCF_ESRP"
+                  dst_interface: "IF_ESRP_BCF"
+                  sip_method: "INVITE"
+                  http_request_method: ""
+                  response_status_code: ""
+                  header_contains: ""
+                  body_contains: ""
+                - message_type: "output"
+                  src_interface: "IF_CHFE_BRIDGE"
+                  dst_interface: "IF_BRIDGE_CHFE"
+                  sip_method: "REFER"
+                  http_request_method: ""
+                  response_status_code: ""
+                  header_contains: ""
+                  body_contains: ""
+
+          # Variation 2
+          - name: "Video_media"
+            description: "Verify SIP REFER Replaces header field and Refer-To feature tags for video media in initial SDP"
+            interfaces:
+              - name: "IF_BCF_CHFE"
+                port_names: []
+              - name: "IF_BCF_ESRP"
+                port_names: []
+              - name: "IF_ESRP_BCF"
+                port_names: []
+              - name: "IF_BRIDGE_CHFE"
+                port_names: []
+            params:
+              messages:
+                # Test System BRIDGE
+                - action: "receive"
+                  if_name: "IF_BRIDGE_CHFE"
+                  if_port_name: ""
+                  prep_steps:
+                    - method_name: "extract_from_config"
+                      kwargs:
+                        config_part: "lab_config['lab_config']['entities']"
+                        where_field: "name"
+                        where_value: "BRIDGE"
+                        extract_field: "api"
+                      "save_result_as": "var.api"
+                    - method_name: "extract_from_config"
+                      kwargs:
+                        config_part: "var.api"
+                        extract_field: "conference_id"
+                      "save_result_as": "var.conference_id"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/FEs/BRIDGE_receive_INVITE_add_to_the_conference_and_handle_REFER_video_media.xml",
+                    kwargs: {
+                        set: {
+                          conference_id: "var.conference_id",
+                        }
+                      },
+                    save_response_as: "BRIDGE_CHFE_020_var_2_response.log",
+                    save_log_as: "BRIDGE_CHFE_020_var_2.log"
+                  }
+                  run_in_background: "True"
+
+                  # Test System ESRP
+                - action: "receive"
+                  if_name: "IF_ESRP_BCF"
+                  if_port_name: ""  # Optional
+                  prep_steps:
+                    - method_name: "get_interface_address"
+                      kwargs:
+                        interface_name: "IF_BCF_ESRP"
+                      "save_result_as": "var.IF_BCF_ESRP"
+                    - method_name: "get_interface_address"
+                      kwargs:
+                        interface_name: "IF_CHFE_ESRP"
+                      "save_result_as": "var.IF_CHFE_ESRP"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""  # part after f.e. http://IP:PORT
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/FEs/ESRP_simple_call.xml",
+                    kwargs: {
+                      set: {
+                        IF_BCF_ESRP: "var.IF_BCF_ESRP",
+                        IF_CHFE_ESRP: "var.IF_CHFE_ESRP",
+                      }
+                    },
+                    save_response_as: "ESRP_CHFE_020_var_2_response.log",
+                    save_log_as: "ESRP_CHFE_020_var_2.log"
+                  }
+                  run_in_background: "True"
+
+                # Test System ESRP: signaling on ESRP, media on BCF.
+                - action: "send"
+                  if_name: "IF_BCF_ESRP"
+                  if_port_name: ""
+                  prep_steps:
+                    - method_name: "get_interface_address"
+                      kwargs:
+                        interface_name: "IF_BCF_CHFE"
+                      "save_result_as": "var.IF_BCF_CHFE"
+                    - method_name: "get_interface_port_number"
+                      kwargs:
+                        interface_name: "IF_BCF_CHFE"
+                        protocol: "RTP"
+                      "save_result_as": "var.IF_BCF_CHFE_RTP_PORT"
+                    - "method_name": "replace_string_in_file"
+                      "kwargs":
+                        "input_file": "file.test_suite/test_files/SIPp_scenarios/CALLS/SIP_basic_call_from_BCF_Video_RTP.xml"
+                        "param_name": "[media_ip]"
+                        "value": "var.IF_BCF_CHFE"
+                        "output_file": "file./tmp/CHFE_020/SIP_basic_call_from_BCF_Video_RTP.xml"
+                    - "method_name": "replace_string_in_file"
+                      "kwargs":
+                        "input_file": "file./tmp/CHFE_020/SIP_basic_call_from_BCF_Video_RTP.xml"
+                        "param_name": "[media_port]"
+                        "value": "var.IF_BCF_CHFE_RTP_PORT"
+                        "output_file": "file./tmp/CHFE_020/SIP_basic_call_from_BCF_Video_RTP.xml"
+                    - method_name: "generate_identifier"
+                      kwargs: {
+                        identifier_type: "callid",
+                        fqdn: "var.IF_BCF_ESRP",
+                        set_default: "True"
+                      }
+                      save_result_as: "var.callid"
+                    - method_name: "generate_identifier"
+                      kwargs: {
+                        identifier_type: "incidentid",
+                        fqdn: "var.IF_BCF_ESRP",
+                        set_default: "True"
+                      }
+                      save_result_as: "var.incidentid"
+                    - "method_name": "replace_string_in_file"
+                      "kwargs":
+                        "input_file": "file./tmp/CHFE_020/SIP_basic_call_from_BCF_Video_RTP.xml"
+                        "param_name": "urn:emergency:uid:callid:123ABCdefg123ABCdefg123ABCdefg12:test.com"
+                        "value": "var.callid"
+                        "output_file": "file./tmp/CHFE_020/SIP_basic_call_from_BCF_Video_RTP.xml"
+                    - "method_name": "replace_string_in_file"
+                      "kwargs":
+                        "input_file": "file./tmp/CHFE_020/SIP_basic_call_from_BCF_Video_RTP.xml"
+                        "param_name": "urn:emergency:uid:incidentid:123ABCdefg123ABCdefg123ABCdefg12:test.com"
+                        "value": "var.incidentid"
+                        "output_file": "file./tmp/CHFE_020/SIP_basic_call_from_BCF_Video_RTP.xml"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: "200"
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file./tmp/CHFE_020/SIP_basic_call_from_BCF_Video_RTP.xml",
+                    dependencies: ["file.test_suite/test_files/SIPp_scenarios/CALLS/video_media_rtp.pcap"],
+                    kwargs: {},
+                    save_response_as: "BCF_CHFE_020_var_2_response.log",
+                    save_log_as: "BCF_CHFE_020_var_2.log"
+                  }
+                  run_in_background: "True"
+                  next_action: "manual_chfe_transfer"
+
+                - action: "manual"
+                  id: "manual_chfe_transfer"
+                  if_name: ""
+                  type: "SIP"
+                  method: ""
+                  prompt: "Answer the incoming audio call on CHFE then trigger attended transfer to another PSAP. Press any key to continue..."
+                  next_action: "manual_chfe_end_calls"
+                - action: "manual"
+                  id: "manual_chfe_end_calls"
+                  if_name: ""
+                  type: "SIP"
+                  method: ""
+                  prompt: "End all ongoing calls on CHFE. Press any key to continue..."
+
+            filtering_options:
+                - message_type: "stimulus"
+                  src_interface: "IF_BCF_ESRP"
+                  dst_interface: "IF_ESRP_BCF"
+                  sip_method: "INVITE"
+                  http_request_method: ""
+                  response_status_code: ""
+                  header_contains: ""
+                  body_contains: ""
+                - message_type: "output"
+                  src_interface: "IF_CHFE_BRIDGE"
+                  dst_interface: "IF_BRIDGE_CHFE"
+                  sip_method: "REFER"
+                  http_request_method: ""
+                  response_status_code: ""
+                  header_contains: ""
+                  body_contains: ""
+
+          # Variation 3
+          - name: "Text_media"
+            description: "Verify SIP REFER Replaces header field and Refer-To feature tags for text media in initial SDP"
+            interfaces:
+              - name: "IF_BCF_CHFE"
+                port_names: []
+              - name: "IF_BCF_ESRP"
+                port_names: []
+              - name: "IF_ESRP_BCF"
+                port_names: []
+              - name: "IF_BRIDGE_CHFE"
+                port_names: []
+            params:
+              messages:
+                # Test System BRIDGE
+                - action: "receive"
+                  if_name: "IF_BRIDGE_CHFE"
+                  if_port_name: ""
+                  prep_steps:
+                    - method_name: "extract_from_config"
+                      kwargs:
+                        config_part: "lab_config['lab_config']['entities']"
+                        where_field: "name"
+                        where_value: "BRIDGE"
+                        extract_field: "api"
+                      "save_result_as": "var.api"
+                    - method_name: "extract_from_config"
+                      kwargs:
+                        config_part: "var.api"
+                        extract_field: "conference_id"
+                      "save_result_as": "var.conference_id"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/FEs/BRIDGE_receive_INVITE_add_to_the_conference_and_handle_REFER_text_media.xml",
+                    kwargs: {
+                        set: {
+                          conference_id: "var.conference_id",
+                        }
+                      },
+                    save_response_as: "BRIDGE_CHFE_020_var_3_response.log",
+                    save_log_as: "BRIDGE_CHFE_020_var_3.log"
+                  }
+                  run_in_background: "True"
+
+                  # Test System ESRP
+                - action: "receive"
+                  if_name: "IF_ESRP_BCF"
+                  if_port_name: ""  # Optional
+                  prep_steps:
+                    - method_name: "get_interface_address"
+                      kwargs:
+                        interface_name: "IF_BCF_ESRP"
+                      "save_result_as": "var.IF_BCF_ESRP"
+                    - method_name: "get_interface_address"
+                      kwargs:
+                        interface_name: "IF_CHFE_ESRP"
+                      "save_result_as": "var.IF_CHFE_ESRP"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""  # part after f.e. http://IP:PORT
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/FEs/ESRP_simple_call.xml",
+                    kwargs: {
+                      set: {
+                        IF_BCF_ESRP: "var.IF_BCF_ESRP",
+                        IF_CHFE_ESRP: "var.IF_CHFE_ESRP",
+                      }
+                    },
+                    save_response_as: "ESRP_CHFE_020_var_3_response.log",
+                    save_log_as: "ESRP_CHFE_020_var_3.log"
+                  }
+                  run_in_background: "True"
+
+                # Test System ESRP: signaling on ESRP, media on BCF.
+                - action: "send"
+                  if_name: "IF_BCF_ESRP"
+                  if_port_name: ""
+                  prep_steps:
+                    - method_name: "get_interface_address"
+                      kwargs:
+                        interface_name: "IF_BCF_CHFE"
+                      "save_result_as": "var.IF_BCF_CHFE"
+                    - method_name: "get_interface_port_number"
+                      kwargs:
+                        interface_name: "IF_BCF_CHFE"
+                        protocol: "RTP"
+                      "save_result_as": "var.IF_BCF_CHFE_RTP_PORT"
+                    - "method_name": "replace_string_in_file"
+                      "kwargs":
+                        "input_file": "file.test_suite/test_files/SIPp_scenarios/CALLS/SIP_basic_call_from_BCF_Text_RTP.xml"
+                        "param_name": "[media_ip]"
+                        "value": "var.IF_BCF_CHFE"
+                        "output_file": "file./tmp/CHFE_020/SIP_basic_call_from_BCF_Text_RTP.xml"
+                    - "method_name": "replace_string_in_file"
+                      "kwargs":
+                        "input_file": "file./tmp/CHFE_020/SIP_basic_call_from_BCF_Text_RTP.xml"
+                        "param_name": "[media_port]"
+                        "value": "var.IF_BCF_CHFE_RTP_PORT"
+                        "output_file": "file./tmp/CHFE_020/SIP_basic_call_from_BCF_Text_RTP.xml"
+                    - method_name: "generate_identifier"
+                      kwargs: {
+                        identifier_type: "callid",
+                        fqdn: "var.IF_BCF_ESRP",
+                        set_default: "True"
+                      }
+                      save_result_as: "var.callid"
+                    - method_name: "generate_identifier"
+                      kwargs: {
+                        identifier_type: "incidentid",
+                        fqdn: "var.IF_BCF_ESRP",
+                        set_default: "True"
+                      }
+                      save_result_as: "var.incidentid"
+                    - "method_name": "replace_string_in_file"
+                      "kwargs":
+                        "input_file": "file./tmp/CHFE_020/SIP_basic_call_from_BCF_Text_RTP.xml"
+                        "param_name": "urn:emergency:uid:callid:123ABCdefg123ABCdefg123ABCdefg12:test.com"
+                        "value": "var.callid"
+                        "output_file": "file./tmp/CHFE_020/SIP_basic_call_from_BCF_Text_RTP.xml"
+                    - "method_name": "replace_string_in_file"
+                      "kwargs":
+                        "input_file": "file./tmp/CHFE_020/SIP_basic_call_from_BCF_Text_RTP.xml"
+                        "param_name": "urn:emergency:uid:incidentid:123ABCdefg123ABCdefg123ABCdefg12:test.com"
+                        "value": "var.incidentid"
+                        "output_file": "file./tmp/CHFE_020/SIP_basic_call_from_BCF_Text_RTP.xml"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: "200"
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file./tmp/CHFE_020/SIP_basic_call_from_BCF_Text_RTP.xml",
+                    dependencies: ["file.test_suite/test_files/SIPp_scenarios/CALLS/text_media_rtp.pcap"],
+                    kwargs: {},
+                    save_response_as: "BCF_CHFE_020_var_3_response.log",
+                    save_log_as: "BCF_CHFE_020_var_3.log"
+                  }
+                  run_in_background: "True"
+                  next_action: "manual_chfe_transfer"
+
+                - action: "manual"
+                  id: "manual_chfe_transfer"
+                  if_name: ""
+                  type: "SIP"
+                  method: ""
+                  prompt: "Answer the incoming audio call on CHFE then trigger attended transfer to another PSAP. Press any key to continue..."
+                  next_action: "manual_chfe_end_calls"
+                - action: "manual"
+                  id: "manual_chfe_end_calls"
+                  if_name: ""
+                  type: "SIP"
+                  method: ""
+                  prompt: "End all ongoing calls on CHFE. Press any key to continue..."
+
+            filtering_options:
+                - message_type: "stimulus"
+                  src_interface: "IF_BCF_ESRP"
+                  dst_interface: "IF_ESRP_BCF"
+                  sip_method: "INVITE"
+                  http_request_method: ""
+                  response_status_code: ""
+                  header_contains: ""
+                  body_contains: ""
+                - message_type: "output"
+                  src_interface: "IF_CHFE_BRIDGE"
+                  dst_interface: "IF_BRIDGE_CHFE"
+                  sip_method: "REFER"
+                  http_request_method: ""
+                  response_status_code: ""
+                  header_contains: ""
+                  body_contains: ""
+
+        requirements:
+          - name: "RQ_CHFE_297"
+            variations: [ "all" ]

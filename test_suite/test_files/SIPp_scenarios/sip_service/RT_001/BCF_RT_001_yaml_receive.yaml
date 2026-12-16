@@ -1,0 +1,22 @@
+- type: await
+  match:
+    startswith: "INVITE"
+  extract:
+    extracted_call_id: "Call-ID:\\s*(\\S+)"
+  assert:
+    - contains: "X-RT001-Feature: yaml-scenario"
+
+- type: sleep
+  seconds: 0.2
+
+- type: respond
+  message: |
+    SIP/2.0 200 OK
+    Via: SIP/2.0/${transport} ${peer_ip}:${peer_port};branch=${branch}
+    From: <sip:osp@${peer_ip}:${peer_port}>
+    To: <sip:bcf@${local_ip}:${local_port}>;tag=${to_tag}
+    Call-ID: ${extracted_call_id}
+    CSeq: 1 INVITE
+    Contact: <sip:bcf@${local_ip}:${local_port}>
+    X-BCF-Yaml-ToTag: ${to_tag}
+    Content-Length: 0

@@ -1,0 +1,2127 @@
+"run_config":
+  "output_folder": "results/PS_013_2026-10-28T105615_PS_ALL_TESTS"
+  "global":
+    "type": "conformance"
+    "report_files":
+      "output_folder_path": ""
+      "prefix": "PS_013"
+      "suffix": "PS_ALL_TESTS"
+      "detailed_view": true
+      "types":
+      - "docx"
+      - "pdf"
+    "id_summary":
+      "lab":
+        "name": "ENTER NAME"
+        "accred_status": "Valid"
+        "accred_ref": "12345"
+        "accred_auth": "ENTER NAME"
+        "addr_line_1": "ENTER ADDRESS"
+        "addr_line_2": "ENTER ADDRESS"
+        "city": "ENTER CITY"
+        "state": "ENTER STATE"
+        "country": "ENTER COUNTRY"
+        "zip": "ENTER ZIP CODE"
+        "url": "ENTER URL"
+        "eng_name": "ENTER NAME"
+      "supplier":
+        "name": "ENTER SUPPLIER NAME"
+        "addr_line_1": "ENTER ADDRESS"
+        "addr_line_2": ""
+        "city": "ENTER CITY"
+        "state": "ENTER STATE"
+        "country": "ENTER COUNTRY"
+        "zip": "ENTER ZIP CODE"
+        "url": "ENTER URL"
+      "iut":
+        "type": "PS"
+        "name": "IF_PS_OSP"
+        "version": "0.0.0.1"
+        "date_of_receipt": "ENTER CURRENT DATE"
+        "location": "ENTER LOCATION"
+        "cs_id": "CS00001"
+        "cs_static_conform": false
+      "test_env":
+        "ixit_id": "11111"
+        "test_method": "test_method"
+        "spec_name": "STA-010"
+        "spec_version": "3.0"
+        "test_period_start": "ENTER CURRENT DATE"
+        "test_period_end": "ENTER CURRENT DATE"
+        "log_ref": "00001"
+        "log_ret_date": "ENTER CURRENT DATE"
+    "log":
+      "level": "DEBUG"
+      "output_file": "results/PS_013_2026-10-28T105615_PS_ALL_TESTS/PS_DEBUG.log"
+      "dev_mode": false
+    "comments":
+    - "author": "ENTER AUTHOR NAME"
+      "comment": "THIS IS A TEST RUN ONLY, RESULTS ARE NOT VALID!"
+  "tests":
+  - "name": "PS_CS00001"
+    "requirements":
+    - "name": "RQ_PS_023"
+      "variations":
+      - "Valid_request_with_all_filtering_parameters"
+      - "No_query_parameters_at_all"
+      - "Incorrect_limit_parameter_send_string"
+      - "Incorrect_limit_parameter_send_empty"
+      - "Incorrect_limit_parameter_send_space"
+      - "Incorrect_limit_parameter_send_value_exceeding_64bit_unsigned_int"
+      - "Incorrect_limit_parameter_send_negative_value_exceeding_64bit_int"
+      - "Incorrect_start_parameter_send_string"
+      - "Incorrect_start_parameter_send_empty"
+      - "Incorrect_start_parameter_send_space"
+      - "Incorrect_start_parameter_send_value_exceeding_64bit_unsigned_int"
+      - "Incorrect_start_parameter_send_value_less_than_1"
+      - "Incorrect_policyOwner_parameter_special_characters_not_allowed_in_FQDN"
+      - "Incorrect_policyOwner_parameter_leading_period"
+      - "Incorrect_policyOwner_parameter_FQDN_length_exceeded"
+      - "Incorrect_policyType_parameter"
+      - "Incorrect_policyQueueName_parameter_send_without_username"
+      - "Incorrect_policyQueueName_parameter_send_without_domain"
+      - "Incorrect_policyQueueName_parameter_send_with_not_allowed_characters"
+      - "Incorrect_policyQueueName_parameter_send_invalid_port"
+      - "Incorrect_policyQueueName_parameter_send_invalid_scheme"
+      - "Incorrect_policyId_parameter_send_empty"
+      - "Incorrect_policyId_parameter_send_space"
+      - "Incorrect_policiesUpdatedSince_parameter_incorrect_year"
+      - "Incorrect_policiesUpdatedSince_parameter_incorrect_month"
+      - "Incorrect_policiesUpdatedSince_parameter_incorrect_day"
+      - "Incorrect_policiesUpdatedSince_parameter_incorrect_hour"
+      - "Incorrect_policiesUpdatedSince_parameter_incorrect_minute"
+      - "Incorrect_policiesUpdatedSince_parameter_incorrect_second"
+      - "Incorrect_policiesUpdatedSince_parameter_incorrect_time_offset"
+      - "Incorrect_policiesUpdatedSince_parameter_incorrect_day_in_February"
+    "variations":
+    - "name": "Valid_request_with_all_filtering_parameters"
+      "description": "Validate 200 OK response and PolicyEnumArray JSON object for\
+        \ request with correct parameters"
+      "interfaces":
+      - "name": "IF_ESRP_PS"
+        "port_names": []
+      "mode": "pcap"
+      "pcap_file": "test_suite/pcaps/PS_013/TC_PS_013_var_1_pass_valid_request.pcap"
+      "ssl_keys_file_path": ""
+      "params":
+        "messages":
+        - "action": "send"
+          "if_name": "IF_ESRP_PS"
+          "if_port_name": ""
+          "prep_steps":
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_ESRP_PS"
+            "save_result_as": "var.IF_ESRP_PS"
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_PS_ESRP"
+            "save_result_as": "var.IF_PS_ESRP"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "lab_config['lab_config']['entities']"
+              "where_field": "name"
+              "where_value": "PS"
+              "extract_field": "interfaces"
+            "save_result_as": "var.ps_interfaces"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_interfaces"
+              "where_field": "name"
+              "where_value": "IF_PS_ESRP"
+              "extract_field": "port_mapping"
+            "save_result_as": "var.ps_port_mapping"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_port_mapping"
+              "where_field": "protocol"
+              "where_value": "HTTP"
+              "extract_field": "port"
+            "save_result_as": "var.ps_http_port"
+          - "method_name": "generate_str"
+            "kwargs":
+              "string_to_modify": "/PolicyEnums?policyOwner=agency.test.example&policyType=OriginationRoutePolicy&policyQueueName=sip%3Aqueue1@{2}&start=1&limit=50&policiesUpdatedSince=2020-03-10T10%3A00%3A00-05%3A00"
+              "variables": "list.[var.IF_PS_ESRP, var.ps_http_port, var.IF_ESRP_PS]"
+            "save_result_as": "var.url"
+          "type": "HTTP"
+          "method": "GET"
+          "response_code": "200"
+          "http_url": "var.url"
+          "body": ""
+          "sipp_scenario": {}
+          "run_in_background": "False"
+      "filtering_options":
+      - "message_type": "stimulus"
+        "src_interface": "IF_ESRP_PS"
+        "dst_interface": "IF_PS_ESRP"
+        "sip_method": ""
+        "http_request_method": "GET"
+        "response_status_code": "200"
+        "body_contains": ""
+        "header_contains": "/PolicyEnums?policyOwner=agency.test.example&policyType=OriginationRoutePolicy&policyQueueName=sip%3Aqueue1"
+    - "name": "No_query_parameters_at_all"
+      "description": "Validate 4xx error response for request without query parameters"
+      "interfaces":
+      - "name": "IF_ESRP_PS"
+        "port_names": []
+      "mode": "pcap"
+      "pcap_file": "test_suite/pcaps/PS_013/TC_PS_013_var_2_pass_no_query_parameters_at_all.pcap"
+      "ssl_keys_file_path": ""
+      "params":
+        "messages":
+        - "action": "send"
+          "if_name": "IF_ESRP_PS"
+          "if_port_name": ""
+          "prep_steps":
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_ESRP_PS"
+            "save_result_as": "var.IF_ESRP_PS"
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_PS_ESRP"
+            "save_result_as": "var.IF_PS_ESRP"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "lab_config['lab_config']['entities']"
+              "where_field": "name"
+              "where_value": "PS"
+              "extract_field": "interfaces"
+            "save_result_as": "var.ps_interfaces"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_interfaces"
+              "where_field": "name"
+              "where_value": "IF_PS_ESRP"
+              "extract_field": "port_mapping"
+            "save_result_as": "var.ps_port_mapping"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_port_mapping"
+              "where_field": "protocol"
+              "where_value": "HTTP"
+              "extract_field": "port"
+            "save_result_as": "var.ps_http_port"
+          - "method_name": "generate_str"
+            "kwargs":
+              "string_to_modify": "/PolicyEnums"
+              "variables": "list.[var.IF_PS_ESRP, var.ps_http_port,]"
+            "save_result_as": "var.url"
+          "type": "HTTP"
+          "method": "GET"
+          "response_code": "4xx"
+          "http_url": "var.url"
+          "body": ""
+          "sipp_scenario": {}
+          "run_in_background": "False"
+      "filtering_options":
+      - "message_type": "stimulus"
+        "src_interface": "IF_ESRP_PS"
+        "dst_interface": "IF_PS_ESRP"
+        "sip_method": ""
+        "http_request_method": "GET"
+        "response_status_code": "4xx"
+        "body_contains": ""
+        "header_contains": "/PolicyEnums"
+    - "name": "Incorrect_limit_parameter_send_string"
+      "description": "Validate 4xx error response for request with incorrect limit\
+        \ parameter (string value)"
+      "interfaces":
+      - "name": "IF_ESRP_PS"
+        "port_names": []
+      "mode": "pcap"
+      "pcap_file": "test_suite/pcaps/PS_013/TC_PS_013_var_3_pass_limit_string.pcap"
+      "ssl_keys_file_path": ""
+      "params":
+        "messages":
+        - "action": "send"
+          "if_name": "IF_ESRP_PS"
+          "if_port_name": ""
+          "prep_steps":
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_ESRP_PS"
+            "save_result_as": "var.IF_ESRP_PS"
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_PS_ESRP"
+            "save_result_as": "var.IF_PS_ESRP"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "lab_config['lab_config']['entities']"
+              "where_field": "name"
+              "where_value": "PS"
+              "extract_field": "interfaces"
+            "save_result_as": "var.ps_interfaces"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_interfaces"
+              "where_field": "name"
+              "where_value": "IF_PS_ESRP"
+              "extract_field": "port_mapping"
+            "save_result_as": "var.ps_port_mapping"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_port_mapping"
+              "where_field": "protocol"
+              "where_value": "HTTP"
+              "extract_field": "port"
+            "save_result_as": "var.ps_http_port"
+          - "method_name": "generate_str"
+            "kwargs":
+              "string_to_modify": "/PolicyEnums?limit=test&start=1&policyType=OriginationRoutePolicy&policyQueueName=sip%3Aqueue1@{2}&policiesUpdatedSince=2020-03-10T10%3A00%3A00-05%3A00"
+              "variables": "list.[var.IF_PS_ESRP, var.ps_http_port, var.IF_ESRP_PS]"
+            "save_result_as": "var.url"
+          "type": "HTTP"
+          "method": "GET"
+          "response_code": "4xx"
+          "http_url": "var.url"
+          "body": ""
+          "sipp_scenario": {}
+          "run_in_background": "False"
+      "filtering_options":
+      - "message_type": "stimulus"
+        "src_interface": "IF_ESRP_PS"
+        "dst_interface": "IF_PS_ESRP"
+        "sip_method": ""
+        "http_request_method": "GET"
+        "response_status_code": "4xx"
+        "body_contains": ""
+        "header_contains": "/PolicyEnums?limit=test&start=1&policyType=OriginationRoutePolicy&policyQueueName=sip%3Aqueue1@"
+    - "name": "Incorrect_limit_parameter_send_empty"
+      "description": "Validate 4xx error response for request with incorrect limit\
+        \ parameter (empty value)"
+      "interfaces":
+      - "name": "IF_ESRP_PS"
+        "port_names": []
+      "mode": "pcap"
+      "pcap_file": "test_suite/pcaps/PS_013/TC_PS_013_var_4_pass_limit_empty.pcap"
+      "ssl_keys_file_path": ""
+      "params":
+        "messages":
+        - "action": "send"
+          "if_name": "IF_ESRP_PS"
+          "if_port_name": ""
+          "prep_steps":
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_ESRP_PS"
+            "save_result_as": "var.IF_ESRP_PS"
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_PS_ESRP"
+            "save_result_as": "var.IF_PS_ESRP"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "lab_config['lab_config']['entities']"
+              "where_field": "name"
+              "where_value": "PS"
+              "extract_field": "interfaces"
+            "save_result_as": "var.ps_interfaces"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_interfaces"
+              "where_field": "name"
+              "where_value": "IF_PS_ESRP"
+              "extract_field": "port_mapping"
+            "save_result_as": "var.ps_port_mapping"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_port_mapping"
+              "where_field": "protocol"
+              "where_value": "HTTP"
+              "extract_field": "port"
+            "save_result_as": "var.ps_http_port"
+          - "method_name": "generate_str"
+            "kwargs":
+              "string_to_modify": "/PolicyEnums?limit=&start=1&policyType=OriginationRoutePolicy&policyQueueName=sip%3Aqueue1@{2}&policiesUpdatedSince=2020-03-10T10%3A00%3A00-05%3A00"
+              "variables": "list.[var.IF_PS_ESRP, var.ps_http_port, var.IF_ESRP_PS]"
+            "save_result_as": "var.url"
+          "type": "HTTP"
+          "method": "GET"
+          "response_code": "4xx"
+          "http_url": "var.url"
+          "body": ""
+          "sipp_scenario": {}
+          "run_in_background": "False"
+      "filtering_options":
+      - "message_type": "stimulus"
+        "src_interface": "IF_ESRP_PS"
+        "dst_interface": "IF_PS_ESRP"
+        "sip_method": ""
+        "http_request_method": "GET"
+        "response_status_code": "4xx"
+        "body_contains": ""
+        "header_contains": "/PolicyEnums?limit=&start=1&policyType=OriginationRoutePolicy&policyQueueName=sip%3Aqueue1@"
+    - "name": "Incorrect_limit_parameter_send_space"
+      "description": "Validate 4xx error response for request with incorrect limit\
+        \ parameter (space value)"
+      "interfaces":
+      - "name": "IF_ESRP_PS"
+        "port_names": []
+      "mode": "pcap"
+      "pcap_file": "test_suite/pcaps/PS_013/TC_PS_013_var_5_pass_limit_space.pcap"
+      "ssl_keys_file_path": ""
+      "params":
+        "messages":
+        - "action": "send"
+          "if_name": "IF_ESRP_PS"
+          "if_port_name": ""
+          "prep_steps":
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_ESRP_PS"
+            "save_result_as": "var.IF_ESRP_PS"
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_PS_ESRP"
+            "save_result_as": "var.IF_PS_ESRP"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "lab_config['lab_config']['entities']"
+              "where_field": "name"
+              "where_value": "PS"
+              "extract_field": "interfaces"
+            "save_result_as": "var.ps_interfaces"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_interfaces"
+              "where_field": "name"
+              "where_value": "IF_PS_ESRP"
+              "extract_field": "port_mapping"
+            "save_result_as": "var.ps_port_mapping"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_port_mapping"
+              "where_field": "protocol"
+              "where_value": "HTTP"
+              "extract_field": "port"
+            "save_result_as": "var.ps_http_port"
+          - "method_name": "generate_str"
+            "kwargs":
+              "string_to_modify": "/PolicyEnums?limit=%20&start=1&policyType=OriginationRoutePolicy&policyQueueName=sip%3Aqueue1@{2}&policiesUpdatedSince=2020-03-10T10%3A00%3A00-05%3A00"
+              "variables": "list.[var.IF_PS_ESRP, var.ps_http_port, var.IF_ESRP_PS]"
+            "save_result_as": "var.url"
+          "type": "HTTP"
+          "method": "GET"
+          "response_code": "4xx"
+          "http_url": "var.url"
+          "body": ""
+          "sipp_scenario": {}
+          "run_in_background": "False"
+      "filtering_options":
+      - "message_type": "stimulus"
+        "src_interface": "IF_ESRP_PS"
+        "dst_interface": "IF_PS_ESRP"
+        "sip_method": ""
+        "http_request_method": "GET"
+        "response_status_code": "4xx"
+        "body_contains": ""
+        "header_contains": "/PolicyEnums?limit=%20&start=1&policyType=OriginationRoutePolicy&policyQueueName=sip%3Aqueue1@"
+    - "name": "Incorrect_limit_parameter_send_value_exceeding_64bit_unsigned_int"
+      "description": "Validate 4xx error response for request with incorrect limit\
+        \ parameter (value exceeding 64bit unsigned int)"
+      "interfaces":
+      - "name": "IF_ESRP_PS"
+        "port_names": []
+      "mode": "pcap"
+      "pcap_file": "test_suite/pcaps/PS_013/TC_PS_013_var_6_pass_limit_exceeding_64bit_unsigned_int.pcap"
+      "ssl_keys_file_path": ""
+      "params":
+        "messages":
+        - "action": "send"
+          "if_name": "IF_ESRP_PS"
+          "if_port_name": ""
+          "prep_steps":
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_ESRP_PS"
+            "save_result_as": "var.IF_ESRP_PS"
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_PS_ESRP"
+            "save_result_as": "var.IF_PS_ESRP"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "lab_config['lab_config']['entities']"
+              "where_field": "name"
+              "where_value": "PS"
+              "extract_field": "interfaces"
+            "save_result_as": "var.ps_interfaces"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_interfaces"
+              "where_field": "name"
+              "where_value": "IF_PS_ESRP"
+              "extract_field": "port_mapping"
+            "save_result_as": "var.ps_port_mapping"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_port_mapping"
+              "where_field": "protocol"
+              "where_value": "HTTP"
+              "extract_field": "port"
+            "save_result_as": "var.ps_http_port"
+          - "method_name": "generate_str"
+            "kwargs":
+              "string_to_modify": "/PolicyEnums?limit=18446744073709551616&start=1&policyType=OriginationRoutePolicy&policyQueueName=sip%3Aqueue1@{2}&policiesUpdatedSince=2020-03-10T10%3A00%3A00-05%3A00"
+              "variables": "list.[var.IF_PS_ESRP, var.ps_http_port, var.IF_ESRP_PS]"
+            "save_result_as": "var.url"
+          "type": "HTTP"
+          "method": "GET"
+          "response_code": "4xx"
+          "http_url": "var.url"
+          "body": ""
+          "sipp_scenario": {}
+          "run_in_background": "False"
+      "filtering_options":
+      - "message_type": "stimulus"
+        "src_interface": "IF_ESRP_PS"
+        "dst_interface": "IF_PS_ESRP"
+        "sip_method": ""
+        "http_request_method": "GET"
+        "response_status_code": "4xx"
+        "body_contains": ""
+        "header_contains": "/PolicyEnums?limit=18446744073709551616&start=1&policyType=OriginationRoutePolicy&policyQueueName=sip%3Aqueue1@"
+    - "name": "Incorrect_limit_parameter_send_negative_value_exceeding_64bit_int"
+      "description": "Validate 4xx error response for request with incorrect limit\
+        \ parameter (negative value exceeding 64bit int)"
+      "interfaces":
+      - "name": "IF_ESRP_PS"
+        "port_names": []
+      "mode": "pcap"
+      "pcap_file": "test_suite/pcaps/PS_013/TC_PS_013_var_7_pass_limit_negative_exceeding_64bit_int.pcap"
+      "ssl_keys_file_path": ""
+      "params":
+        "messages":
+        - "action": "send"
+          "if_name": "IF_ESRP_PS"
+          "if_port_name": ""
+          "prep_steps":
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_ESRP_PS"
+            "save_result_as": "var.IF_ESRP_PS"
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_PS_ESRP"
+            "save_result_as": "var.IF_PS_ESRP"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "lab_config['lab_config']['entities']"
+              "where_field": "name"
+              "where_value": "PS"
+              "extract_field": "interfaces"
+            "save_result_as": "var.ps_interfaces"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_interfaces"
+              "where_field": "name"
+              "where_value": "IF_PS_ESRP"
+              "extract_field": "port_mapping"
+            "save_result_as": "var.ps_port_mapping"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_port_mapping"
+              "where_field": "protocol"
+              "where_value": "HTTP"
+              "extract_field": "port"
+            "save_result_as": "var.ps_http_port"
+          - "method_name": "generate_str"
+            "kwargs":
+              "string_to_modify": "/PolicyEnums?limit=-9223372036854775809&start=1&policyType=OriginationRoutePolicy&policyQueueName=sip%3Aqueue1@{2}&policiesUpdatedSince=2020-03-10T10%3A00%3A00-05%3A00"
+              "variables": "list.[var.IF_PS_ESRP, var.ps_http_port, var.IF_ESRP_PS]"
+            "save_result_as": "var.url"
+          "type": "HTTP"
+          "method": "GET"
+          "response_code": "4xx"
+          "http_url": "var.url"
+          "body": ""
+          "sipp_scenario": {}
+          "run_in_background": "False"
+      "filtering_options":
+      - "message_type": "stimulus"
+        "src_interface": "IF_ESRP_PS"
+        "dst_interface": "IF_PS_ESRP"
+        "sip_method": ""
+        "http_request_method": "GET"
+        "response_status_code": "4xx"
+        "body_contains": ""
+        "header_contains": "/PolicyEnums?limit=-9223372036854775809&start=1&policyType=OriginationRoutePolicy&policyQueueName=sip%3Aqueue1@"
+    - "name": "Incorrect_start_parameter_send_string"
+      "description": "Validate 4xx error response for request with incorrect start\
+        \ parameter (string value)"
+      "interfaces":
+      - "name": "IF_ESRP_PS"
+        "port_names": []
+      "mode": "pcap"
+      "pcap_file": "test_suite/pcaps/PS_013/TC_PS_013_var_8_pass_start_string.pcap"
+      "ssl_keys_file_path": ""
+      "params":
+        "messages":
+        - "action": "send"
+          "if_name": "IF_ESRP_PS"
+          "if_port_name": ""
+          "prep_steps":
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_ESRP_PS"
+            "save_result_as": "var.IF_ESRP_PS"
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_PS_ESRP"
+            "save_result_as": "var.IF_PS_ESRP"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "lab_config['lab_config']['entities']"
+              "where_field": "name"
+              "where_value": "PS"
+              "extract_field": "interfaces"
+            "save_result_as": "var.ps_interfaces"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_interfaces"
+              "where_field": "name"
+              "where_value": "IF_PS_ESRP"
+              "extract_field": "port_mapping"
+            "save_result_as": "var.ps_port_mapping"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_port_mapping"
+              "where_field": "protocol"
+              "where_value": "HTTP"
+              "extract_field": "port"
+            "save_result_as": "var.ps_http_port"
+          - "method_name": "generate_str"
+            "kwargs":
+              "string_to_modify": "/PolicyEnums?limit=10&start=test&policyType=OriginationRoutePolicy&policyQueueName=sip%3Aqueue1@{2}&policiesUpdatedSince=2020-03-10T10%3A00%3A00-05%3A00"
+              "variables": "list.[var.IF_PS_ESRP, var.ps_http_port, var.IF_ESRP_PS]"
+            "save_result_as": "var.url"
+          "type": "HTTP"
+          "method": "GET"
+          "response_code": "4xx"
+          "http_url": "var.url"
+          "body": ""
+          "sipp_scenario": {}
+          "run_in_background": "False"
+      "filtering_options":
+      - "message_type": "stimulus"
+        "src_interface": "IF_ESRP_PS"
+        "dst_interface": "IF_PS_ESRP"
+        "sip_method": ""
+        "http_request_method": "GET"
+        "response_status_code": "4xx"
+        "body_contains": ""
+        "header_contains": "/PolicyEnums?limit=10&start=test&policyType=OriginationRoutePolicy&policyQueueName=sip%3Aqueue1@"
+    - "name": "Incorrect_start_parameter_send_empty"
+      "description": "Validate 4xx error response for request with incorrect start\
+        \ parameter (empty value)"
+      "interfaces":
+      - "name": "IF_ESRP_PS"
+        "port_names": []
+      "mode": "pcap"
+      "pcap_file": "test_suite/pcaps/PS_013/TC_PS_013_var_9_pass_start_empty.pcap"
+      "ssl_keys_file_path": ""
+      "params":
+        "messages":
+        - "action": "send"
+          "if_name": "IF_ESRP_PS"
+          "if_port_name": ""
+          "prep_steps":
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_ESRP_PS"
+            "save_result_as": "var.IF_ESRP_PS"
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_PS_ESRP"
+            "save_result_as": "var.IF_PS_ESRP"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "lab_config['lab_config']['entities']"
+              "where_field": "name"
+              "where_value": "PS"
+              "extract_field": "interfaces"
+            "save_result_as": "var.ps_interfaces"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_interfaces"
+              "where_field": "name"
+              "where_value": "IF_PS_ESRP"
+              "extract_field": "port_mapping"
+            "save_result_as": "var.ps_port_mapping"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_port_mapping"
+              "where_field": "protocol"
+              "where_value": "HTTP"
+              "extract_field": "port"
+            "save_result_as": "var.ps_http_port"
+          - "method_name": "generate_str"
+            "kwargs":
+              "string_to_modify": "/PolicyEnums?limit=10&start=&policyType=OriginationRoutePolicy&policyQueueName=sip%3Aqueue1@{2}&policiesUpdatedSince=2020-03-10T10%3A00%3A00-05%3A00"
+              "variables": "list.[var.IF_PS_ESRP, var.ps_http_port, var.IF_ESRP_PS]"
+            "save_result_as": "var.url"
+          "type": "HTTP"
+          "method": "GET"
+          "response_code": "4xx"
+          "http_url": "var.url"
+          "body": ""
+          "sipp_scenario": {}
+          "run_in_background": "False"
+      "filtering_options":
+      - "message_type": "stimulus"
+        "src_interface": "IF_ESRP_PS"
+        "dst_interface": "IF_PS_ESRP"
+        "sip_method": ""
+        "http_request_method": "GET"
+        "response_status_code": "4xx"
+        "body_contains": ""
+        "header_contains": "/PolicyEnums?limit=10&start=&policyType=OriginationRoutePolicy&policyQueueName=sip%3Aqueue1@"
+    - "name": "Incorrect_start_parameter_send_space"
+      "description": "Validate 4xx error response for request with incorrect start\
+        \ parameter (space value)"
+      "interfaces":
+      - "name": "IF_ESRP_PS"
+        "port_names": []
+      "mode": "pcap"
+      "pcap_file": "test_suite/pcaps/PS_013/TC_PS_013_var_10_pass_start_space.pcap"
+      "ssl_keys_file_path": ""
+      "params":
+        "messages":
+        - "action": "send"
+          "if_name": "IF_ESRP_PS"
+          "if_port_name": ""
+          "prep_steps":
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_ESRP_PS"
+            "save_result_as": "var.IF_ESRP_PS"
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_PS_ESRP"
+            "save_result_as": "var.IF_PS_ESRP"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "lab_config['lab_config']['entities']"
+              "where_field": "name"
+              "where_value": "PS"
+              "extract_field": "interfaces"
+            "save_result_as": "var.ps_interfaces"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_interfaces"
+              "where_field": "name"
+              "where_value": "IF_PS_ESRP"
+              "extract_field": "port_mapping"
+            "save_result_as": "var.ps_port_mapping"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_port_mapping"
+              "where_field": "protocol"
+              "where_value": "HTTP"
+              "extract_field": "port"
+            "save_result_as": "var.ps_http_port"
+          - "method_name": "generate_str"
+            "kwargs":
+              "string_to_modify": "/PolicyEnums?limit=10&start=%20&policyType=OriginationRoutePolicy&policyQueueName=sip%3Aqueue1@{2}&policiesUpdatedSince=2020-03-10T10%3A00%3A00-05%3A00"
+              "variables": "list.[var.IF_PS_ESRP, var.ps_http_port, var.IF_ESRP_PS]"
+            "save_result_as": "var.url"
+          "type": "HTTP"
+          "method": "GET"
+          "response_code": "4xx"
+          "http_url": "var.url"
+          "body": ""
+          "sipp_scenario": {}
+          "run_in_background": "False"
+      "filtering_options":
+      - "message_type": "stimulus"
+        "src_interface": "IF_ESRP_PS"
+        "dst_interface": "IF_PS_ESRP"
+        "sip_method": ""
+        "http_request_method": "GET"
+        "response_status_code": "4xx"
+        "body_contains": ""
+        "header_contains": "/PolicyEnums?limit=10&start=%20&policyType=OriginationRoutePolicy&policyQueueName=sip%3Aqueue1@"
+    - "name": "Incorrect_start_parameter_send_value_exceeding_64bit_unsigned_int"
+      "description": "Validate 4xx error response for request with incorrect start\
+        \ parameter (value exceeding 64bit unsigned int)"
+      "interfaces":
+      - "name": "IF_ESRP_PS"
+        "port_names": []
+      "mode": "pcap"
+      "pcap_file": "test_suite/pcaps/PS_013/TC_PS_013_var_11_pass_start_exceeding_64bit_unsigned_int.pcap"
+      "ssl_keys_file_path": ""
+      "params":
+        "messages":
+        - "action": "send"
+          "if_name": "IF_ESRP_PS"
+          "if_port_name": ""
+          "prep_steps":
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_ESRP_PS"
+            "save_result_as": "var.IF_ESRP_PS"
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_PS_ESRP"
+            "save_result_as": "var.IF_PS_ESRP"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "lab_config['lab_config']['entities']"
+              "where_field": "name"
+              "where_value": "PS"
+              "extract_field": "interfaces"
+            "save_result_as": "var.ps_interfaces"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_interfaces"
+              "where_field": "name"
+              "where_value": "IF_PS_ESRP"
+              "extract_field": "port_mapping"
+            "save_result_as": "var.ps_port_mapping"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_port_mapping"
+              "where_field": "protocol"
+              "where_value": "HTTP"
+              "extract_field": "port"
+            "save_result_as": "var.ps_http_port"
+          - "method_name": "generate_str"
+            "kwargs":
+              "string_to_modify": "/PolicyEnums?limit=10&start=18446744073709551616&policyType=OriginationRoutePolicy&policyQueueName=sip%3Aqueue1@{2}&policiesUpdatedSince=2020-03-10T10%3A00%3A00-05%3A00"
+              "variables": "list.[var.IF_PS_ESRP, var.ps_http_port, var.IF_ESRP_PS]"
+            "save_result_as": "var.url"
+          "type": "HTTP"
+          "method": "GET"
+          "response_code": "4xx"
+          "http_url": "var.url"
+          "body": ""
+          "sipp_scenario": {}
+          "run_in_background": "False"
+      "filtering_options":
+      - "message_type": "stimulus"
+        "src_interface": "IF_ESRP_PS"
+        "dst_interface": "IF_PS_ESRP"
+        "sip_method": ""
+        "http_request_method": "GET"
+        "response_status_code": "4xx"
+        "body_contains": ""
+        "header_contains": "/PolicyEnums?limit=10&start=18446744073709551616&policyType=OriginationRoutePolicy&policyQueueName=sip%3Aqueue1@"
+    - "name": "Incorrect_start_parameter_send_value_less_than_1"
+      "description": "Validate 4xx error response for request with incorrect start\
+        \ parameter (value less than 1)"
+      "interfaces":
+      - "name": "IF_ESRP_PS"
+        "port_names": []
+      "mode": "pcap"
+      "pcap_file": "test_suite/pcaps/PS_013/TC_PS_013_var_12_pass_start_less_than_1.pcap"
+      "ssl_keys_file_path": ""
+      "params":
+        "messages":
+        - "action": "send"
+          "if_name": "IF_ESRP_PS"
+          "if_port_name": ""
+          "prep_steps":
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_ESRP_PS"
+            "save_result_as": "var.IF_ESRP_PS"
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_PS_ESRP"
+            "save_result_as": "var.IF_PS_ESRP"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "lab_config['lab_config']['entities']"
+              "where_field": "name"
+              "where_value": "PS"
+              "extract_field": "interfaces"
+            "save_result_as": "var.ps_interfaces"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_interfaces"
+              "where_field": "name"
+              "where_value": "IF_PS_ESRP"
+              "extract_field": "port_mapping"
+            "save_result_as": "var.ps_port_mapping"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_port_mapping"
+              "where_field": "protocol"
+              "where_value": "HTTP"
+              "extract_field": "port"
+            "save_result_as": "var.ps_http_port"
+          - "method_name": "generate_str"
+            "kwargs":
+              "string_to_modify": "/PolicyEnums?limit=10&start=0&policyType=OriginationRoutePolicy&policyQueueName=sip%3Aqueue1@{2}&policiesUpdatedSince=2020-03-10T10%3A00%3A00-05%3A00"
+              "variables": "list.[var.IF_PS_ESRP, var.ps_http_port, var.IF_ESRP_PS]"
+            "save_result_as": "var.url"
+          "type": "HTTP"
+          "method": "GET"
+          "response_code": "4xx"
+          "http_url": "var.url"
+          "body": ""
+          "sipp_scenario": {}
+          "run_in_background": "False"
+      "filtering_options":
+      - "message_type": "stimulus"
+        "src_interface": "IF_ESRP_PS"
+        "dst_interface": "IF_PS_ESRP"
+        "sip_method": ""
+        "http_request_method": "GET"
+        "response_status_code": "4xx"
+        "body_contains": ""
+        "header_contains": "/PolicyEnums?limit=10&start=0&policyType=OriginationRoutePolicy&policyQueueName=sip%3Aqueue1@"
+    - "name": "Incorrect_policyOwner_parameter_special_characters_not_allowed_in_FQDN"
+      "description": "Validate 4xx error response for request with incorrect policyOwner\
+        \ parameter (special characters not allowed in FQDN)"
+      "interfaces":
+      - "name": "IF_ESRP_PS"
+        "port_names": []
+      "mode": "pcap"
+      "pcap_file": "test_suite/pcaps/PS_013/TC_PS_013_var_13_pass_policyOwner_special_characters_not_allowed_in_fqdn.pcap"
+      "ssl_keys_file_path": ""
+      "params":
+        "messages":
+        - "action": "send"
+          "if_name": "IF_ESRP_PS"
+          "if_port_name": ""
+          "prep_steps":
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_ESRP_PS"
+            "save_result_as": "var.IF_ESRP_PS"
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_PS_ESRP"
+            "save_result_as": "var.IF_PS_ESRP"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "lab_config['lab_config']['entities']"
+              "where_field": "name"
+              "where_value": "PS"
+              "extract_field": "interfaces"
+            "save_result_as": "var.ps_interfaces"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_interfaces"
+              "where_field": "name"
+              "where_value": "IF_PS_ESRP"
+              "extract_field": "port_mapping"
+            "save_result_as": "var.ps_port_mapping"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_port_mapping"
+              "where_field": "protocol"
+              "where_value": "HTTP"
+              "extract_field": "port"
+            "save_result_as": "var.ps_http_port"
+          - "method_name": "generate_str"
+            "kwargs":
+              "string_to_modify": "/PolicyEnums?policyOwner=te$t.failed&limit=10&start=1&policyType=OriginationRoutePolicy&policyQueueName=sip%3Aqueue1@{2}&policiesUpdatedSince=2020-03-10T10%3A00%3A00-05%3A00"
+              "variables": "list.[var.IF_PS_ESRP, var.ps_http_port, var.IF_ESRP_PS]"
+            "save_result_as": "var.url"
+          "type": "HTTP"
+          "method": "GET"
+          "response_code": "4xx"
+          "http_url": "var.url"
+          "body": ""
+          "sipp_scenario": {}
+          "run_in_background": "False"
+      "filtering_options":
+      - "message_type": "stimulus"
+        "src_interface": "IF_ESRP_PS"
+        "dst_interface": "IF_PS_ESRP"
+        "sip_method": ""
+        "http_request_method": "GET"
+        "response_status_code": "4xx"
+        "body_contains": ""
+        "header_contains": "/PolicyEnums?policyOwner=te$t.failed&limit=10&start=1&policyType=OriginationRoutePolicy&policyQueueName=sip%3Aqueue1@"
+    - "name": "Incorrect_policyOwner_parameter_leading_period"
+      "description": "Validate 4xx error response for request with incorrect policyOwner\
+        \ parameter (leading period)"
+      "interfaces":
+      - "name": "IF_ESRP_PS"
+        "port_names": []
+      "mode": "pcap"
+      "pcap_file": "test_suite/pcaps/PS_013/TC_PS_013_var_14_pass_policyOwner_leading_period.pcap"
+      "ssl_keys_file_path": ""
+      "params":
+        "messages":
+        - "action": "send"
+          "if_name": "IF_ESRP_PS"
+          "if_port_name": ""
+          "prep_steps":
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_ESRP_PS"
+            "save_result_as": "var.IF_ESRP_PS"
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_PS_ESRP"
+            "save_result_as": "var.IF_PS_ESRP"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "lab_config['lab_config']['entities']"
+              "where_field": "name"
+              "where_value": "PS"
+              "extract_field": "interfaces"
+            "save_result_as": "var.ps_interfaces"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_interfaces"
+              "where_field": "name"
+              "where_value": "IF_PS_ESRP"
+              "extract_field": "port_mapping"
+            "save_result_as": "var.ps_port_mapping"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_port_mapping"
+              "where_field": "protocol"
+              "where_value": "HTTP"
+              "extract_field": "port"
+            "save_result_as": "var.ps_http_port"
+          - "method_name": "generate_str"
+            "kwargs":
+              "string_to_modify": "/PolicyEnums?policyOwner=.test.example&limit=10&start=1&policyType=OriginationRoutePolicy&policyQueueName=sip%3Aqueue1@{2}&policiesUpdatedSince=2020-03-10T10%3A00%3A00-05%3A00"
+              "variables": "list.[var.IF_PS_ESRP, var.ps_http_port, var.IF_ESRP_PS]"
+            "save_result_as": "var.url"
+          "type": "HTTP"
+          "method": "GET"
+          "response_code": "4xx"
+          "http_url": "var.url"
+          "body": ""
+          "sipp_scenario": {}
+          "run_in_background": "False"
+      "filtering_options":
+      - "message_type": "stimulus"
+        "src_interface": "IF_ESRP_PS"
+        "dst_interface": "IF_PS_ESRP"
+        "sip_method": ""
+        "http_request_method": "GET"
+        "response_status_code": "4xx"
+        "body_contains": ""
+        "header_contains": "/PolicyEnums?policyOwner=.test.example&limit=10&start=1&policyType=OriginationRoutePolicy&policyQueueName=sip%3Aqueue1@"
+    - "name": "Incorrect_policyOwner_parameter_FQDN_length_exceeded"
+      "description": "Validate 4xx error response for request with incorrect policyOwner\
+        \ parameter (FQDN length exceeded)"
+      "interfaces":
+      - "name": "IF_ESRP_PS"
+        "port_names": []
+      "mode": "pcap"
+      "pcap_file": "test_suite/pcaps/PS_013/TC_PS_013_var_15_pass_policyOwner_fqdn_length_exceeded.pcap"
+      "ssl_keys_file_path": ""
+      "params":
+        "messages":
+        - "action": "send"
+          "if_name": "IF_ESRP_PS"
+          "if_port_name": ""
+          "prep_steps":
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_ESRP_PS"
+            "save_result_as": "var.IF_ESRP_PS"
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_PS_ESRP"
+            "save_result_as": "var.IF_PS_ESRP"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "lab_config['lab_config']['entities']"
+              "where_field": "name"
+              "where_value": "PS"
+              "extract_field": "interfaces"
+            "save_result_as": "var.ps_interfaces"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_interfaces"
+              "where_field": "name"
+              "where_value": "IF_PS_ESRP"
+              "extract_field": "port_mapping"
+            "save_result_as": "var.ps_port_mapping"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_port_mapping"
+              "where_field": "protocol"
+              "where_value": "HTTP"
+              "extract_field": "port"
+            "save_result_as": "var.ps_http_port"
+          - "method_name": "generate_str"
+            "kwargs":
+              "string_to_modify": "/PolicyEnums?policyOwner=agency.test.examplecomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcom&limit=10&start=1&policyType=OriginationRoutePolicy&policyQueueName=sip%3Aqueue1@{2}&policiesUpdatedSince=2020-03-10T10%3A00%3A00-05%3A00&policiesUpdatedSince=2020-03-10T10%3A00%3A00-05%3A00"
+              "variables": "list.[var.IF_PS_ESRP, var.ps_http_port, var.IF_ESRP_PS]"
+            "save_result_as": "var.url"
+          "type": "HTTP"
+          "method": "GET"
+          "response_code": "4xx"
+          "http_url": "var.url"
+          "body": ""
+          "sipp_scenario": {}
+          "run_in_background": "False"
+      "filtering_options":
+      - "message_type": "stimulus"
+        "src_interface": "IF_ESRP_PS"
+        "dst_interface": "IF_PS_ESRP"
+        "sip_method": ""
+        "http_request_method": "GET"
+        "response_status_code": "4xx"
+        "body_contains": ""
+        "header_contains": "/PolicyEnums?policyOwner=agency.test.examplecomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcomcom&limit=10&start=1&policyType=OriginationRoutePolicy&policyQueueName=sip%3Aqueue1@"
+    - "name": "Incorrect_policyType_parameter"
+      "description": "Validate 4xx error response for request with incorrect policyType\
+        \ parameter (unknown value)"
+      "interfaces":
+      - "name": "IF_ESRP_PS"
+        "port_names": []
+      "mode": "pcap"
+      "pcap_file": "test_suite/pcaps/PS_013/TC_PS_013_var_16_pass_policyType_incorrect.pcap"
+      "ssl_keys_file_path": ""
+      "params":
+        "messages":
+        - "action": "send"
+          "if_name": "IF_ESRP_PS"
+          "if_port_name": ""
+          "prep_steps":
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_ESRP_PS"
+            "save_result_as": "var.IF_ESRP_PS"
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_PS_ESRP"
+            "save_result_as": "var.IF_PS_ESRP"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "lab_config['lab_config']['entities']"
+              "where_field": "name"
+              "where_value": "PS"
+              "extract_field": "interfaces"
+            "save_result_as": "var.ps_interfaces"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_interfaces"
+              "where_field": "name"
+              "where_value": "IF_PS_ESRP"
+              "extract_field": "port_mapping"
+            "save_result_as": "var.ps_port_mapping"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_port_mapping"
+              "where_field": "protocol"
+              "where_value": "HTTP"
+              "extract_field": "port"
+            "save_result_as": "var.ps_http_port"
+          - "method_name": "generate_str"
+            "kwargs":
+              "string_to_modify": "/PolicyEnums?policyOwner=agency.test.example&policyType=OriginationRoutePolicyy&policyQueueName=sip%3Aqueue1@{2}&start=1&limit=50&policiesUpdatedSince=2020-03-10T10%3A00%3A00-05%3A00"
+              "variables": "list.[var.IF_PS_ESRP, var.ps_http_port, var.IF_ESRP_PS]"
+            "save_result_as": "var.url"
+          "type": "HTTP"
+          "method": "GET"
+          "response_code": "4xx"
+          "http_url": "var.url"
+          "body": ""
+          "sipp_scenario": {}
+          "run_in_background": "False"
+      "filtering_options":
+      - "message_type": "stimulus"
+        "src_interface": "IF_ESRP_PS"
+        "dst_interface": "IF_PS_ESRP"
+        "sip_method": ""
+        "http_request_method": "GET"
+        "response_status_code": "4xx"
+        "body_contains": ""
+        "header_contains": "/PolicyEnums?policyOwner=agency.test.example&policyType=OriginationRoutePolicyy&policyQueueName=sip%3Aqueue1@"
+    - "name": "Incorrect_policyQueueName_parameter_send_without_username"
+      "description": "Validate 4xx error response for request with incorrect policyQueueName\
+        \ parameter (without username)"
+      "interfaces":
+      - "name": "IF_ESRP_PS"
+        "port_names": []
+      "mode": "pcap"
+      "pcap_file": "test_suite/pcaps/PS_013/TC_PS_013_var_17_pass_policyQueueName_without_username.pcap"
+      "ssl_keys_file_path": ""
+      "params":
+        "messages":
+        - "action": "send"
+          "if_name": "IF_ESRP_PS"
+          "if_port_name": ""
+          "prep_steps":
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_ESRP_PS"
+            "save_result_as": "var.IF_ESRP_PS"
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_PS_ESRP"
+            "save_result_as": "var.IF_PS_ESRP"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "lab_config['lab_config']['entities']"
+              "where_field": "name"
+              "where_value": "PS"
+              "extract_field": "interfaces"
+            "save_result_as": "var.ps_interfaces"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_interfaces"
+              "where_field": "name"
+              "where_value": "IF_PS_ESRP"
+              "extract_field": "port_mapping"
+            "save_result_as": "var.ps_port_mapping"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_port_mapping"
+              "where_field": "protocol"
+              "where_value": "HTTP"
+              "extract_field": "port"
+            "save_result_as": "var.ps_http_port"
+          - "method_name": "generate_str"
+            "kwargs":
+              "string_to_modify": "/PolicyEnums?policyOwner=agency.test.example&policyType=OriginationRoutePolicy&policyQueueName={2}&start=1&limit=50&policiesUpdatedSince=2020-03-10T10%3A00%3A00-05%3A00"
+              "variables": "list.[var.IF_PS_ESRP, var.ps_http_port, var.IF_ESRP_PS]"
+            "save_result_as": "var.url"
+          "type": "HTTP"
+          "method": "GET"
+          "response_code": "4xx"
+          "http_url": "var.url"
+          "body": ""
+          "sipp_scenario": {}
+          "run_in_background": "False"
+      "filtering_options":
+      - "message_type": "stimulus"
+        "src_interface": "IF_ESRP_PS"
+        "dst_interface": "IF_PS_ESRP"
+        "sip_method": ""
+        "http_request_method": "GET"
+        "response_status_code": "4xx"
+        "body_contains": ""
+        "header_contains": "/PolicyEnums?policyOwner=agency.test.example&policyType=OriginationRoutePolicy&policyQueueName="
+    - "name": "Incorrect_policyQueueName_parameter_send_without_domain"
+      "description": "Validate 4xx error response for request with incorrect policyQueueName\
+        \ parameter (without domain)"
+      "interfaces":
+      - "name": "IF_ESRP_PS"
+        "port_names": []
+      "mode": "pcap"
+      "pcap_file": "test_suite/pcaps/PS_013/TC_PS_013_var_18_pass_policyQueueName_without_domain.pcap"
+      "ssl_keys_file_path": ""
+      "params":
+        "messages":
+        - "action": "send"
+          "if_name": "IF_ESRP_PS"
+          "if_port_name": ""
+          "prep_steps":
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_ESRP_PS"
+            "save_result_as": "var.IF_ESRP_PS"
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_PS_ESRP"
+            "save_result_as": "var.IF_PS_ESRP"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "lab_config['lab_config']['entities']"
+              "where_field": "name"
+              "where_value": "PS"
+              "extract_field": "interfaces"
+            "save_result_as": "var.ps_interfaces"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_interfaces"
+              "where_field": "name"
+              "where_value": "IF_PS_ESRP"
+              "extract_field": "port_mapping"
+            "save_result_as": "var.ps_port_mapping"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_port_mapping"
+              "where_field": "protocol"
+              "where_value": "HTTP"
+              "extract_field": "port"
+            "save_result_as": "var.ps_http_port"
+          - "method_name": "generate_str"
+            "kwargs":
+              "string_to_modify": "/PolicyEnums?policyOwner=agency.test.example&policyType=OriginationRoutePolicy&policyQueueName=sip%3Aqueue1&start=1&limit=50&policiesUpdatedSince=2020-03-10T10%3A00%3A00-05%3A00"
+              "variables": "list.[var.IF_PS_ESRP, var.ps_http_port,]"
+            "save_result_as": "var.url"
+          "type": "HTTP"
+          "method": "GET"
+          "response_code": "4xx"
+          "http_url": "var.url"
+          "body": ""
+          "sipp_scenario": {}
+          "run_in_background": "False"
+      "filtering_options":
+      - "message_type": "stimulus"
+        "src_interface": "IF_ESRP_PS"
+        "dst_interface": "IF_PS_ESRP"
+        "sip_method": ""
+        "http_request_method": "GET"
+        "response_status_code": "4xx"
+        "body_contains": ""
+        "header_contains": "/PolicyEnums?policyOwner=agency.test.example&policyType=OriginationRoutePolicy&policyQueueName=sip%3Aqueue1&start=1&limit=50&policiesUpdatedSince=2020-03-10T10%3A00%3A00-05%3A00"
+    - "name": "Incorrect_policyQueueName_parameter_send_with_not_allowed_characters"
+      "description": "Validate 4xx error response for request with incorrect policyQueueName\
+        \ parameter (not allowed characters)"
+      "interfaces":
+      - "name": "IF_ESRP_PS"
+        "port_names": []
+      "mode": "pcap"
+      "pcap_file": "test_suite/pcaps/PS_013/TC_PS_013_var_19_pass_policyQueueName_with_not_allowed_characters.pcap"
+      "ssl_keys_file_path": ""
+      "params":
+        "messages":
+        - "action": "send"
+          "if_name": "IF_ESRP_PS"
+          "if_port_name": ""
+          "prep_steps":
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_ESRP_PS"
+            "save_result_as": "var.IF_ESRP_PS"
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_PS_ESRP"
+            "save_result_as": "var.IF_PS_ESRP"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "lab_config['lab_config']['entities']"
+              "where_field": "name"
+              "where_value": "PS"
+              "extract_field": "interfaces"
+            "save_result_as": "var.ps_interfaces"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_interfaces"
+              "where_field": "name"
+              "where_value": "IF_PS_ESRP"
+              "extract_field": "port_mapping"
+            "save_result_as": "var.ps_port_mapping"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_port_mapping"
+              "where_field": "protocol"
+              "where_value": "HTTP"
+              "extract_field": "port"
+            "save_result_as": "var.ps_http_port"
+          - "method_name": "generate_str"
+            "kwargs":
+              "string_to_modify": "/PolicyEnums?policyOwner=agency.test.example&policyType=OriginationRoutePolicy&policyQueueName=sip%3Aqueue1@${2}&start=1&limit=50&policiesUpdatedSince=2020-03-10T10%3A00%3A00-05%3A00"
+              "variables": "list.[var.IF_PS_ESRP, var.ps_http_port, var.IF_ESRP_PS]"
+            "save_result_as": "var.url"
+          "type": "HTTP"
+          "method": "GET"
+          "response_code": "4xx"
+          "http_url": "var.url"
+          "body": ""
+          "sipp_scenario": {}
+          "run_in_background": "False"
+      "filtering_options":
+      - "message_type": "stimulus"
+        "src_interface": "IF_ESRP_PS"
+        "dst_interface": "IF_PS_ESRP"
+        "sip_method": ""
+        "http_request_method": "GET"
+        "response_status_code": "4xx"
+        "body_contains": ""
+        "header_contains": "/PolicyEnums?policyOwner=agency.test.example&policyType=OriginationRoutePolicy&policyQueueName=sip%3Aqueue1@$"
+    - "name": "Incorrect_policyQueueName_parameter_send_invalid_port"
+      "description": "Validate 4xx error response for request with incorrect policyQueueName\
+        \ parameter (invalid port)"
+      "interfaces":
+      - "name": "IF_ESRP_PS"
+        "port_names": []
+      "mode": "pcap"
+      "pcap_file": "test_suite/pcaps/PS_013/TC_PS_013_var_20_pass_policyQueueName_invalid_port.pcap"
+      "ssl_keys_file_path": ""
+      "params":
+        "messages":
+        - "action": "send"
+          "if_name": "IF_ESRP_PS"
+          "if_port_name": ""
+          "prep_steps":
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_ESRP_PS"
+            "save_result_as": "var.IF_ESRP_PS"
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_PS_ESRP"
+            "save_result_as": "var.IF_PS_ESRP"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "lab_config['lab_config']['entities']"
+              "where_field": "name"
+              "where_value": "PS"
+              "extract_field": "interfaces"
+            "save_result_as": "var.ps_interfaces"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_interfaces"
+              "where_field": "name"
+              "where_value": "IF_PS_ESRP"
+              "extract_field": "port_mapping"
+            "save_result_as": "var.ps_port_mapping"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_port_mapping"
+              "where_field": "protocol"
+              "where_value": "HTTP"
+              "extract_field": "port"
+            "save_result_as": "var.ps_http_port"
+          - "method_name": "generate_str"
+            "kwargs":
+              "string_to_modify": "/PolicyEnums?policyOwner=agency.test.example&policyType=OriginationRoutePolicy&policyQueueName=sip%3Aqueue1@{2}%3A65536&start=1&limit=50&policiesUpdatedSince=2020-03-10T10%3A00%3A00-05%3A00"
+              "variables": "list.[var.IF_PS_ESRP, var.ps_http_port, var.IF_ESRP_PS]"
+            "save_result_as": "var.url"
+          "type": "HTTP"
+          "method": "GET"
+          "response_code": "4xx"
+          "http_url": "var.url"
+          "body": ""
+          "sipp_scenario": {}
+          "run_in_background": "False"
+      "filtering_options":
+      - "message_type": "stimulus"
+        "src_interface": "IF_ESRP_PS"
+        "dst_interface": "IF_PS_ESRP"
+        "sip_method": ""
+        "http_request_method": "GET"
+        "response_status_code": "4xx"
+        "body_contains": ""
+        "header_contains": "%3A65536&start=1&limit=50&policiesUpdatedSince=2020-03-10T10%3A00%3A00-05%3A00"
+    - "name": "Incorrect_policyQueueName_parameter_send_invalid_scheme"
+      "description": "Validate 4xx error response for request with incorrect policyQueueName\
+        \ parameter (invalid scheme)"
+      "interfaces":
+      - "name": "IF_ESRP_PS"
+        "port_names": []
+      "mode": "pcap"
+      "pcap_file": "test_suite/pcaps/PS_013/TC_PS_013_var_21_pass_policyQueueName_invalid_scheme.pcap"
+      "ssl_keys_file_path": ""
+      "params":
+        "messages":
+        - "action": "send"
+          "if_name": "IF_ESRP_PS"
+          "if_port_name": ""
+          "prep_steps":
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_ESRP_PS"
+            "save_result_as": "var.IF_ESRP_PS"
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_PS_ESRP"
+            "save_result_as": "var.IF_PS_ESRP"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "lab_config['lab_config']['entities']"
+              "where_field": "name"
+              "where_value": "PS"
+              "extract_field": "interfaces"
+            "save_result_as": "var.ps_interfaces"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_interfaces"
+              "where_field": "name"
+              "where_value": "IF_PS_ESRP"
+              "extract_field": "port_mapping"
+            "save_result_as": "var.ps_port_mapping"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_port_mapping"
+              "where_field": "protocol"
+              "where_value": "HTTP"
+              "extract_field": "port"
+            "save_result_as": "var.ps_http_port"
+          - "method_name": "generate_str"
+            "kwargs":
+              "string_to_modify": "/PolicyEnums?policyOwner=agency.test.example&policyType=OriginationRoutePolicy&policyQueueName=zip%3Aqueue1@{2}&start=1&limit=50&policiesUpdatedSince=2020-03-10T10%3A00%3A00-05%3A00"
+              "variables": "list.[var.IF_PS_ESRP, var.ps_http_port, var.IF_ESRP_PS]"
+            "save_result_as": "var.url"
+          "type": "HTTP"
+          "method": "GET"
+          "response_code": "4xx"
+          "http_url": "var.url"
+          "body": ""
+          "sipp_scenario": {}
+          "run_in_background": "False"
+      "filtering_options":
+      - "message_type": "stimulus"
+        "src_interface": "IF_ESRP_PS"
+        "dst_interface": "IF_PS_ESRP"
+        "sip_method": ""
+        "http_request_method": "GET"
+        "response_status_code": "4xx"
+        "body_contains": ""
+        "header_contains": "/PolicyEnums?policyOwner=agency.test.example&policyType=OriginationRoutePolicy&policyQueueName=zip%3Aqueue1@"
+    - "name": "Incorrect_policyId_parameter_send_empty"
+      "description": "Validate 4xx error response for request with incorrect policyId\
+        \ parameter (empty value)"
+      "interfaces":
+      - "name": "IF_ESRP_PS"
+        "port_names": []
+      "mode": "pcap"
+      "pcap_file": "test_suite/pcaps/PS_013/TC_PS_013_var_22_pass_policyId_empty.pcap"
+      "ssl_keys_file_path": ""
+      "params":
+        "messages":
+        - "action": "send"
+          "if_name": "IF_ESRP_PS"
+          "if_port_name": ""
+          "prep_steps":
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_ESRP_PS"
+            "save_result_as": "var.IF_ESRP_PS"
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_PS_ESRP"
+            "save_result_as": "var.IF_PS_ESRP"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "lab_config['lab_config']['entities']"
+              "where_field": "name"
+              "where_value": "PS"
+              "extract_field": "interfaces"
+            "save_result_as": "var.ps_interfaces"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_interfaces"
+              "where_field": "name"
+              "where_value": "IF_PS_ESRP"
+              "extract_field": "port_mapping"
+            "save_result_as": "var.ps_port_mapping"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_port_mapping"
+              "where_field": "protocol"
+              "where_value": "HTTP"
+              "extract_field": "port"
+            "save_result_as": "var.ps_http_port"
+          - "method_name": "generate_str"
+            "kwargs":
+              "string_to_modify": "/PolicyEnums?policyOwner=agency.test.example&policyType=OtherRoutePolicy&policyId=&start=1&limit=50&policiesUpdatedSince=2020-03-10T10%3A00%3A00-05%3A00"
+              "variables": "list.[var.IF_PS_ESRP, var.ps_http_port,]"
+            "save_result_as": "var.url"
+          "type": "HTTP"
+          "method": "GET"
+          "response_code": "4xx"
+          "http_url": "var.url"
+          "body": ""
+          "sipp_scenario": {}
+          "run_in_background": "False"
+      "filtering_options":
+      - "message_type": "stimulus"
+        "src_interface": "IF_ESRP_PS"
+        "dst_interface": "IF_PS_ESRP"
+        "sip_method": ""
+        "http_request_method": "GET"
+        "response_status_code": "4xx"
+        "body_contains": ""
+        "header_contains": "/PolicyEnums?policyOwner=agency.test.example&policyType=OtherRoutePolicy&policyId=&start=1&limit=50&policiesUpdatedSince=2020-03-10T10%3A00%3A00-05%3A00"
+    - "name": "Incorrect_policyId_parameter_send_space"
+      "description": "Validate 4xx error response for request with incorrect policyId\
+        \ parameter (space value)"
+      "interfaces":
+      - "name": "IF_ESRP_PS"
+        "port_names": []
+      "mode": "pcap"
+      "pcap_file": "test_suite/pcaps/PS_013/TC_PS_013_var_23_pass_policyId_space.pcap"
+      "ssl_keys_file_path": ""
+      "params":
+        "messages":
+        - "action": "send"
+          "if_name": "IF_ESRP_PS"
+          "if_port_name": ""
+          "prep_steps":
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_ESRP_PS"
+            "save_result_as": "var.IF_ESRP_PS"
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_PS_ESRP"
+            "save_result_as": "var.IF_PS_ESRP"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "lab_config['lab_config']['entities']"
+              "where_field": "name"
+              "where_value": "PS"
+              "extract_field": "interfaces"
+            "save_result_as": "var.ps_interfaces"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_interfaces"
+              "where_field": "name"
+              "where_value": "IF_PS_ESRP"
+              "extract_field": "port_mapping"
+            "save_result_as": "var.ps_port_mapping"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_port_mapping"
+              "where_field": "protocol"
+              "where_value": "HTTP"
+              "extract_field": "port"
+            "save_result_as": "var.ps_http_port"
+          - "method_name": "generate_str"
+            "kwargs":
+              "string_to_modify": "/PolicyEnums?policyOwner=agency.test.example&policyType=OtherRoutePolicy&policyId=%20&start=1&limit=50&policiesUpdatedSince=2020-03-10T10%3A00%3A00-05%3A00"
+              "variables": "list.[var.IF_PS_ESRP, var.ps_http_port,]"
+            "save_result_as": "var.url"
+          "type": "HTTP"
+          "method": "GET"
+          "response_code": "4xx"
+          "http_url": "var.url"
+          "body": ""
+          "sipp_scenario": {}
+          "run_in_background": "False"
+      "filtering_options":
+      - "message_type": "stimulus"
+        "src_interface": "IF_ESRP_PS"
+        "dst_interface": "IF_PS_ESRP"
+        "sip_method": ""
+        "http_request_method": "GET"
+        "response_status_code": "4xx"
+        "body_contains": ""
+        "header_contains": "/PolicyEnums?policyOwner=agency.test.example&policyType=OtherRoutePolicy&policyId=%20&start=1&limit=50&policiesUpdatedSince=2020-03-10T10%3A00%3A00-05%3A00"
+    - "name": "Incorrect_policiesUpdatedSince_parameter_incorrect_year"
+      "description": "Validate 4xx error response for request with incorrect policiesUpdatedSince\
+        \ parameter (incorrect year)"
+      "interfaces":
+      - "name": "IF_ESRP_PS"
+        "port_names": []
+      "mode": "pcap"
+      "pcap_file": "test_suite/pcaps/PS_013/TC_PS_013_var_24_pass_policiesUpdatedSince_incorrect_year.pcap"
+      "ssl_keys_file_path": ""
+      "params":
+        "messages":
+        - "action": "send"
+          "if_name": "IF_ESRP_PS"
+          "if_port_name": ""
+          "prep_steps":
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_ESRP_PS"
+            "save_result_as": "var.IF_ESRP_PS"
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_PS_ESRP"
+            "save_result_as": "var.IF_PS_ESRP"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "lab_config['lab_config']['entities']"
+              "where_field": "name"
+              "where_value": "PS"
+              "extract_field": "interfaces"
+            "save_result_as": "var.ps_interfaces"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_interfaces"
+              "where_field": "name"
+              "where_value": "IF_PS_ESRP"
+              "extract_field": "port_mapping"
+            "save_result_as": "var.ps_port_mapping"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_port_mapping"
+              "where_field": "protocol"
+              "where_value": "HTTP"
+              "extract_field": "port"
+            "save_result_as": "var.ps_http_port"
+          - "method_name": "generate_str"
+            "kwargs":
+              "string_to_modify": "/PolicyEnums?policyOwner=agency.test.example&policyType=OriginationRoutePolicy&policyQueueName=sip%3Aqueue1@{2}&start=1&limit=50&policiesUpdatedSince=21155-08-21T12%3A58%3A03.01-05%3A00"
+              "variables": "list.[var.IF_PS_ESRP, var.ps_http_port, var.IF_ESRP_PS]"
+            "save_result_as": "var.url"
+          "type": "HTTP"
+          "method": "GET"
+          "response_code": "4xx"
+          "http_url": "var.url"
+          "body": ""
+          "sipp_scenario": {}
+          "run_in_background": "False"
+      "filtering_options":
+      - "message_type": "stimulus"
+        "src_interface": "IF_ESRP_PS"
+        "dst_interface": "IF_PS_ESRP"
+        "sip_method": ""
+        "http_request_method": "GET"
+        "response_status_code": "4xx"
+        "body_contains": ""
+        "header_contains": "&start=1&limit=50&policiesUpdatedSince=21155-08-21T12%3A58%3A03.01-05%3A00"
+    - "name": "Incorrect_policiesUpdatedSince_parameter_incorrect_month"
+      "description": "Validate 4xx error response for request with incorrect policiesUpdatedSince\
+        \ parameter (incorrect month)"
+      "interfaces":
+      - "name": "IF_ESRP_PS"
+        "port_names": []
+      "mode": "pcap"
+      "pcap_file": "test_suite/pcaps/PS_013/TC_PS_013_var_25_pass_policiesUpdatedSince_incorrect_month.pcap"
+      "ssl_keys_file_path": ""
+      "params":
+        "messages":
+        - "action": "send"
+          "if_name": "IF_ESRP_PS"
+          "if_port_name": ""
+          "prep_steps":
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_ESRP_PS"
+            "save_result_as": "var.IF_ESRP_PS"
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_PS_ESRP"
+            "save_result_as": "var.IF_PS_ESRP"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "lab_config['lab_config']['entities']"
+              "where_field": "name"
+              "where_value": "PS"
+              "extract_field": "interfaces"
+            "save_result_as": "var.ps_interfaces"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_interfaces"
+              "where_field": "name"
+              "where_value": "IF_PS_ESRP"
+              "extract_field": "port_mapping"
+            "save_result_as": "var.ps_port_mapping"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_port_mapping"
+              "where_field": "protocol"
+              "where_value": "HTTP"
+              "extract_field": "port"
+            "save_result_as": "var.ps_http_port"
+          - "method_name": "generate_str"
+            "kwargs":
+              "string_to_modify": "/PolicyEnums?policyOwner=agency.test.example&policyType=OriginationRoutePolicy&policyQueueName=sip%3Aqueue1@{2}&start=1&limit=50&policiesUpdatedSince=2115-13-21T12%3A58%3A03.01-05%3A00"
+              "variables": "list.[var.IF_PS_ESRP, var.ps_http_port, var.IF_ESRP_PS]"
+            "save_result_as": "var.url"
+          "type": "HTTP"
+          "method": "GET"
+          "response_code": "4xx"
+          "http_url": "var.url"
+          "body": ""
+          "sipp_scenario": {}
+          "run_in_background": "False"
+      "filtering_options":
+      - "message_type": "stimulus"
+        "src_interface": "IF_ESRP_PS"
+        "dst_interface": "IF_PS_ESRP"
+        "sip_method": ""
+        "http_request_method": "GET"
+        "response_status_code": "4xx"
+        "body_contains": ""
+        "header_contains": "&start=1&limit=50&policiesUpdatedSince=2115-13-21T12%3A58%3A03.01-05%3A00"
+    - "name": "Incorrect_policiesUpdatedSince_parameter_incorrect_day"
+      "description": "Validate 4xx error response for request with incorrect policiesUpdatedSince\
+        \ parameter (incorrect day)"
+      "interfaces":
+      - "name": "IF_ESRP_PS"
+        "port_names": []
+      "mode": "pcap"
+      "pcap_file": "test_suite/pcaps/PS_013/TC_PS_013_var_26_pass_policiesUpdatedSince_incorrect_day.pcap"
+      "ssl_keys_file_path": ""
+      "params":
+        "messages":
+        - "action": "send"
+          "if_name": "IF_ESRP_PS"
+          "if_port_name": ""
+          "prep_steps":
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_ESRP_PS"
+            "save_result_as": "var.IF_ESRP_PS"
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_PS_ESRP"
+            "save_result_as": "var.IF_PS_ESRP"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "lab_config['lab_config']['entities']"
+              "where_field": "name"
+              "where_value": "PS"
+              "extract_field": "interfaces"
+            "save_result_as": "var.ps_interfaces"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_interfaces"
+              "where_field": "name"
+              "where_value": "IF_PS_ESRP"
+              "extract_field": "port_mapping"
+            "save_result_as": "var.ps_port_mapping"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_port_mapping"
+              "where_field": "protocol"
+              "where_value": "HTTP"
+              "extract_field": "port"
+            "save_result_as": "var.ps_http_port"
+          - "method_name": "generate_str"
+            "kwargs":
+              "string_to_modify": "/PolicyEnums?policyOwner=agency.test.example&policyType=OriginationRoutePolicy&policyQueueName=sip%3Aqueue1@{2}&start=1&limit=50&policiesUpdatedSince=2115-12-32T12%3A58%3A03.01-05%3A00"
+              "variables": "list.[var.IF_PS_ESRP, var.ps_http_port, var.IF_ESRP_PS]"
+            "save_result_as": "var.url"
+          "type": "HTTP"
+          "method": "GET"
+          "response_code": "4xx"
+          "http_url": "var.url"
+          "body": ""
+          "sipp_scenario": {}
+          "run_in_background": "False"
+      "filtering_options":
+      - "message_type": "stimulus"
+        "src_interface": "IF_ESRP_PS"
+        "dst_interface": "IF_PS_ESRP"
+        "sip_method": ""
+        "http_request_method": "GET"
+        "response_status_code": "4xx"
+        "body_contains": ""
+        "header_contains": "&start=1&limit=50&policiesUpdatedSince=2115-12-32T12%3A58%3A03.01-05%3A00"
+    - "name": "Incorrect_policiesUpdatedSince_parameter_incorrect_hour"
+      "description": "Validate 4xx error response for request with incorrect policiesUpdatedSince\
+        \ parameter (incorrect hour)"
+      "interfaces":
+      - "name": "IF_ESRP_PS"
+        "port_names": []
+      "mode": "pcap"
+      "pcap_file": "test_suite/pcaps/PS_013/TC_PS_013_var_27_pass_policiesUpdatedSince_incorrect_hour.pcap"
+      "ssl_keys_file_path": ""
+      "params":
+        "messages":
+        - "action": "send"
+          "if_name": "IF_ESRP_PS"
+          "if_port_name": ""
+          "prep_steps":
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_ESRP_PS"
+            "save_result_as": "var.IF_ESRP_PS"
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_PS_ESRP"
+            "save_result_as": "var.IF_PS_ESRP"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "lab_config['lab_config']['entities']"
+              "where_field": "name"
+              "where_value": "PS"
+              "extract_field": "interfaces"
+            "save_result_as": "var.ps_interfaces"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_interfaces"
+              "where_field": "name"
+              "where_value": "IF_PS_ESRP"
+              "extract_field": "port_mapping"
+            "save_result_as": "var.ps_port_mapping"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_port_mapping"
+              "where_field": "protocol"
+              "where_value": "HTTP"
+              "extract_field": "port"
+            "save_result_as": "var.ps_http_port"
+          - "method_name": "generate_str"
+            "kwargs":
+              "string_to_modify": "/PolicyEnums?policyOwner=agency.test.example&policyType=OriginationRoutePolicy&policyQueueName=sip%3Aqueue1@{2}&start=1&limit=50&policiesUpdatedSince=2115-12-21T24%3A58%3A03.01-05%3A00"
+              "variables": "list.[var.IF_PS_ESRP, var.ps_http_port, var.IF_ESRP_PS]"
+            "save_result_as": "var.url"
+          "type": "HTTP"
+          "method": "GET"
+          "response_code": "4xx"
+          "http_url": "var.url"
+          "body": ""
+          "sipp_scenario": {}
+          "run_in_background": "False"
+      "filtering_options":
+      - "message_type": "stimulus"
+        "src_interface": "IF_ESRP_PS"
+        "dst_interface": "IF_PS_ESRP"
+        "sip_method": ""
+        "http_request_method": "GET"
+        "response_status_code": "4xx"
+        "body_contains": ""
+        "header_contains": "&start=1&limit=50&policiesUpdatedSince=2115-12-21T24%3A58%3A03.01-05%3A00"
+    - "name": "Incorrect_policiesUpdatedSince_parameter_incorrect_minute"
+      "description": "Validate 4xx error response for request with incorrect policiesUpdatedSince\
+        \ parameter (incorrect minute)"
+      "interfaces":
+      - "name": "IF_ESRP_PS"
+        "port_names": []
+      "mode": "pcap"
+      "pcap_file": "test_suite/pcaps/PS_013/TC_PS_013_var_28_pass_policiesUpdatedSince_incorrect_minute.pcap"
+      "ssl_keys_file_path": ""
+      "params":
+        "messages":
+        - "action": "send"
+          "if_name": "IF_ESRP_PS"
+          "if_port_name": ""
+          "prep_steps":
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_ESRP_PS"
+            "save_result_as": "var.IF_ESRP_PS"
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_PS_ESRP"
+            "save_result_as": "var.IF_PS_ESRP"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "lab_config['lab_config']['entities']"
+              "where_field": "name"
+              "where_value": "PS"
+              "extract_field": "interfaces"
+            "save_result_as": "var.ps_interfaces"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_interfaces"
+              "where_field": "name"
+              "where_value": "IF_PS_ESRP"
+              "extract_field": "port_mapping"
+            "save_result_as": "var.ps_port_mapping"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_port_mapping"
+              "where_field": "protocol"
+              "where_value": "HTTP"
+              "extract_field": "port"
+            "save_result_as": "var.ps_http_port"
+          - "method_name": "generate_str"
+            "kwargs":
+              "string_to_modify": "/PolicyEnums?policyOwner=agency.test.example&policyType=OriginationRoutePolicy&policyQueueName=sip%3Aqueue1@{2}&start=1&limit=50&policiesUpdatedSince=2115-12-21T12%3A60%3A03.01-05%3A00"
+              "variables": "list.[var.IF_PS_ESRP, var.ps_http_port, var.IF_ESRP_PS]"
+            "save_result_as": "var.url"
+          "type": "HTTP"
+          "method": "GET"
+          "response_code": "4xx"
+          "http_url": "var.url"
+          "body": ""
+          "sipp_scenario": {}
+          "run_in_background": "False"
+      "filtering_options":
+      - "message_type": "stimulus"
+        "src_interface": "IF_ESRP_PS"
+        "dst_interface": "IF_PS_ESRP"
+        "sip_method": ""
+        "http_request_method": "GET"
+        "response_status_code": "4xx"
+        "body_contains": ""
+        "header_contains": "limit=50&policiesUpdatedSince=2115-12-21T12%3A60%3A03.01-05%3A00"
+    - "name": "Incorrect_policiesUpdatedSince_parameter_incorrect_second"
+      "description": "Validate 4xx error response for request with incorrect policiesUpdatedSince\
+        \ parameter (incorrect second)"
+      "interfaces":
+      - "name": "IF_ESRP_PS"
+        "port_names": []
+      "mode": "pcap"
+      "pcap_file": "test_suite/pcaps/PS_013/TC_PS_013_var_29_pass_policiesUpdatedSince_incorrect_second.pcap"
+      "ssl_keys_file_path": ""
+      "params":
+        "messages":
+        - "action": "send"
+          "if_name": "IF_ESRP_PS"
+          "if_port_name": ""
+          "prep_steps":
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_ESRP_PS"
+            "save_result_as": "var.IF_ESRP_PS"
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_PS_ESRP"
+            "save_result_as": "var.IF_PS_ESRP"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "lab_config['lab_config']['entities']"
+              "where_field": "name"
+              "where_value": "PS"
+              "extract_field": "interfaces"
+            "save_result_as": "var.ps_interfaces"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_interfaces"
+              "where_field": "name"
+              "where_value": "IF_PS_ESRP"
+              "extract_field": "port_mapping"
+            "save_result_as": "var.ps_port_mapping"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_port_mapping"
+              "where_field": "protocol"
+              "where_value": "HTTP"
+              "extract_field": "port"
+            "save_result_as": "var.ps_http_port"
+          - "method_name": "generate_str"
+            "kwargs":
+              "string_to_modify": "/PolicyEnums?policyOwner=agency.test.example&policyType=OriginationRoutePolicy&policyQueueName=sip%3Aqueue1@{2}&start=1&limit=50&policiesUpdatedSince=2115-12-21T12%3A58%3A61.01-05%3A00"
+              "variables": "list.[var.IF_PS_ESRP, var.ps_http_port, var.IF_ESRP_PS]"
+            "save_result_as": "var.url"
+          "type": "HTTP"
+          "method": "GET"
+          "response_code": "4xx"
+          "http_url": "var.url"
+          "body": ""
+          "sipp_scenario": {}
+          "run_in_background": "False"
+      "filtering_options":
+      - "message_type": "stimulus"
+        "src_interface": "IF_ESRP_PS"
+        "dst_interface": "IF_PS_ESRP"
+        "sip_method": ""
+        "http_request_method": "GET"
+        "response_status_code": "4xx"
+        "body_contains": ""
+        "header_contains": "&start=1&limit=50&policiesUpdatedSince=2115-12-21T12%3A58%3A61.01-05%3A00"
+    - "name": "Incorrect_policiesUpdatedSince_parameter_incorrect_time_offset"
+      "description": "Validate 4xx error response for request with incorrect policiesUpdatedSince\
+        \ parameter (incorrect time offset)"
+      "interfaces":
+      - "name": "IF_ESRP_PS"
+        "port_names": []
+      "mode": "pcap"
+      "pcap_file": "test_suite/pcaps/PS_013/TC_PS_013_var_30_pass_policiesUpdatedSince_incorrect_time_offset.pcap"
+      "ssl_keys_file_path": ""
+      "params":
+        "messages":
+        - "action": "send"
+          "if_name": "IF_ESRP_PS"
+          "if_port_name": ""
+          "prep_steps":
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_ESRP_PS"
+            "save_result_as": "var.IF_ESRP_PS"
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_PS_ESRP"
+            "save_result_as": "var.IF_PS_ESRP"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "lab_config['lab_config']['entities']"
+              "where_field": "name"
+              "where_value": "PS"
+              "extract_field": "interfaces"
+            "save_result_as": "var.ps_interfaces"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_interfaces"
+              "where_field": "name"
+              "where_value": "IF_PS_ESRP"
+              "extract_field": "port_mapping"
+            "save_result_as": "var.ps_port_mapping"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_port_mapping"
+              "where_field": "protocol"
+              "where_value": "HTTP"
+              "extract_field": "port"
+            "save_result_as": "var.ps_http_port"
+          - "method_name": "generate_str"
+            "kwargs":
+              "string_to_modify": "/PolicyEnums?policyOwner=agency.test.example&policyType=OriginationRoutePolicy&policyQueueName=sip%3Aqueue1@{2}&start=1&limit=50&policiesUpdatedSince=2115-12-21T12%3A58%3A03.01-24%3A60"
+              "variables": "list.[var.IF_PS_ESRP, var.ps_http_port, var.IF_ESRP_PS]"
+            "save_result_as": "var.url"
+          "type": "HTTP"
+          "method": "GET"
+          "response_code": "4xx"
+          "http_url": "var.url"
+          "body": ""
+          "sipp_scenario": {}
+          "run_in_background": "False"
+      "filtering_options":
+      - "message_type": "stimulus"
+        "src_interface": "IF_ESRP_PS"
+        "dst_interface": "IF_PS_ESRP"
+        "sip_method": ""
+        "http_request_method": "GET"
+        "response_status_code": "4xx"
+        "body_contains": ""
+        "header_contains": "&start=1&limit=50&policiesUpdatedSince=2115-12-21T12%3A58%3A03.01-24%3A60"
+    - "name": "Incorrect_policiesUpdatedSince_parameter_incorrect_day_in_February"
+      "description": "Validate 4xx error response for request with incorrect policiesUpdatedSince\
+        \ parameter (incorrect day in February)"
+      "interfaces":
+      - "name": "IF_ESRP_PS"
+        "port_names": []
+      "mode": "pcap"
+      "pcap_file": "test_suite/pcaps/PS_013/TC_PS_013_var_31_pass_policiesUpdatedSince_incorrect_day_in_february.pcap"
+      "ssl_keys_file_path": ""
+      "params":
+        "messages":
+        - "action": "send"
+          "if_name": "IF_ESRP_PS"
+          "if_port_name": ""
+          "prep_steps":
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_ESRP_PS"
+            "save_result_as": "var.IF_ESRP_PS"
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_PS_ESRP"
+            "save_result_as": "var.IF_PS_ESRP"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "lab_config['lab_config']['entities']"
+              "where_field": "name"
+              "where_value": "PS"
+              "extract_field": "interfaces"
+            "save_result_as": "var.ps_interfaces"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_interfaces"
+              "where_field": "name"
+              "where_value": "IF_PS_ESRP"
+              "extract_field": "port_mapping"
+            "save_result_as": "var.ps_port_mapping"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_port_mapping"
+              "where_field": "protocol"
+              "where_value": "HTTP"
+              "extract_field": "port"
+            "save_result_as": "var.ps_http_port"
+          - "method_name": "generate_str"
+            "kwargs":
+              "string_to_modify": "/PolicyEnums?policyOwner=agency.test.example&policyType=OriginationRoutePolicy&policyQueueName=sip%3Aqueue1@{2}&start=1&limit=50&policiesUpdatedSince=2115-02-30T12%3A58%3A03.01-05%3A00"
+              "variables": "list.[var.IF_PS_ESRP, var.ps_http_port, var.IF_ESRP_PS]"
+            "save_result_as": "var.url"
+          "type": "HTTP"
+          "method": "GET"
+          "response_code": "4xx"
+          "http_url": "var.url"
+          "body": ""
+          "sipp_scenario": {}
+          "run_in_background": "False"
+      "filtering_options":
+      - "message_type": "stimulus"
+        "src_interface": "IF_ESRP_PS"
+        "dst_interface": "IF_PS_ESRP"
+        "sip_method": ""
+        "http_request_method": "GET"
+        "response_status_code": "4xx"
+        "body_contains": ""
+        "header_contains": "&start=1&limit=50&policiesUpdatedSince=2115-02-30T12%3A58%3A03.01-05%3A00"
+    "preamble_list":
+    - "method_name": "prepare_jws_procedures"
+      "required_for":
+      - "RQ_PS_023"
+      "kwargs":
+        "list_of_procedures":
+        - "Policy_object_RoutePolicy_Origination_v010.3f.5.0.0.json"
+        - "Policy_object_RoutePolicy_NormalNextHop.json"
+        - "Policy_object_RoutePolicy_Other_v010.3f.5.0.0.json"
+        "config_vars":
+          "policyOwner": "agency.test.example"
+          "policyQueueName": "sip:queue1@esrp.ng911.example"
+          "policyRules_0_actions_0_recipientUri": "sip:chfe@ng911.example:5060"
+        "url": "/Policies"
+        "expected_response_code": "201"
+        "if_name": "IF_ESRP_PS"
+    "postamble_list": []

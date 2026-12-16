@@ -1,0 +1,218 @@
+"run_config":
+  "output_folder": "test_suite/pcaps/CHFE_025/results/"
+  "global":
+    "type": "conformance"
+    "report_files":
+      "output_folder_path": ""
+      "prefix": "TAMU"
+      "suffix": "CHFE_025"
+      "detailed_view": true
+      "types":
+      - "docx"
+      - "pdf"
+    "id_summary":
+      "lab":
+        "name": "Test LAB"
+        "accred_status": "Accredited"
+        "accred_ref": "123412"
+        "accred_auth": "12344"
+        "addr_line_1": "1"
+        "addr_line_2": "2"
+        "city": "Web"
+        "state": "Internet"
+        "country": "Earth"
+        "zip": "001001"
+        "url": "www"
+        "eng_name": "ENTER NAME"
+      "supplier":
+        "name": "ENTER NAME"
+        "addr_line_1": "1"
+        "addr_line_2": "2"
+        "city": "Web"
+        "state": "Internet"
+        "country": "Earth"
+        "zip": "001001"
+        "url": "www"
+      "iut":
+        "type": "CHFE"
+        "name": "IUT_CHFE"
+        "version": "0.0.0.1"
+        "date_of_receipt": "19.11.2026"
+        "location": "offline PCAP"
+        "cs_id": "CHFE_025_PCAP"
+        "cs_static_conform": false
+      "test_env":
+        "ixit_id": "11111"
+        "test_method": "offline PCAP review"
+        "spec_name": "STA-010"
+        "spec_version": "3.0"
+        "test_period_start": "19.11.2026"
+        "test_period_end": "19.11.2026"
+        "log_ref": "CHFE_025_PCAP"
+        "log_ret_date": "1234124"
+    "log":
+      "level": "DEBUG"
+      "output_file": "test_suite/pcaps/CHFE_025/results//CHFE_025_logger.log"
+      "dev_mode": false
+      "show_timestamps": false
+    "comments":
+    - "author": "ENTER NAME"
+      "comment": "Synthetic TCP/HTTP PCAP fixtures; no live IUT verdict is implied."
+  "tests":
+  - "name": "CHFE_CHFE_025_PCAP"
+    "requirements":
+    - "name": "RQ_CHFE_065"
+      "variations":
+      - "Accept_header_field_in_EIDO_HTTP_GET"
+    - "name": "RQ_CHFE_251"
+      "variations":
+      - "Accept_header_field_in_EIDO_HTTP_GET"
+    "variations":
+    - "name": "Accept_header_field_in_EIDO_HTTP_GET"
+      "description": "Verify if HTTP GET for EIDO contains 'Accept' header field with\
+        \ application/emergency.eido+json + supported versions parameter"
+      "interfaces":
+      - "name": "IF_BRIDGE_CHFE"
+        "port_names": []
+      - "name": "IF_PS_CHFE"
+        "port_names": []
+      "mode": "pcap"
+      "pcap_file": "test_suite/pcaps/CHFE_025/TC_CHFE_025_var_1_pass_EIDO_Accept_media_type_and_major_versions.pcap"
+      "ssl_keys_file_path": ""
+      "params":
+        "messages":
+        - "action": "receive"
+          "if_name": "IF_PS_CHFE"
+          "if_port_name": ""
+          "prep_steps":
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_BRIDGE_CHFE"
+            "save_result_as": "var.IF_BRIDGE_CHFE"
+          - "method_name": "generate_identifier"
+            "kwargs":
+              "identifier_type": "incidentid"
+              "fqdn": "var.IF_BRIDGE_CHFE"
+              "set_default": "True"
+            "save_result_as": "var.incidentid"
+          - "method_name": "replace_string_in_file"
+            "kwargs":
+              "input_file": "file.test_suite/test_files/JSON/eido/EIDO_CHFE_025.json"
+              "param_name": "urn:emergency:uid:incidentid:chfe025001:ng911.test"
+              "value": "var.incidentid"
+              "output_file": "file./tmp/CHFE_025/EIDO_CHFE_025.json"
+          "type": "HTTP"
+          "method": "GET"
+          "response_code": "200"
+          "content_type": "application/emergency.eido+json"
+          "http_url": "/eido"
+          "body": "file./tmp/CHFE_025/EIDO_CHFE_025.json"
+          "sipp_scenario": {}
+          "run_in_background": "True"
+        - "action": "send"
+          "if_name": "IF_BRIDGE_CHFE"
+          "if_port_name": ""
+          "prep_steps":
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_BRIDGE_CHFE"
+            "save_result_as": "var.IF_BRIDGE_CHFE"
+          - "method_name": "get_interface_address"
+            "kwargs":
+              "interface_name": "IF_PS_CHFE"
+            "save_result_as": "var.IF_PS_CHFE"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "lab_config['lab_config']['entities']"
+              "where_field": "name"
+              "where_value": "PS"
+              "extract_field": "interfaces"
+            "save_result_as": "var.ps_interfaces"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_interfaces"
+              "where_field": "name"
+              "where_value": "IF_PS_CHFE"
+              "extract_field": "port_mapping"
+            "save_result_as": "var.ps_port_mapping"
+          - "method_name": "extract_from_config"
+            "kwargs":
+              "config_part": "var.ps_port_mapping"
+              "where_field": "protocol"
+              "where_value": "HTTP"
+              "extract_field": "port"
+            "save_result_as": "var.ps_http_port"
+          - "method_name": "generate_str"
+            "kwargs":
+              "string_to_modify": "http://{0}:{1}/eido"
+              "variables": "list.[var.IF_PS_CHFE, var.ps_http_port]"
+            "save_result_as": "var.EIDO_URL"
+          - "method_name": "replace_string_in_file"
+            "kwargs":
+              "input_file": "file.test_suite/test_files/SIPp_scenarios/SIP_INVITE/SIP_INVITE_from_BRIDGE_conference_with_EIDO.xml"
+              "param_name": "[EIDO_URL]"
+              "value": "var.EIDO_URL"
+              "output_file": "file./tmp/CHFE_025/SIP_INVITE_from_BRIDGE_conference_with_EIDO.xml"
+          - "method_name": "generate_identifier"
+            "kwargs":
+              "identifier_type": "callid"
+              "fqdn": "var.IF_BRIDGE_CHFE"
+              "set_default": "True"
+            "save_result_as": "var.callid"
+          - "method_name": "get_param_string_value_from_json_file"
+            "kwargs":
+              "input_json_file": "/tmp/CHFE_025/EIDO_CHFE_025.json"
+              "param_name": "$id"
+            "save_result_as": "var.incidentid"
+          - "method_name": "replace_string_in_file"
+            "kwargs":
+              "input_file": "file./tmp/CHFE_025/SIP_INVITE_from_BRIDGE_conference_with_EIDO.xml"
+              "param_name": "urn:emergency:uid:callid:123ABCdefg123ABCdefg123ABCdefg12:test.com"
+              "value": "var.callid"
+              "output_file": "file./tmp/CHFE_025/SIP_INVITE_from_BRIDGE_conference_with_EIDO.xml"
+          - "method_name": "replace_string_in_file"
+            "kwargs":
+              "input_file": "file./tmp/CHFE_025/SIP_INVITE_from_BRIDGE_conference_with_EIDO.xml"
+              "param_name": "urn:emergency:uid:incidentid:123ABCdefg123ABCdefg123ABCdefg12:test.com"
+              "value": "var.incidentid"
+              "output_file": "file./tmp/CHFE_025/SIP_INVITE_from_BRIDGE_conference_with_EIDO.xml"
+          "type": "SIP"
+          "method": "INVITE"
+          "response_code": "200"
+          "http_url": ""
+          "body": ""
+          "sipp_scenario":
+            "scenario_file_path": "file./tmp/CHFE_025/SIP_INVITE_from_BRIDGE_conference_with_EIDO.xml"
+            "kwargs": {}
+            "save_response_as": "BRIDGE_CHFE_025_response.log"
+            "save_log_as": "BRIDGE_CHFE_025.log"
+          "run_in_background": "True"
+          "next_action": "manual_chfe"
+        - "action": "manual"
+          "id": "manual_chfe"
+          "if_name": ""
+          "instead": ""
+          "type": "SIP"
+          "method": ""
+          "prompt": "Answer the transferred call on CHFE if needed. Allow the GET\
+            \ to complete, then press any key to continue."
+          "next_action": ""
+      "filtering_options":
+      - "message_type": "stimulus"
+        "src_interface": "IF_BRIDGE_CHFE"
+        "dst_interface": "IF_CHFE_BRIDGE"
+        "sip_method": "INVITE"
+        "http_request_method": ""
+        "response_status_code": ""
+        "body_contains": ""
+        "header_contains": ""
+      - "message_type": "output"
+        "src_interface": "IF_CHFE_PS"
+        "dst_interface": "IF_PS_CHFE"
+        "sip_method": ""
+        "http_request_method": "GET"
+        "response_status_code": ""
+        "body_contains": ""
+        "header_contains": "/eido"
+    "preamble_list": []
+    "postamble_list": []

@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+<!--
+
+  TEST FILE INFO:
+
+  Version:   010.3d.5.0.0
+  Date:      20261201
+
+  TD_CHFE_026 - Test System ESRP: SIP proxy between Test System BCF (IF_ESRP_BCF) and CHFE (IF_ESRP_CHFE).
+  Relays INVITE / 100 / 180 / 183 / 200 / ACK, REFER / 202, NOTIFY / 200 and BYE / 200.
+
+-->
+<scenario name="ESRP_simple_call">
+    <Global variables="IF_BCF_ESRP, IF_CHFE_ESRP"/>
+    <recv request="INVITE">
+        <operate
+                method_name="rewrite_invite_for_esrp"
+                src_ip="[$IF_BCF_ESRP]"
+                dst_ip="[$IF_CHFE_ESRP]"
+                dst_port="[local_port]"
+        />
+    </recv>
+    <recv response="100" optional="true">
+        <operate
+                method_name="forward_message"
+                src_ip="[$IF_CHFE_ESRP]"
+                dst_ip="[$IF_BCF_ESRP]"
+                dst_port="[local_port]"
+        />
+    </recv>
+    <recv response="180" optional="true">
+        <operate
+                method_name="forward_message"
+                src_ip="[$IF_CHFE_ESRP]"
+                dst_ip="[$IF_BCF_ESRP]"
+                dst_port="[local_port]"
+        />
+    </recv>
+    <!-- Early media (optional): CHFE -> ESRP -> BCF -->
+    <recv response="183" optional="true">
+        <operate
+                method_name="forward_message"
+                src_ip="[$IF_CHFE_ESRP]"
+                dst_ip="[$IF_BCF_ESRP]"
+                dst_port="[local_port]"
+        />
+    </recv>
+    <recv response="200">
+        <operate
+                method_name="forward_message"
+                src_ip="[$IF_CHFE_ESRP]"
+                dst_ip="[$IF_BCF_ESRP]"
+                dst_port="[local_port]"
+        />
+    </recv>
+    <recv request="ACK">
+        <operate
+                method_name="forward_message"
+                src_ip="[$IF_BCF_ESRP]"
+                dst_ip="[$IF_CHFE_ESRP]"
+                dst_port="[local_port]"
+        />
+    </recv>
+    <recv request="REFER">
+        <operate
+                method_name="forward_message"
+                src_ip="[$IF_CHFE_ESRP]"
+                dst_ip="[$IF_BCF_ESRP]"
+                dst_port="[local_port]"
+        />
+    </recv>
+    <recv response="200">
+        <operate
+                method_name="forward_message"
+                src_ip="[$IF_BCF_ESRP]"
+                dst_ip="[$IF_CHFE_ESRP]"
+                dst_port="[local_port]"
+        />
+    </recv>
+    <!-- Transfer progress: NOTIFY (Event: refer, sipfrag) BCF -> ESRP -> CHFE, 200 OK CHFE -> ESRP -> BCF -->
+    <recv request="NOTIFY">
+        <operate
+                method_name="forward_message"
+                src_ip="[$IF_BCF_ESRP]"
+                dst_ip="[$IF_CHFE_ESRP]"
+                dst_port="[local_port]"
+        />
+    </recv>
+    <recv response="200">
+        <operate
+                method_name="forward_message"
+                src_ip="[$IF_CHFE_ESRP]"
+                dst_ip="[$IF_BCF_ESRP]"
+                dst_port="[local_port]"
+        />
+    </recv>
+    <recv request="BYE">
+        <operate
+                method_name="forward_message"
+                src_ip="[$IF_CHFE_ESRP]"
+                dst_ip="[$IF_BCF_ESRP]"
+                dst_port="[local_port]"
+        />
+    </recv>
+    <recv response="200">
+        <operate
+                method_name="forward_message"
+                src_ip="[$IF_BCF_ESRP]"
+                dst_ip="[$IF_CHFE_ESRP]"
+                dst_port="[local_port]"
+        />
+    </recv>
+</scenario>

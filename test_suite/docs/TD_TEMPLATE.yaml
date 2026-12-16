@@ -1,0 +1,105 @@
+# TD_TEMPLATE.yaml — instructional example; rename to TD_<TEST_ID>.yaml
+# Replace EXAMPLE_001, RQ_EXAMPLE_001, interfaces and paths with real values.
+# YAML comments are ignored by TestSuite.
+#
+# TD = what evidence to find and how to assess it.
+# Variation YAML = what messages/actions to execute.
+# LaunchConfig = what test/requirements to select.
+
+definitions:
+  # --- Variation names -----------------
+  variation_names:
+    - &var_logevents "LogEvents_JWS_format"
+    - &var_incorrect_policy "Incorrect_XACML_policy_JWS"
+    - &var_correct_policy "Correct_XACML_policy_JWS"
+
+  # --- Check names ---------------------
+  check_names:
+    - &chk_logevent_present "Verify BCF to Logging Service HTTP POST with 'CallSignalingMessageLogEvent' is present"
+    - &chk_jws_body "Verify BCF to Logging Service HTTP POST body is a JWS JSON object"
+    - &chk_jws_alg "Verify JWS 'alg' is 'EdDSA' for signed and 'none' for unsigned JWS"
+    - &chk_jws_full "Verify JWS flattened serialization, signature and certificates"
+    - &chk_ps_get_present "Verify BCF to Policy Store HTTP GET ElementState policy request is present"
+    - &chk_ps_response_present "Verify Policy Store to BCF HTTP response is present"
+    - &chk_subscribe_response_present "Verify BCF to ESRP SIP SUBSCRIBE response is present"
+    - &chk_subscribe_status_rejected "Verify BCF to ESRP SIP SUBSCRIBE response status code after rejected policy"
+    - &chk_subscribe_status_200 "Verify BCF to ESRP SIP SUBSCRIBE response status code is 200"
+    - &chk_notify_present "Verify BCF to ESRP SIP NOTIFY is present with expected Event value"
+
+  # --- Error texts ---------------------
+  errors:
+    - &not_run_no_stimulus "NOT RUN -> No stimulus message found."
+    - &no_subscribe_response "FAILED -> BCF to ESRP SIP SUBSCRIBE response not found"
+
+test_id: "EXAMPLE_001"                 # Required, unique test ID.
+
+variations:                            # Required; at least one variation.
+  - name: "Basic_scenario"             # Must match standalone variation's name.
+    ref: "variations/EXAMPLE_001/Basic_scenario.yaml" # Existing scenario file.
+    filtering_options:                 # Named packet queries, NOT runtime actions.
+      - id: "incoming_invite"          # Unique evidence ID within this variation.
+        message_type: "stimulus"       # stimulus | output | other
+        src_interface: "IF_OSP_BCF"    # Logical source interface in LabConfig.
+        dst_interface: "IF_BCF_OSP"    # Logical destination interface.
+        packet_type: "SIP"             # Optional: e.g. SIP or HTTP; use valid runtime value.
+        sip_method: "INVITE"           # Optional: SIP request method.
+        # sip_response_method: "INVITE"  # Optional: SIP response to method.
+        # http_request_method: "POST"    # Optional: HTTP request method.
+        # response_status_code: "200"    # Optional: exact code.
+        # header_contains: "Call-ID"     # Optional: substring selector.
+        # body_contains: "expected"      # Optional: substring selector.
+
+      - id: "outgoing_invite"
+        message_type: "output"
+        src_interface: "IF_BCF_ESRP"
+        dst_interface: "IF_ESRP_BCF"
+        sip_method: "INVITE"
+
+requirements:                          # Required; at least one requirement.
+  - name: "RQ_EXAMPLE_001"             # Requirement ID in the specification.
+    variations: ["Basic_scenario"]     # Optional; [] means ALL TD variations.
+    checks:
+      - name: "Verify outgoing SIP INVITE is present" # Human-readable report name.
+        check: "is_data_present"       # EXACT registered function name.
+        evidence:                      # Evidence IDs this check may use.
+          - "incoming_invite"
+          - "outgoing_invite"
+        precondition:                  # Optional: only assess if stimulus exists.
+          $evidence: "incoming_invite"
+          extract: "exists"
+        precondition_error: "NOT RUN -> No stimulus INVITE found."
+        parameters:                    # Keys MUST match Python validator signature.
+          test_data:
+            $evidence: "outgoing_invite"
+            extract: "first"           # One packet, or None if absent.
+          error: "FAILED -> Expected outgoing INVITE was not found"
+
+      # Optional prep_steps: calculate input before a validator.
+      # IMPORTANT: replace helper name/signature with an available helper.
+      # - name: "Check a derived value"
+      #   check: "is_data_present"
+      #   evidence: "incoming_invite"
+      #   prep_steps:
+      #     - method_name: "get_first_packet"
+      #       kwargs:
+      #         packets:
+      #           $evidence: "incoming_invite"
+      #           extract: "packets"
+      #       save_result_as: "var.first_packet"
+      #   parameters:
+      #     test_data: "var.first_packet"
+      #     error: "FAILED -> No packet"
+
+    # Optional: apply extra/different checks only to a given variation.
+    # variation_specific_checks:
+    #   - variation: "Basic_scenario"
+    #     include:
+    #       - name: "Another variation-only check"
+    #         check: "is_data_present"
+    #         evidence: "outgoing_invite"
+    #         parameters:
+    #           test_data:
+    #             $evidence: "outgoing_invite"
+    #             extract: "first"
+    #           error: "FAILED -> Output absent"
+    #     exclude: ["Verify outgoing SIP INVITE is present"]

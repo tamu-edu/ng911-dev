@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+<!--
+
+  OSP stub: sends a MESSAGE, waits via <pause milliseconds="7000"/>, then
+  sends a second MESSAGE. We measure the real wall-clock gap between the
+  two packets on the wire to confirm the pause step actually blocks for
+  the configured duration. Regression check for "Pause"
+
+-->
+<scenario name="RT_001_OSP_PAUSE_SEND">
+  <send>
+    <![CDATA[
+
+      MESSAGE sip:bcf@[remote_ip]:[remote_port] SIP/2.0
+      Via: SIP/2.0/[transport] [local_ip]:[local_port];branch=[branch]
+      From: "RT_001 OSP stub" <sip:osp@[local_ip]:[local_port]>;tag=[call_number]
+      To: <sip:bcf@[remote_ip]:[remote_port]>
+      Call-ID: [call_id]
+      CSeq: 1 MESSAGE
+      Contact: <sip:osp@[local_ip]:[local_port]>
+      Max-Forwards: 70
+      Content-Length: 0
+
+    ]]>
+  </send>
+  <pause milliseconds="7000"/>
+  <send>
+    <![CDATA[
+
+      MESSAGE sip:bcf@[remote_ip]:[remote_port] SIP/2.0
+      Via: SIP/2.0/[transport] [local_ip]:[local_port];branch=[branch]
+      From: "RT_001 OSP stub" <sip:osp@[local_ip]:[local_port]>;tag=[call_number]
+      To: <sip:bcf@[remote_ip]:[remote_port]>
+      Call-ID: [call_id]
+      CSeq: 2 MESSAGE
+      Contact: <sip:osp@[local_ip]:[local_port]>
+      Max-Forwards: 70
+      Content-Length: 0
+
+    ]]>
+  </send>
+</scenario>

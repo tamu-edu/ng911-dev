@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+<!--
+  BCF stub: receives OSP's INVITE, extracts the real Call-ID via ereg (same
+  established pattern as BCF_RT_001_match_receive.xml), then replies with a
+  dialog-establishing 200 OK carrying its own [to_tag] both in the To header
+  (per RFC 3261 dialog rules) and duplicated into a custom X-BCF-ToTag
+  header - so the check can prove the two renderings of the same [to_tag]
+  var are byte-identical, not just "some tag exists".
+  BCF has no static configured remote (that's OSP's role, via a "remote ip" flag),
+  so [peer_ip]/[peer_port] is used instead of [remote_ip]/[remote_port] -
+  same lesson as the RTP tests earlier this session.
+-->
+<scenario name="RT_001_BCF_TOTAG_RECEIVE">
+  <recv>
+    <action>
+      <ereg regexp="Call-ID:\s*(\S+)" assign="extracted_call_id"/>
+    </action>
+  </recv>
+  <send>
+    <![CDATA[
+
+      SIP/2.0 200 OK
+      Via: SIP/2.0/[transport] [peer_ip]:[peer_port];branch=[branch]
+      From: <sip:osp@[peer_ip]:[peer_port]>
+      To: <sip:bcf@[local_ip]:[local_port]>;tag=[to_tag]
+      Call-ID: [$extracted_call_id]
+      CSeq: 1 INVITE
+      Contact: <sip:bcf@[local_ip]:[local_port]>
+      X-BCF-ToTag: [to_tag]
+      Content-Length: 0
+
+    ]]>
+  </send>
+</scenario>

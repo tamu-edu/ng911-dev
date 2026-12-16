@@ -1,0 +1,27 @@
+{
+  "policyOwner": "agency.test.example",
+  "policyType": "NormalNextHopRoutePolicy",
+  "policyQueueName": "POLICY_QUEUE_NAME",
+  "policyRules": [
+    {
+      "description": "Route to downstream entity",
+      "id": "R01",
+      "priority": 0,
+      "conditions": [
+        {
+          "conditionType": "AdditionalDataCondition",
+          "type": "EmergencyCallData.ProviderInfo",
+          "operator": "EQ",
+          "element": "ContactURI",
+          "content": "tel:+12025551212"
+        }
+      ],
+      "actions": [
+        {
+          "actionType": "routeAction",
+          "recipientUri": "sip:DOWNSTREAM_SIP_URI"
+        }
+      ]
+    }
+  ]
+}

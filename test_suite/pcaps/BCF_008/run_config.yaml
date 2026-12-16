@@ -1,0 +1,277 @@
+"run_config":
+  "output_folder": "/tmp/BCF_008/results/CACN_2026-08-14T093450_BCF_008"
+  "global":
+    "type": "conformance"
+    "report_files":
+      "output_folder_path": ""
+      "prefix": "CACN"
+      "suffix": "BCF_008"
+      "detailed_view": true
+      "types":
+      - "docx"
+      - "pdf"
+    "id_summary":
+      "lab":
+        "name": "ENTER NAME"
+        "accred_status": "Valid"
+        "accred_ref": "12345"
+        "accred_auth": "ENTER NAME"
+        "addr_line_1": "ENTER ADDRESS"
+        "addr_line_2": "ENTER ADDRESS"
+        "city": "ENTER CITY"
+        "state": "ENTER STATE"
+        "country": "ENTER COUNTRY"
+        "zip": "ENTER ZIP CODE"
+        "url": "ENTER URL"
+        "eng_name": "ENTER NAME"
+      "supplier":
+        "name": "ENTER SUPPLIER NAME"
+        "addr_line_1": "ENTER ADDRESS"
+        "addr_line_2": ""
+        "city": "ENTER CITY"
+        "state": "ENTER STATE"
+        "country": "ENTER COUNTRY"
+        "zip": "ENTER ZIP CODE"
+        "url": "ENTER URL"
+      "iut":
+        "type": "BCF"
+        "name": "IF_BCF_OSP"
+        "version": "0.0.0.1"
+        "date_of_receipt": "ENTER CURRENT DATE"
+        "location": "ENTER LOCATION"
+        "cs_id": "CS00001"
+        "cs_static_conform": false
+      "test_env":
+        "ixit_id": "11111"
+        "test_method": "test_method"
+        "spec_name": "STA-010"
+        "spec_version": "3.0"
+        "test_period_start": "ENTER CURRENT DATE"
+        "test_period_end": "ENTER CURRENT DATE"
+        "log_ref": "00001"
+        "log_ret_date": "ENTER CURRENT DATE"
+    "log":
+      "level": "DEBUG"
+      "output_file": "/tmp/BCF_008/results/CACN_2026-08-14T093450_BCF_008/BCF_008_DEBUG.log"
+      "dev_mode": false
+    "comments":
+    - "author": "ENTER AUTHOR NAME"
+      "comment": "THIS IS A TEST RUN ONLY, RESULTS ARE NOT VALID!"
+  "tests":
+  - "name": "BCF_CS00001"
+    "requirements":
+    - "name": "RQ_BCF_188"
+      "variations":
+      - "SIP_INVITE_from_OSP_with_multipart_mixed_SDP_only"
+      - "SIP_INVITE_from_OSP_with_SDP_PIDF-LO_NG-AACS"
+      - "SIP_INVITE_from_OSP_with_nested_multipart_body"
+    - "name": "RQ_BCF_189"
+      "variations":
+      - "SIP_INVITE_from_OSP_with_multipart_mixed_SDP_only"
+      - "SIP_INVITE_from_OSP_with_SDP_PIDF-LO_NG-AACS"
+      - "SIP_INVITE_from_OSP_with_nested_multipart_body"
+    "variations":
+    - "name": "SIP_INVITE_from_OSP_with_multipart_mixed_SDP_only"
+      "description": "Verify preserving multipart MIME for SDP only content"
+      "interfaces":
+      - "name": "IF_OSP_BCF"
+        "port_names": []
+      - "name": "IF_ESRP_BCF"
+        "port_names": []
+      "mode": "pcap"
+      "pcap_file": "test_suite/pcaps/BCF_008/TC_BCF_008_var_1_pass_SIP_INVITE_from_OSP_with_multipart_mixed_SDP_only.pcap"
+      "ssl_keys_file_path": ""
+      "params":
+        "messages":
+        - "action": "receive"
+          "prep_steps": []
+          "if_name": "IF_ESRP_BCF"
+          "if_port_name": ""
+          "type": "SIP"
+          "method": "INVITE"
+          "response_code": ""
+          "http_url": ""
+          "body": ""
+          "sipp_scenario":
+            "scenario_file_path": "file.test_suite/test_files/SIPp_scenarios/SIP_RECEIVE/SIP_INVITE_RECEIVE.xml"
+            "kwargs": {}
+            "save_response_as": "BCF_008_var1_ESRP_response.log"
+            "save_log_as": "BCF_008_var1_ESRP.log"
+          "run_in_background": "True"
+        - "action": "send"
+          "prep_steps": []
+          "if_name": "IF_OSP_BCF"
+          "if_port_name": ""
+          "type": "SIP"
+          "method": "INVITE"
+          "response_code": ""
+          "http_url": ""
+          "sipp_scenario":
+            "scenario_file_path": "file.test_suite/test_files/SIPp_scenarios/SIP_INVITE/SIP_INVITE_from_OSP_with_multipart_mixed_SDP_only.xml"
+            "kwargs": {}
+            "save_response_as": "BCF_008_var1_OSP_response.log"
+            "save_log_as": "BCF_008_var1_OSP.log"
+          "run_in_background": "False"
+          "next_action": "manual_delay"
+        - "action": "manual"
+          "id": "manual_delay"
+          "if_name": ""
+          "instead": ""
+          "type": "SIP"
+          "method": ""
+          "timeout": 5
+          "prompt": "Waiting 5 seconds until all SIP INVITE messages will be sent..."
+      "filtering_options":
+      - "message_type": "stimulus"
+        "src_interface": "IF_OSP_BCF"
+        "dst_interface": "IF_BCF_OSP"
+        "sip_method": "INVITE"
+        "http_request_method": ""
+        "response_status_code": ""
+        "body_contains": ""
+        "header_contains": ""
+      - "message_type": "output"
+        "src_interface": "IF_BCF_ESRP"
+        "dst_interface": "IF_ESRP_BCF"
+        "sip_method": "INVITE"
+        "http_request_method": ""
+        "response_status_code": ""
+        "body_contains": ""
+        "header_contains": ""
+    - "name": "SIP_INVITE_from_OSP_with_SDP_PIDF-LO_NG-AACS"
+      "description": "Verify preserving multipart MIME for complex content with SDP,\
+        \ PIDF-LO, NG-AACN and Additional Data Blocks"
+      "interfaces":
+      - "name": "IF_OSP_BCF"
+        "port_names": []
+      - "name": "IF_ESRP_BCF"
+        "port_names": []
+      "mode": "pcap"
+      "pcap_file": "test_suite/pcaps/BCF_008/TC_BCF_008_var_2_pass_SIP_INVITE_from_OSP_with_SDP_PIDF-LO_NG-AACS.pcap"
+      "ssl_keys_file_path": ""
+      "params":
+        "messages":
+        - "action": "receive"
+          "prep_steps": []
+          "if_name": "IF_ESRP_BCF"
+          "if_port_name": ""
+          "type": "SIP"
+          "method": "INVITE"
+          "response_code": ""
+          "http_url": ""
+          "body": ""
+          "sipp_scenario":
+            "scenario_file_path": "file.test_suite/test_files/SIPp_scenarios/SIP_RECEIVE/SIP_INVITE_RECEIVE.xml"
+            "kwargs": {}
+            "save_response_as": "BCF_008_var2_ESRP_response.log"
+            "save_log_as": "BCF_008_var2_ESRP.log"
+          "run_in_background": "True"
+        - "action": "send"
+          "prep_steps": []
+          "if_name": "IF_OSP_BCF"
+          "if_port_name": ""
+          "type": "SIP"
+          "method": "INVITE"
+          "response_code": ""
+          "http_url": ""
+          "sipp_scenario":
+            "scenario_file_path": "file.test_suite/test_files/SIPp_scenarios/SIP_INVITE/SIP_INVITE_from_OSP_with_SDP_PIDF-LO_NG-AACS.xml"
+            "kwargs": {}
+            "save_response_as": "BCF_008_var2_OSP_response.log"
+            "save_log_as": "BCF_008_var2_OSP.log"
+          "run_in_background": "False"
+          "next_action": "manual_delay"
+        - "action": "manual"
+          "id": "manual_delay"
+          "if_name": ""
+          "instead": ""
+          "type": "SIP"
+          "method": ""
+          "timeout": 5
+          "prompt": "Waiting 5 seconds until all SIP INVITE messages will be sent..."
+      "filtering_options":
+      - "message_type": "stimulus"
+        "src_interface": "IF_OSP_BCF"
+        "dst_interface": "IF_BCF_OSP"
+        "sip_method": "INVITE"
+        "http_request_method": ""
+        "response_status_code": ""
+        "body_contains": ""
+        "header_contains": ""
+      - "message_type": "output"
+        "src_interface": "IF_BCF_ESRP"
+        "dst_interface": "IF_ESRP_BCF"
+        "sip_method": "INVITE"
+        "http_request_method": ""
+        "response_status_code": ""
+        "body_contains": ""
+        "header_contains": ""
+    - "name": "SIP_INVITE_from_OSP_with_nested_multipart_body"
+      "description": "Verify preserving multipart MIME for nested content"
+      "interfaces":
+      - "name": "IF_OSP_BCF"
+        "port_names": []
+      - "name": "IF_ESRP_BCF"
+        "port_names": []
+      "mode": "pcap"
+      "pcap_file": "test_suite/pcaps/BCF_008/TC_BCF_008_var_3_pass_SIP_INVITE_from_OSP_with_nested_multipart_body.pcap"
+      "ssl_keys_file_path": ""
+      "params":
+        "messages":
+        - "action": "receive"
+          "prep_steps": []
+          "if_name": "IF_ESRP_BCF"
+          "if_port_name": ""
+          "type": "SIP"
+          "method": "INVITE"
+          "response_code": ""
+          "http_url": ""
+          "body": ""
+          "sipp_scenario":
+            "scenario_file_path": "file.test_suite/test_files/SIPp_scenarios/SIP_RECEIVE/SIP_INVITE_RECEIVE.xml"
+            "kwargs": {}
+            "save_response_as": "BCF_008_var3_ESRP_response.log"
+            "save_log_as": "BCF_008_var3_ESRP.log"
+          "run_in_background": "True"
+        - "action": "send"
+          "prep_steps": []
+          "if_name": "IF_OSP_BCF"
+          "if_port_name": ""
+          "type": "SIP"
+          "method": "INVITE"
+          "response_code": ""
+          "http_url": ""
+          "sipp_scenario":
+            "scenario_file_path": "file.test_suite/test_files/SIPp_scenarios/SIP_INVITE/SIP_INVITE_from_OSP_with_nested_multipart_body.xml"
+            "kwargs": {}
+            "save_response_as": "BCF_008_var3_OSP_response.log"
+            "save_log_as": "BCF_008_var3_OSP.log"
+          "run_in_background": "False"
+          "next_action": "manual_delay"
+        - "action": "manual"
+          "id": "manual_delay"
+          "if_name": ""
+          "instead": ""
+          "type": "SIP"
+          "method": ""
+          "timeout": 5
+          "prompt": "Waiting 5 seconds until all SIP INVITE messages will be sent..."
+      "filtering_options":
+      - "message_type": "stimulus"
+        "src_interface": "IF_OSP_BCF"
+        "dst_interface": "IF_BCF_OSP"
+        "sip_method": "INVITE"
+        "http_request_method": ""
+        "response_status_code": ""
+        "body_contains": ""
+        "header_contains": ""
+      - "message_type": "output"
+        "src_interface": "IF_BCF_ESRP"
+        "dst_interface": "IF_ESRP_BCF"
+        "sip_method": "INVITE"
+        "http_request_method": ""
+        "response_status_code": ""
+        "body_contains": ""
+        "header_contains": ""
+    "preamble_list": []
+    "postamble_list": []

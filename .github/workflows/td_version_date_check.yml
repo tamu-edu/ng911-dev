@@ -1,0 +1,24 @@
+name: TD Version/Date Check
+
+on:
+  pull_request:
+    paths:
+      - "test_descriptions/**/TD_*.md"
+      - "!test_descriptions/_old/**"
+
+permissions:
+  contents: read
+
+jobs:
+  td-version-date:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check Version and Date were updated
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: python3 .github/scripts/check_td_version_date.py

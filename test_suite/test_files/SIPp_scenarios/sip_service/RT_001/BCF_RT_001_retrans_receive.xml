@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+<!--
+
+  BCF stub: receive-only, never replies (same convention as
+  BCF_RT_001_invite_receive.xml). This check doesn't depend on a BCF
+  reply at all - it only counts how many times OSP repeats the INVITE
+  on the wire while it waits.
+
+-->
+<scenario name="RT_001_BCF_RETRANS_RECEIVE">
+  <recv request="INVITE"></recv>
+</scenario>

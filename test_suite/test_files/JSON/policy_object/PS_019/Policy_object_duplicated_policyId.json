@@ -1,0 +1,21 @@
+{
+  "policyOwner": "POLICY_OWNER",
+  "policyType": "OriginationRoutePolicy",
+  "policyQueueName": "POLICY_QUEUE_NAME",
+  "policyRules": [
+    {
+      "description": "Default route to DOWNSTREAM_SIP_URI",
+      "id": "R01",
+      "priority": 0,
+      "actions": [
+        {
+          "actionType": "InvokePolicyAction",
+          "policyType": "OtherRoutePolicy",
+          "policyId": "common-policy-1",
+          "policyId": "common-policy-1",
+          "policyQueueName": "sip:common@esrp.test.example"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,193 @@
+run_config:
+  output_folder: /tmp/pcap_tests/BRIDGE_2026-08-21T101210_BRIDGE_ALL_TESTS
+  global:
+    type: conformance
+    report_files:
+      output_folder_path: ''
+      prefix: BRIDGE
+      suffix: BRIDGE_ALL_TESTS
+      detailed_view: true
+      types:
+      - docx
+      - pdf
+    id_summary:
+      lab:
+        name: ENTER NAME
+        accred_status: Valid
+        accred_ref: '12345'
+        accred_auth: ENTER NAME
+        addr_line_1: ENTER ADDRESS
+        addr_line_2: ENTER ADDRESS
+        city: ENTER CITY
+        state: ENTER STATE
+        country: ENTER COUNTRY
+        zip: ENTER ZIP CODE
+        url: ENTER URL
+        eng_name: ENTER NAME
+      supplier:
+        name: ENTER SUPPLIER NAME
+        addr_line_1: ENTER ADDRESS
+        addr_line_2: ''
+        city: ENTER CITY
+        state: ENTER STATE
+        country: ENTER COUNTRY
+        zip: ENTER ZIP CODE
+        url: ENTER URL
+      iut:
+        type: BRIDGE
+        name: IF_BRIDGE_BCF
+        version: 0.0.0.1
+        date_of_receipt: ENTER CURRENT DATE
+        location: ENTER LOCATION
+        cs_id: CS00001
+        cs_static_conform: false
+      test_env:
+        ixit_id: '11111'
+        test_method: test_method
+        spec_name: STA-010
+        spec_version: '3.0'
+        test_period_start: ENTER CURRENT DATE
+        test_period_end: ENTER CURRENT DATE
+        log_ref: '00001'
+        log_ret_date: ENTER CURRENT DATE
+    log:
+      level: DEBUG
+      output_file: /tmp/pcap_tests//BRIDGE_2026-08-21T101210_BRIDGE_ALL_TESTS/BRIDGE_DEBUG.log
+      dev_mode: false
+    comments:
+    - author: ENTER AUTHOR NAME
+      comment: THIS IS A TEST RUN ONLY, RESULTS ARE NOT VALID!
+  tests:
+  - name: BRIDGE_CS00001
+    requirements:
+    - name: RQ_BRG_012
+      variations:
+      - ServiceState
+      - ElementState
+    - name: RQ_BRG_053
+      variations:
+      - ServiceState
+      - ElementState
+    variations:
+    - name: ServiceState
+      description: Validate support of ServiceState
+      interfaces:
+      - name: IF_BCF_BRIDGE
+        port_names: []
+      mode: pcap
+      pcap_file: test_suite/pcaps/BRIDGE_002/TC_BRIDGE_002_var_1_pass_ServiceState.pcap
+      ssl_keys_file_path: ''
+      params:
+        messages:
+        - action: send
+          if_name: IF_BCF_BRIDGE
+          if_port_name: ''
+          prep_steps:
+          - method_name: extract_from_config
+            kwargs:
+              config_part: lab_config['lab_config']['entities']
+              where_field: name
+              where_value: BRIDGE
+              extract_field: api
+            save_result_as: var.bridge_api
+          - method_name: extract_from_config
+            kwargs:
+              config_part: var.bridge_api
+              extract_field: conference_sip_uri_username
+            save_result_as: var.conference_sip_uri_username
+          - method_name: replace_string_in_file
+            kwargs:
+              input_file: file.test_suite/test_files/SIPp_scenarios/SIP_SUBSCRIBE/SIP_SUBSCRIBE_ServiceState.xml
+              param_name: '[service]'
+              value: var.conference_sip_uri_username
+              output_file: file./tmp/BRIDGE_002/SIP_SUBSCRIBE_ServiceState.xml
+          type: SIP
+          method: SUBSCRIBE
+          response_code: ''
+          http_url: ''
+          body: ''
+          sipp_scenario:
+            scenario_file_path: file./tmp/BRIDGE_002/SIP_SUBSCRIBE_ServiceState.xml
+            kwargs: {}
+            save_response_as: BRIDGE_002_var1_SEND_response.log
+            save_log_as: BRIDGE_002_var1_SEND.log
+          run_in_background: 'False'
+      filtering_options:
+      - message_type: stimulus
+        src_interface: IF_BCF_BRIDGE
+        dst_interface: IF_BRIDGE_BCF
+        sip_method: SUBSCRIBE
+        http_request_method: ''
+        response_status_code: '200'
+        body_contains: ''
+        header_contains: ServiceState
+      - message_type: output
+        src_interface: IF_BRIDGE_BCF
+        dst_interface: IF_BCF_BRIDGE
+        sip_method: NOTIFY
+        http_request_method: ''
+        response_status_code: ''
+        body_contains: ''
+        header_contains: ServiceState
+    - name: ElementState
+      description: Validate support of ElementState
+      interfaces:
+      - name: IF_BCF_BRIDGE
+        port_names: []
+      mode: pcap
+      pcap_file: test_suite/pcaps/BRIDGE_002/TC_BRIDGE_002_var_2_pass_ElementState.pcap
+      ssl_keys_file_path: ''
+      params:
+        messages:
+        - action: send
+          if_name: IF_BCF_BRIDGE
+          if_port_name: ''
+          prep_steps:
+          - method_name: extract_from_config
+            kwargs:
+              config_part: lab_config['lab_config']['entities']
+              where_field: name
+              where_value: BRIDGE
+              extract_field: api
+            save_result_as: var.bridge_api
+          - method_name: extract_from_config
+            kwargs:
+              config_part: var.bridge_api
+              extract_field: conference_sip_uri_username
+            save_result_as: var.conference_sip_uri_username
+          - method_name: replace_string_in_file
+            kwargs:
+              input_file: file.test_suite/test_files/SIPp_scenarios/SIP_SUBSCRIBE/SIP_SUBSCRIBE_ElementState.xml
+              param_name: '[service]'
+              value: var.conference_sip_uri_username
+              output_file: file./tmp/BRIDGE_002/SIP_SUBSCRIBE_ElementState.xml
+          type: SIP
+          method: SUBSCRIBE
+          response_code: ''
+          http_url: ''
+          body: ''
+          sipp_scenario:
+            scenario_file_path: file./tmp/BRIDGE_002/SIP_SUBSCRIBE_ElementState.xml
+            kwargs: {}
+            save_response_as: BRIDGE_002_var2_SEND_response.log
+            save_log_as: BRIDGE_002_var2_SEND.log
+          run_in_background: 'False'
+      filtering_options:
+      - message_type: stimulus
+        src_interface: IF_BCF_BRIDGE
+        dst_interface: IF_BRIDGE_BCF
+        sip_method: SUBSCRIBE
+        http_request_method: ''
+        response_status_code: '200'
+        body_contains: ''
+        header_contains: ElementState
+      - message_type: output
+        src_interface: IF_BRIDGE_BCF
+        dst_interface: IF_BCF_BRIDGE
+        sip_method: NOTIFY
+        http_request_method: ''
+        response_status_code: ''
+        body_contains: ''
+        header_contains: ElementState
+    preamble_list: []
+    postamble_list: []

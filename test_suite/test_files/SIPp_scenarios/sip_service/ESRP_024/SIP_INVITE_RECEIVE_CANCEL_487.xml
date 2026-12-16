@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+<!--
+
+  TEST FILE INFO:
+
+  Version:   010.3f.5.0.2
+  Date:      20261120
+
+  TD_ESRP_024
+  Variation 4: INVITE - 180 - CANCEL - 200 OK (CANCEL) - 487 - ACK
+
+-->
+<scenario name="SIP_INVITE_RECEIVE_CANCEL_487">
+
+    <recv request="INVITE">
+        <operate method_name="save_header_field" header_field_name="Via" ctx_key="last_Via"/>
+        <operate method_name="save_header_field" header_field_name="From" ctx_key="last_From"/>
+        <operate method_name="save_header_field" header_field_name="To" ctx_key="last_To"/>
+        <operate method_name="save_header_field" header_field_name="Call-ID" ctx_key="last_Call_ID"/>
+        <operate method_name="save_header_field" header_field_name="CSeq" ctx_key="last_CSeq"/>
+    </recv>
+
+    <send>
+        <![CDATA[
+
+            SIP/2.0 180 Ringing
+            [$last_Via]
+            [$last_From]
+            [$last_To];tag=chfe487
+            [$last_Call_ID]
+            [$last_CSeq]
+            Contact: <sip:CHFE@[local_ip]:[local_port]>
+            Content-Length: 0
+
+        ]]>
+    </send>
+
+    <recv request="CANCEL">
+        <operate method_name="save_header_field" header_field_name="Via" ctx_key="cancel_Via"/>
+        <operate method_name="save_header_field" header_field_name="From" ctx_key="cancel_From"/>
+        <operate method_name="save_header_field" header_field_name="To" ctx_key="cancel_To"/>
+        <operate method_name="save_header_field" header_field_name="CSeq" ctx_key="cancel_CSeq"/>
+    </recv>
+
+    <send>
+        <![CDATA[
+
+            SIP/2.0 200 OK
+            [$cancel_Via]
+            [$cancel_From]
+            [$cancel_To];tag=chfe487
+            [$last_Call_ID]
+            [$cancel_CSeq]
+            Contact: sip:CHFE@[local_ip]:[local_port]
+            Content-Length: 0
+
+        ]]>
+    </send>
+
+    <send>
+        <![CDATA[
+
+            SIP/2.0 487 Request Terminated
+            [$last_Via]
+            [$last_From]
+            [$last_To];tag=chfe487
+            [$last_Call_ID]
+            [$last_CSeq]
+            Contact: sip:CHFE@[local_ip]:[local_port]
+            Content-Length: 0
+
+        ]]>
+    </send>
+
+    <recv request="ACK"> </recv>
+
+</scenario>

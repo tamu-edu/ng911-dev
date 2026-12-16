@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+<!--
+
+  Regression check for "multipart messages".
+  No answer required, BCF stub is receive-only.
+
+-->
+<scenario name="RT_001_OSP_MULTIPART_SEND">
+  <send>
+    <![CDATA[
+
+      MESSAGE sip:bcf@[remote_ip]:[remote_port] SIP/2.0
+      Via: SIP/2.0/[transport] [local_ip]:[local_port];branch=[branch]
+      From: "RT_001 OSP stub" <sip:osp@[local_ip]:[local_port]>;tag=[from_tag]
+      To: <sip:bcf@[remote_ip]:[remote_port]>
+      Call-ID: [call_id]
+      CSeq: [cseq] MESSAGE
+      Contact: <sip:osp@[local_ip]:[local_port]>
+      Max-Forwards: 70
+      Content-Type: multipart/mixed;boundary=RT001Boundary
+
+      --RT001Boundary
+      Content-Type: text/plain
+
+      RT001-multipart-part-one
+      --RT001Boundary
+      Content-Type: application/sdp
+
+      v=0
+      o=- 0 0 IN IP4 [local_ip]
+      s=-
+      c=IN IP4 [local_ip]
+      t=0 0
+      m=audio 0 RTP/AVP 0
+      --RT001Boundary--
+
+    ]]>
+  </send>
+</scenario>

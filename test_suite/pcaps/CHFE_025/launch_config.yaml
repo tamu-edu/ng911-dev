@@ -1,0 +1,53 @@
+# TD_CHFE_025 — offline PCAP-mode configuration.
+# Report metadata follows the CHFE_018 fixture convention.
+# run_config.yaml is generated using the current ng911-exp framework.
+launch_config:
+  output_folder: "test_suite/pcaps/CHFE_025/results/"
+  global_config:
+    lab_info: "templates/lab_configs/lab__info.yaml"
+    type: "conformance"
+    report_files:
+      prefix: "TAMU"
+      suffix: "CHFE_025"
+      output_folder_path: ""
+      detailed_view: true
+      types:
+        - "docx"
+        - "pdf"
+    id_summary:
+      eng_name: "ENTER NAME"
+      supplier:
+        name: "ENTER NAME"
+        addr_line_1: "1"
+        addr_line_2: "2"
+        city: "Web"
+        state: "Internet"
+        country: "Earth"
+        zip: "001001"
+        url: "www"
+      test_env:
+        ixit_id: "11111"
+        test_method: "offline PCAP review"
+        test_period_start: "19.11.2026"
+        test_period_end: "19.11.2026"
+        log_ref: "CHFE_025_PCAP"
+        log_ret_date: "1234124"
+    log:
+      level: "DEBUG"
+      output_file: "CHFE_025_logger.log"
+    comments:
+      - author: "ENTER NAME"
+        comment: "Synthetic TCP/HTTP PCAP fixtures; no live IUT verdict is implied."
+  tests:
+    - iut:
+        type: "CHFE"
+        name: "IUT_CHFE"
+        version: "0.0.0.1"
+        date_of_receipt: "19.11.2026"
+        location: "offline PCAP"
+        cs_id: "CHFE_025_PCAP"
+        cs_static_conform: false
+      lab_config: "test_suite/pcaps/CHFE_025/lab_config_chfe.yaml"
+      requirements:
+        - "RQ_CHFE_065"
+        - "RQ_CHFE_251"

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+<!--
+
+  RT_001 - stub_server_regression_test
+  OSP stub: sends a bare SIP INVITE to the BCF stub.
+  No answer is required to complete the scenario (BCF stub is receive-only).
+
+-->
+<scenario name="RT_001_OSP_INVITE_SEND">
+  <send>
+    <![CDATA[
+
+      INVITE sip:bcf@[remote_ip]:[remote_port] SIP/2.0
+      Via: SIP/2.0/[transport] [local_ip]:[local_port];branch=[branch]
+      From: "RT_001 OSP stub" <sip:osp@[local_ip]:[local_port]>;tag=[call_number]
+      To: <sip:bcf@[remote_ip]:[remote_port]>
+      Call-ID: [call_id]
+      CSeq: 1 INVITE
+      Contact: <sip:osp@[local_ip]:[local_port]>
+      Max-Forwards: 70
+      Content-Length: 0
+
+    ]]>
+  </send>
+  <recv response="100" optional="true"></recv>
+  <recv response="180" optional="true"></recv>
+  <recv response="200" optional="true"></recv>
+</scenario>

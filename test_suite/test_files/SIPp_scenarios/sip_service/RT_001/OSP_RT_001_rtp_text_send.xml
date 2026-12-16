@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+<!--
+
+  OSP: opens a plain RTP listener (no echo) on [local_ip]:16100 BEFORE
+  sending the stimulus INVITE, then waits while BCF streams a short
+  string as individual RTP Text (RFC 4103) packets.
+-->
+<scenario name="RT_001_OSP_RTP_TEXT_SEND">
+  <media type="rtp" src_ip="[remote_ip]" dst_ip="[local_ip]" dst_port="16100"/>
+  <send>
+    <![CDATA[
+
+      INVITE sip:bcf@[remote_ip]:[remote_port] SIP/2.0
+      Via: SIP/2.0/[transport] [local_ip]:[local_port];branch=[branch]
+      From: "RT_001 OSP stub" <sip:osp@[local_ip]:[local_port]>;tag=[call_number]
+      To: <sip:bcf@[remote_ip]:[remote_port]>
+      Call-ID: [call_id]
+      CSeq: 1 INVITE
+      Contact: <sip:osp@[local_ip]:[local_port]>
+      Max-Forwards: 70
+      Content-Length: 0
+
+    ]]>
+  </send>
+  <pause milliseconds="1500"/>
+  <stop_media type="rtp" dst_ip="[local_ip]" dst_port="16100"/>
+</scenario>

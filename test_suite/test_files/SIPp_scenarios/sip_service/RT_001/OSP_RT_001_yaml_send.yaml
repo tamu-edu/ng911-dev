@@ -1,0 +1,49 @@
+- type: label
+  id: start
+
+- type: send
+  message: |
+    INVITE sip:bcf@${remote_ip}:${remote_port} SIP/2.0
+    Via: SIP/2.0/${transport} ${local_ip}:${local_port};branch=${branch}
+    From: "RT_001 OSP stub (YAML)" <sip:osp@${local_ip}:${local_port}>;tag=${from_tag}
+    To: <sip:bcf@${remote_ip}:${remote_port}>
+    Call-ID: ${call_id}
+    CSeq: ${cseq} INVITE
+    Contact: <sip:osp@${local_ip}:${local_port}>
+    Max-Forwards: 70
+    X-RT001-Feature: yaml-scenario
+    Content-Length: 0
+
+- type: await
+  match:
+    startswith: "SIP/2.0 200"
+  extract:
+    to_tag: "To:\\s*.*;tag=([0-9A-Za-z]+)"
+
+- type: vars
+  set:
+    yaml_cseq: "2"
+    yaml_echo_tag: "${to_tag}"
+
+- type: jump
+  target: send_bye
+
+- type: label
+  id: unreachable_dead_end
+- type: assert
+  contains: "THIS_STEP_MUST_NEVER_RUN__jump_is_broken_if_you_see_this"
+
+- type: label
+  id: send_bye
+- type: send
+  message: |
+    BYE sip:bcf@${remote_ip}:${remote_port} SIP/2.0
+    Via: SIP/2.0/${transport} ${local_ip}:${local_port};branch=${branch}
+    From: "RT_001 OSP stub (YAML)" <sip:osp@${local_ip}:${local_port}>;tag=${from_tag}
+    To: <sip:bcf@${remote_ip}:${remote_port}>;tag=${to_tag}
+    Call-ID: ${call_id}
+    CSeq: ${yaml_cseq} BYE
+    Contact: <sip:osp@${local_ip}:${local_port}>
+    Max-Forwards: 70
+    X-Extracted-Yaml-ToTag: ${yaml_echo_tag}
+    Content-Length: 0

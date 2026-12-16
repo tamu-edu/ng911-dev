@@ -1,0 +1,128 @@
+test_config:
+  conformance:
+    tests:
+      - name: "BRIDGE_007"
+        variations:
+          - name: "SIP_REFER_handling"
+            description: "Validate that BRIDGE handles SIP REFER and notifies refer status"
+            interfaces:
+              - name: "IF_CHFE_BRIDGE"
+                port_names: []
+              - name: "IF_CHFE-2_BRIDGE"
+                port_names: []
+            params:
+              messages:
+                - action: "receive"
+                  if_name: "IF_CHFE-2_BRIDGE"
+                  if_port_name: ""  # Optional
+                  prep_steps: [ ]
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""  # part after f.e. http://IP:PORT
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/CALLS/SIP_RECEIVE_basic_call_answer_and_drop_off.xml",
+                    kwargs: {},
+                    save_response_as: "BRIDGE_007_CHFE2_response.log",
+                    save_log_as: "BRIDGE_007_CHFE2.log"
+                  }
+                  run_in_background: "True"
+
+                  # Test System CHFE
+                - action: "send"
+                  if_name: "IF_CHFE_BRIDGE"
+                  if_port_name: ""  # Optional
+                  prep_steps:
+                    - "method_name": "extract_from_config"
+                      "kwargs":
+                        "config_part": "lab_config['lab_config']['entities']"
+                        "where_field": "name"
+                        "where_value": "CHFE"
+                        "extract_field": "api"
+                      "save_result_as": "var.api"
+                    - "method_name": "extract_from_config"
+                      "kwargs":
+                        "config_part": "var.api"
+                        "extract_field": "tel_number"
+                      "save_result_as": "var.CHFE_tel"
+                    - method_name: "get_interface_address"
+                      kwargs:
+                        interface_name: "IF_BRIDGE_CHFE"
+                      "save_result_as": "var.IF_BRIDGE_CHFE"
+                    - method_name: "get_interface_address"
+                      kwargs:
+                        interface_name: "IF_CHFE-2_BRIDGE"
+                      "save_result_as": "var.IF_CHFE-2_BRIDGE"
+                    - method_name: "get_interface_address"
+                      kwargs:
+                        interface_name: "IF_CHFE_BRIDGE"
+                      "save_result_as": "var.IF_CHFE_BRIDGE"
+                    - method_name: "generate_identifier"
+                      kwargs: {
+                        identifier_type: "callid",
+                        fqdn: "var.IF_CHFE_BRIDGE",
+                        set_default: "True"
+                      }
+                      save_result_as: "var.callid"
+                    - method_name: "generate_identifier"
+                      kwargs: {
+                        identifier_type: "incidentid",
+                        fqdn: "var.IF_CHFE_BRIDGE",
+                        set_default: "True"
+                      }
+                      save_result_as: "var.incidentid"
+                    - "method_name": "replace_string_in_file"
+                      "kwargs":
+                        "input_file": "file.test_suite/test_files/SIPp_scenarios/sip_service/BRIDGE_007/CHFE_BRIDGE_007.xml"
+                        "param_name": "urn:emergency:uid:callid:123ABCdefg123ABCdefg123ABCdefg12:test.com"
+                        "value": "var.callid"
+                        "output_file": "file./tmp/SIPp_scenarios/sip_service/CHFE_BRIDGE_007.xml"
+                    - "method_name": "replace_string_in_file"
+                      "kwargs":
+                        "input_file": "file./tmp/SIPp_scenarios/sip_service/CHFE_BRIDGE_007.xml"
+                        "param_name": "urn:emergency:uid:incidentid:123ABCdefg123ABCdefg123ABCdefg12:test.com"
+                        "value": "var.incidentid"
+                        "output_file": "file./tmp/SIPp_scenarios/sip_service/CHFE_BRIDGE_007.xml"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: "200"
+                  http_url: ""  # part after f.e. http://IP:PORT
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file./tmp/SIPp_scenarios/sip_service/CHFE_BRIDGE_007.xml",
+                    kwargs: {
+                      set: {
+                             CHFE_tel: "var.CHFE_tel",
+                             IF_CHFE2_BRIDGE: "var.IF_CHFE-2_BRIDGE",
+                      }
+                    },
+                    save_response_as: "CHFE_BRIDGE_007_response.log",
+                    save_log_as: "CHFE_BRIDGE_007.log"
+                  }
+                  run_in_background: "False"
+
+            filtering_options: # optional
+                - message_type: "stimulus" # stimulus/output/other
+                  src_interface: "IF_CHFE_BRIDGE"
+                  dst_interface: "IF_BRIDGE_CHFE"
+                  sip_method: "REFER"
+                  http_request_method: "" #  leave empty if not needed
+                  response_status_code: "200" #  leave empty if not needed
+                  sip_response_method: "NOTIFY"
+                  header_contains: ""
+                  body_contains: ""
+                - message_type: "output" # stimulus/output/other
+                  src_interface: "IF_BRIDGE_CHFE-2"
+                  dst_interface: "IF_CHFE-2_BRIDGE"
+                  sip_method: "INVITE"
+                  http_request_method: "" #  leave empty if not needed
+                  response_status_code: "200" #  200 OK for SIP REFER
+                  header_contains: ""
+                  body_contains: ""
+
+        requirements:
+          - name: "RQ_BRG_048"
+            variations: ["all"]
+          - name: "RQ_BRG_054"
+            variations: ["all"]

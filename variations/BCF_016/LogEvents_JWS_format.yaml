@@ -1,0 +1,101 @@
+name: "LogEvents_JWS_format"
+description: "Verify that the JWS Protected Header contains exactly one 'alg' field set to either 'none' for unsigned logs, or 'EdDSA' for signed logs, which must include the certificate chain either by value ('x5c') or by reference ('x5u' and 'x5t#256')"
+interfaces:
+  - name: "IF_OSP_BCF"
+    port_names: []
+  - name: "IF_LOG_BCF"
+    port_names: []
+params:
+  messages:
+    # Test System Logging Service
+    - action: "receive"
+      if_name: "IF_LOG_BCF"
+      if_port_name: ""  # Optional
+      prep_steps:
+        - method_name: "extract_from_config"
+          kwargs: {
+            config_part: "lab_config['lab_config']['entities']",
+            where_field: "name",
+            where_value: "LOG",
+            extract_field: 'interfaces'
+          }
+          save_result_as: "var.log_interfaces"
+        - method_name: "extract_from_config"
+          kwargs: {
+            config_part: "var.log_interfaces",
+            where_field: "name",
+            where_value: "IF_LOG_BCF",
+            extract_field: 'fqdn'
+          }
+          save_result_as: "var.log_fqdn"
+        - method_name: "generate_identifier"
+          kwargs: {
+            identifier_type: "logid",
+            fqdn: "var.log_fqdn",
+            set_default: "True"
+          }
+          save_result_as: "var.logid"
+        - method_name: "save_to_file"
+          kwargs:
+            input_str: '{"logEventId": "test"}'
+            filename: "/tmp/bcf_016/logeventid.json"
+        - method_name: "modify_json_file"
+          kwargs:
+            json_input_file: "file./tmp/bcf_016/logeventid.json"
+            param_name: "logEventId"
+            value: "var.logid"
+            output_file: "file./tmp/bcf_016/logeventid.json"
+      type: "HTTP"
+      method: [ "POST", "GET" ]
+      response_code: [ "201", "200" ]
+      http_url: [ "/LogEvents", "/Versions" ] # part after f.e. http://IP:PORT
+      body: [ "file./tmp/bcf_016/logeventid.json", "file.test_suite/test_files/JSON/versions/Logging_Service_Versions_object_example_v010.3f.5.0.0.json" ]
+      sipp_scenario: { }
+      run_in_background: "True"
+    # Test System OSP
+    - action: "send"
+      if_name: "IF_OSP_BCF"
+      prep_steps:
+        - method_name: "get_interface_address"
+          kwargs:
+            interface_name: "IF_OSP_BCF"
+          "save_result_as": "var.IF_OSP_BCF"
+        - method_name: "generate_identifier"
+          kwargs: {
+            identifier_type: "callid",
+            fqdn: "var.IF_OSP_BCF",
+            set_default: "True"
+          }
+          save_result_as: "var.callid"
+        - method_name: "generate_identifier"
+          kwargs: {
+            identifier_type: "incidentid",
+            fqdn: "var.IF_OSP_BCF",
+            set_default: "True"
+          }
+          save_result_as: "var.incidentid"
+        - "method_name": "replace_string_in_file"
+          "kwargs":
+            "input_file": "file.test_suite/test_files/SIPp_scenarios/SIP_INVITE/SIP_INVITE_with_CANCEL.xml"
+            "param_name": "urn:emergency:uid:callid:123ABCdefg123ABCdefg123ABCdefg12:test.com"
+            "value": "var.callid"
+            "output_file": "file./tmp/BCF_016/SIP_INVITE_with_CANCEL.xml"
+        - "method_name": "replace_string_in_file"
+          "kwargs":
+            "input_file": "file./tmp/BCF_016/SIP_INVITE_with_CANCEL.xml"
+            "param_name": "urn:emergency:uid:incidentid:123ABCdefg123ABCdefg123ABCdefg12:test.com"
+            "value": "var.incidentid"
+            "output_file": "file./tmp/BCF_016/SIP_INVITE_with_CANCEL.xml"
+      if_port_name: ""  # Optional
+      type: "SIP"
+      method: "INVITE"
+      response_code: ""
+      http_url: ""  # part after f.e. http://IP:PORT
+      sipp_scenario: {
+        scenario_file_path: "file./tmp/BCF_016/SIP_INVITE_with_CANCEL.xml",
+        dependencies: [],
+        kwargs: {},
+        save_response_as: "BCF_016_response.log",
+        save_log_as: "BCF_016.log"
+      }
+      run_in_background: "False"

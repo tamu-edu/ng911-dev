@@ -1,0 +1,24 @@
+{
+  "policyOwner": "agency.test.example",
+  "policyType": "OriginationRoutePolicy",
+  "policyQueueName": "POLICY_QUEUE_NAME",
+  "policyRules": [
+    {
+      "description": "InvokePolicy NormalNextHopPolicy",
+      "id": "R01",
+      "priority": 0,
+      "conditions": [
+        {
+          "conditionType": "LostServiceUrnCondition",
+          "urn": "urn:service:sos"
+        }
+      ],
+      "actions": [
+        {
+          "actionType": "InvokePolicyAction",
+          "policyType": "NormalNextHopRoutePolicy"
+        }
+      ]
+    }
+  ]
+}

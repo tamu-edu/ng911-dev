@@ -1,0 +1,1235 @@
+test_config:
+  conformance:
+    tests:
+      - name: "PS_018"
+        variations:
+          - name: "JWS_cert_chain_by_value"
+            description: "Validate 201 Created response for Policy POST request with correct certificate chain provided by value"
+            interfaces:
+              - name: "IF_ESRP_PS"
+                port_names: []
+            params:
+              messages:
+                - action: "send"
+                  if_name: "IF_ESRP_PS"
+                  if_port_name: ""  # Optional
+                  prep_steps: [
+                    {
+                      method_name: "get_interface_address",
+                          kwargs: {
+                            interface_name: "IF_ESRP_PS",
+                          },
+                          "save_result_as": "var.IF_ESRP_PS",
+                    },
+                    {
+                      method_name: "generate_str",
+                        kwargs: {
+                          string_to_modify: "sip:queue1@{0}",
+                          variables: "list.[var.IF_ESRP_PS,]",
+                        },
+                        save_result_as: "var.policy_queue_name",
+                    },
+                    {
+                      method_name: "generate_str",
+                        kwargs: {
+                          string_to_modify: "sip:chfe@{0}",
+                          variables: "list.[var.IF_ESRP_PS,]",
+                        },
+                        save_result_as: "var.downstream_sip_uri",
+                    },
+                    {
+                      "method_name": "replace_string_in_file",
+                          "kwargs": {
+                            "input_file": "file.test_suite/test_files/JSON/policy_object/Policy_object_OriginationRoutePolicy.json",
+                            "param_name": "POLICY_QUEUE_NAME",
+                            "value": "var.policy_queue_name",
+                            "output_file": "file./tmp/PS_018/Policy_object_OriginationRoutePolicy.json",
+                          },
+                    },
+                    {
+                      "method_name": "replace_string_in_file",
+                          "kwargs": {
+                            "input_file": "file./tmp/PS_018/Policy_object_OriginationRoutePolicy.json",
+                            "param_name": "sip:DOWNSTREAM_SIP_URI",
+                            "value": "var.downstream_sip_uri",
+                            "output_file": "file./tmp/PS_018/Policy_object_OriginationRoutePolicy.json",
+                          },
+                    },
+                    {
+                      method_name: "extract_from_config",
+                        kwargs: {
+                          config_part: "lab_config['lab_config']['entities']",
+                            where_field: "name",
+                            where_value: "ESRP",
+                            extract_field: "certificate_file"
+                        },
+                        "save_result_as": "var.esrp_certificate_file"
+                    },
+                    {
+                      method_name: "extract_from_config",
+                      kwargs: {
+                        config_part: "lab_config['lab_config']['entities']",
+                        where_field: "name",
+                        where_value: "ESRP",
+                        extract_field: "certificate_key",
+                      },
+                      "save_result_as": "var.esrp_certificate_key"
+                    },
+                    {
+                      method_name: "extract_from_config",
+                      kwargs: {
+                        config_part: "lab_config['lab_config']",
+                        extract_field: "pca_certificate_file",
+                      },
+                      "save_result_as": "var.pca_certificate_file"
+                    },
+                    {
+                      method_name: "build_certificate_chain",
+                        kwargs: {
+                                  cert_filenames: "list.[var.esrp_certificate_file, var.pca_certificate_file]",
+                                  output_filename: "/tmp/PS_018/cert_chain_var1.pem"
+                        },
+                    },
+                    {
+                      method_name: "generate_jws",
+                      kwargs: {
+                        payload_source: "file./tmp/PS_018/Policy_object_OriginationRoutePolicy.json",
+                        cert_path: "/tmp/PS_018/cert_chain_var1.pem",
+                        key_path: "var.esrp_certificate_key",
+                        output_file: "/tmp/PS_018/var1_jws.json"
+                      }
+                    }
+                  ]
+                  type: "HTTP"
+                  method: "POST"
+                  response_code: "201"
+                  http_url: "/Policies"  # part after f.e. http://IP:PORT
+                  body: "file./tmp/PS_018/var1_jws.json"
+                  sipp_scenario: {}
+                  run_in_background: "False"
+            filtering_options: # optional
+              - message_type: "stimulus" # stimulus/output/other
+                src_interface: "IF_ESRP_PS"
+                dst_interface: "IF_PS_ESRP"
+                sip_method: "" #  leave empty if not needed
+                http_request_method: "POST" #  leave empty if not needed
+                response_status_code: "201" #  leave empty if not needed
+                header_contains: "/Policies"
+                body_contains: ""
+          - name: "JWS_cert_chain_by_reference"
+            description: "Validate 201 Created response for Policy POST request with correct certificate chain provided by reference"
+            interfaces:
+              - name: "IF_ESRP_PS"
+                port_names: []
+              - name: "IF_LIS_PS"
+                port_names: ["IF_LIS_PS_HTTP_8443_TLSv1.2"]
+            params:
+              messages:
+                - action: "receive"
+                  if_name: "IF_LIS_PS"
+                  if_port_name: "IF_LIS_PS_HTTP_8443_TLSv1.2"  # Optional
+                  prep_steps: [
+                    {
+                      method_name: "extract_from_config",
+                        kwargs: {
+                          config_part: "lab_config['lab_config']['entities']",
+                            where_field: "name",
+                            where_value: "ESRP",
+                            extract_field: "certificate_file"
+                        },
+                        "save_result_as": "var.esrp_certificate_file"
+                    },
+                    {
+                      method_name: "extract_from_config",
+                      kwargs: {
+                        config_part: "lab_config['lab_config']['entities']",
+                        where_field: "name",
+                        where_value: "ESRP",
+                        extract_field: "certificate_key",
+                      },
+                      "save_result_as": "var.esrp_certificate_key"
+                    },
+                    {
+                      method_name: "extract_from_config",
+                      kwargs: {
+                        config_part: "lab_config['lab_config']",
+                        extract_field: "pca_certificate_file",
+                      },
+                      "save_result_as": "var.pca_certificate_file"
+                    },
+                    {
+                      method_name: "build_certificate_chain",
+                        kwargs: {
+                                  cert_filenames: "list.[var.esrp_certificate_file, var.pca_certificate_file]",
+                                  output_filename: "/tmp/PS_018/cert_chain_receive_v2.pem"
+                        },
+                    },
+                  ]
+                  type: "HTTP"
+                  method: "GET"
+                  response_code: "200"
+                  http_url: "/cert_chain_receive_v2.pem"  # part after f.e. http://IP:PORT
+                  body: "file./tmp/PS_018/cert_chain_receive_v2.pem"
+                  sipp_scenario: {}
+                  run_in_background: "True"
+                - action: "send"
+                  if_name: "IF_ESRP_PS"
+                  if_port_name: ""  # Optional
+                  prep_steps: [
+                    {
+                      method_name: "get_interface_address",
+                          kwargs: {
+                            interface_name: "IF_ESRP_PS",
+                          },
+                          "save_result_as": "var.IF_ESRP_PS",
+                    },
+                    {
+                      method_name: "generate_str",
+                        kwargs: {
+                          string_to_modify: "sip:queue1@{0}",
+                          variables: "list.[var.IF_ESRP_PS,]",
+                        },
+                        save_result_as: "var.policy_queue_name",
+                    },
+                    {
+                      method_name: "generate_str",
+                        kwargs: {
+                          string_to_modify: "sip:chfe@{0}",
+                          variables: "list.[var.IF_ESRP_PS,]",
+                        },
+                        save_result_as: "var.downstream_sip_uri",
+                    },
+                    {
+                      "method_name": "replace_string_in_file",
+                          "kwargs": {
+                            "input_file": "file.test_suite/test_files/JSON/policy_object/Policy_object_OriginationRoutePolicy.json",
+                            "param_name": "POLICY_QUEUE_NAME",
+                            "value": "var.policy_queue_name",
+                            "output_file": "file./tmp/PS_018/Policy_object_OriginationRoutePolicy.json",
+                          },
+                    },
+                    {
+                      "method_name": "replace_string_in_file",
+                          "kwargs": {
+                            "input_file": "file./tmp/PS_018/Policy_object_OriginationRoutePolicy.json",
+                            "param_name": "sip:DOWNSTREAM_SIP_URI",
+                            "value": "var.downstream_sip_uri",
+                            "output_file": "file./tmp/PS_018/Policy_object_OriginationRoutePolicy.json",
+                          },
+                    },
+                    {
+                      method_name: "extract_from_config",
+                        kwargs: {
+                          config_part: "lab_config['lab_config']['entities']",
+                            where_field: "name",
+                            where_value: "ESRP",
+                            extract_field: "certificate_file"
+                        },
+                        "save_result_as": "var.esrp_certificate_file"
+                    },
+                    {
+                      method_name: "extract_from_config",
+                      kwargs: {
+                        config_part: "lab_config['lab_config']['entities']",
+                        where_field: "name",
+                        where_value: "ESRP",
+                        extract_field: "certificate_key",
+                      },
+                      "save_result_as": "var.esrp_certificate_key"
+                    },
+                    {
+                      method_name: "extract_from_config",
+                      kwargs: {
+                        config_part: "lab_config['lab_config']",
+                        extract_field: "pca_certificate_file",
+                      },
+                      "save_result_as": "var.pca_certificate_file"
+                    },
+                    {
+                      method_name: "build_certificate_chain",
+                        kwargs: {
+                                  cert_filenames: "list.[var.esrp_certificate_file, var.pca_certificate_file]",
+                                  output_filename: "/tmp/PS_018/cert_chain_send_var2.pem"
+                        },
+                    },
+                    {
+                      method_name: "extract_from_config",
+                        kwargs: {
+                          config_part: "lab_config['lab_config']['entities']",
+                            where_field: "name",
+                            where_value: "LIS",
+                            extract_field: "interfaces"
+                        },
+                        "save_result_as": "var.lis_interfaces"
+                    },
+                    {
+                      method_name: "extract_from_config",
+                        kwargs: {
+                          config_part: "var.lis_interfaces",
+                            where_field: "name",
+                            where_value: "IF_LIS_PS",
+                            extract_field: "fqdn"
+                        },
+                        "save_result_as": "var.lis_fqdn"
+                    },
+                    {
+                      method_name: "extract_from_config",
+                        kwargs: {
+                          config_part: "var.lis_interfaces",
+                            where_field: "name",
+                            where_value: "IF_LIS_PS",
+                            extract_field: "ip"
+                        },
+                        "save_result_as": "var.lis_ip"
+                    },
+                    {
+                      method_name: "extract_from_config",
+                        kwargs: {
+                          config_part: "var.lis_interfaces",
+                            where_field: "name",
+                            where_value: "IF_LIS_PS",
+                            extract_field: "port_mapping"
+                        },
+                        "save_result_as": "var.lis_port_mapping"
+                    },
+                    {
+                      method_name: "extract_from_config",
+                        kwargs: {
+                          config_part: "var.lis_port_mapping",
+                            where_field: "name",
+                            where_value: "IF_LIS_PS_HTTP_8443_TLSv1.2",
+                            extract_field: "port"
+                        },
+                        "save_result_as": "var.lis_port"
+                    },
+                    {
+                      method_name: "extract_from_config",
+                        kwargs: {
+                          config_part: "lab_config['lab_config']['entities']",
+                            where_field: "name",
+                            where_value: "LIS",
+                            extract_field: "api_http_url_prefix"
+                        },
+                        "save_result_as": "var.lis_prefix"
+                    },
+                    {
+                      method_name: "generate_url",
+                        kwargs: {
+                          protocol: "https",
+                            address: "list.[var.lis_fqdn, var.lis_ip]",
+                            port: "var.lis_port",
+                            url_prefix: "var.lis_prefix",
+                            path: "/cert_chain_receive_v2.pem"
+                        },
+                      save_result_as: "var.lis_url"
+                    },
+                    {
+                      method_name: "generate_jws",
+                      kwargs: {
+                        payload_source: "file./tmp/PS_018/Policy_object_OriginationRoutePolicy.json",
+                        cert_path: "/tmp/PS_018/cert_chain_send_var2.pem",
+                        key_path: "var.esrp_certificate_key",
+                        cert_url: "var.lis_url",
+                        output_file: "/tmp/PS_018/var2_jws.json",
+                        disable_cert_url_checks: True
+                      }
+                    }
+                  ]
+                  type: "HTTP"
+                  method: "POST"
+                  response_code: "201"
+                  http_url: "/Policies"  # part after f.e. http://IP:PORT
+                  body: "file./tmp/PS_018/var2_jws.json"
+                  sipp_scenario: {}
+                  run_in_background: "False"
+            filtering_options: # optional
+              - message_type: "stimulus" # stimulus/output/other
+                src_interface: "IF_ESRP_PS"
+                dst_interface: "IF_PS_ESRP"
+                sip_method: "" #  leave empty if not needed
+                http_request_method: "POST" #  leave empty if not needed
+                response_status_code: "201" #  leave empty if not needed
+                header_contains: "/Policies"
+                body_contains: ""
+              - message_type: "other" # stimulus/output/other
+                src_interface: "IF_PS_LIS"
+                dst_interface: "IF_LIS_PS"
+                sip_method: "" #  leave empty if not needed
+                http_request_method: "GET" #  leave empty if not needed
+                response_status_code: "200" #  leave empty if not needed
+                header_contains: ""
+                body_contains: ""
+          - name: "JWS_incorrect_cert_by_value"
+            description: "Validate 4xx error response for Policy POST request with incorrect certificate provided by value"
+            interfaces:
+              - name: "IF_ESRP_PS"
+                port_names: []
+            params:
+              messages:
+                - action: "send"
+                  if_name: "IF_ESRP_PS"
+                  if_port_name: ""  # Optional
+                  prep_steps: [
+                    {
+                      method_name: "get_interface_address",
+                          kwargs: {
+                            interface_name: "IF_ESRP_PS",
+                          },
+                          "save_result_as": "var.IF_ESRP_PS",
+                    },
+                    {
+                      method_name: "generate_str",
+                        kwargs: {
+                          string_to_modify: "sip:queue1@{0}",
+                          variables: "list.[var.IF_ESRP_PS,]",
+                        },
+                        save_result_as: "var.policy_queue_name",
+                    },
+                    {
+                      method_name: "generate_str",
+                        kwargs: {
+                          string_to_modify: "sip:chfe@{0}",
+                          variables: "list.[var.IF_ESRP_PS,]",
+                        },
+                        save_result_as: "var.downstream_sip_uri",
+                    },
+                    {
+                      "method_name": "replace_string_in_file",
+                          "kwargs": {
+                            "input_file": "file.test_suite/test_files/JSON/policy_object/Policy_object_OriginationRoutePolicy.json",
+                            "param_name": "POLICY_QUEUE_NAME",
+                            "value": "var.policy_queue_name",
+                            "output_file": "file./tmp/PS_018/Policy_object_OriginationRoutePolicy.json",
+                          },
+                    },
+                    {
+                      "method_name": "replace_string_in_file",
+                          "kwargs": {
+                            "input_file": "file./tmp/PS_018/Policy_object_OriginationRoutePolicy.json",
+                            "param_name": "sip:DOWNSTREAM_SIP_URI",
+                            "value": "var.downstream_sip_uri",
+                            "output_file": "file./tmp/PS_018/Policy_object_OriginationRoutePolicy.json",
+                          },
+                    },
+                    {
+                      method_name: "extract_from_config",
+                        kwargs: {
+                          config_part: "lab_config['lab_config']['entities']",
+                            where_field: "name",
+                            where_value: "ESRP",
+                            extract_field: "certificate_file"
+                        },
+                        "save_result_as": "var.esrp_certificate_file"
+                    },
+                    {
+                      method_name: "extract_from_config",
+                      kwargs: {
+                        config_part: "lab_config['lab_config']['entities']",
+                        where_field: "name",
+                        where_value: "ESRP",
+                        extract_field: "certificate_key",
+                      },
+                      "save_result_as": "var.esrp_certificate_key"
+                    },
+                    {
+                      method_name: "extract_from_config",
+                      kwargs: {
+                        config_part: "lab_config['lab_config']",
+                        extract_field: "pca_certificate_file",
+                      },
+                      "save_result_as": "var.pca_certificate_file"
+                    },
+                    {
+                      method_name: "get_file_string_content",
+                        kwargs: {
+                                  path: "var.esrp_certificate_file"
+                        },
+                        "save_result_as": "var.esrp_certificate"
+                    },
+                    {
+                      method_name: "get_first_certificate_body",
+                      kwargs: {
+                        cert: "var.esrp_certificate"
+                      },
+                      save_result_as: "var.esrp_certificate"
+                    },
+                    {
+                      method_name: "generate_jws",
+                      kwargs: {
+                        payload_source: "file./tmp/PS_018/Policy_object_OriginationRoutePolicy.json",
+                        cert_path: "var.esrp_certificate_file",
+                        key_path: "var.esrp_certificate_key",
+                        output_file: "/tmp/PS_018/var3_jws.json"
+                      }
+                    },
+                    {
+                      method_name: "replace_string_in_jws_json",
+                      kwargs: {
+                          json_input_file: "file./tmp/PS_018/var3_jws.json",
+                          param_name: "protected",
+                          replace_from: "var.esrp_certificate",
+                          replace_to: "test_cert_fail",
+                          output_file: "file./tmp/PS_018/var3_jws.json"
+                      }
+                    }
+                  ]
+                  type: "HTTP"
+                  method: "POST"
+                  response_code: "4xx"
+                  http_url: "/Policies"  # part after f.e. http://IP:PORT
+                  body: "file./tmp/PS_018/var3_jws.json"
+                  sipp_scenario: {}
+                  run_in_background: "False"
+            filtering_options: # optional
+              - message_type: "stimulus" # stimulus/output/other
+                src_interface: "IF_ESRP_PS"
+                dst_interface: "IF_PS_ESRP"
+                sip_method: "" #  leave empty if not needed
+                http_request_method: "POST" #  leave empty if not needed
+                response_status_code: "4xx" #  leave empty if not needed
+                header_contains: "/Policies"
+                body_contains: ""
+          - name: "JWS_incorrect_cert_chain_by_value"
+            description: "Validate 4xx error response for Policy POST request with incorrect certificate 
+                          chain provided by value"
+            interfaces:
+              - name: "IF_ESRP_PS"
+                port_names: []
+            params:
+              messages:
+                - action: "send"
+                  if_name: "IF_ESRP_PS"
+                  if_port_name: ""  # Optional
+                  prep_steps: [
+                    {
+                      method_name: "get_interface_address",
+                          kwargs: {
+                            interface_name: "IF_ESRP_PS",
+                          },
+                          "save_result_as": "var.IF_ESRP_PS",
+                    },
+                    {
+                      method_name: "generate_str",
+                        kwargs: {
+                          string_to_modify: "sip:queue1@{0}",
+                          variables: "list.[var.IF_ESRP_PS,]",
+                        },
+                        save_result_as: "var.policy_queue_name",
+                    },
+                    {
+                      method_name: "generate_str",
+                        kwargs: {
+                          string_to_modify: "sip:chfe@{0}",
+                          variables: "list.[var.IF_ESRP_PS,]",
+                        },
+                        save_result_as: "var.downstream_sip_uri",
+                    },
+                    {
+                      "method_name": "replace_string_in_file",
+                          "kwargs": {
+                            "input_file": "file.test_suite/test_files/JSON/policy_object/Policy_object_OriginationRoutePolicy.json",
+                            "param_name": "POLICY_QUEUE_NAME",
+                            "value": "var.policy_queue_name",
+                            "output_file": "file./tmp/PS_018/Policy_object_OriginationRoutePolicy.json",
+                          },
+                    },
+                    {
+                      "method_name": "replace_string_in_file",
+                          "kwargs": {
+                            "input_file": "file./tmp/PS_018/Policy_object_OriginationRoutePolicy.json",
+                            "param_name": "sip:DOWNSTREAM_SIP_URI",
+                            "value": "var.downstream_sip_uri",
+                            "output_file": "file./tmp/PS_018/Policy_object_OriginationRoutePolicy.json",
+                          },
+                    },
+                    {
+                      method_name: "extract_from_config",
+                        kwargs: {
+                          config_part: "lab_config['lab_config']['entities']",
+                            where_field: "name",
+                            where_value: "ESRP",
+                            extract_field: "certificate_file"
+                        },
+                        "save_result_as": "var.esrp_certificate_file"
+                    },
+                    {
+                      method_name: "extract_from_config",
+                      kwargs: {
+                        config_part: "lab_config['lab_config']['entities']",
+                        where_field: "name",
+                        where_value: "ESRP",
+                        extract_field: "certificate_key",
+                      },
+                      "save_result_as": "var.esrp_certificate_key"
+                    },
+                    {
+                      method_name: "extract_from_config",
+                      kwargs: {
+                        config_part: "lab_config['lab_config']",
+                        extract_field: "pca_certificate_file",
+                      },
+                      "save_result_as": "var.pca_certificate_file"
+                    },
+                    {
+                      method_name: "build_certificate_chain",
+                        kwargs: {
+                                  cert_filenames: "list.[var.esrp_certificate_file, var.pca_certificate_file]",
+                                  output_filename: "/tmp/PS_018/cert_chain.pem"
+                        },
+                    },
+                    {
+                      method_name: "generate_jws",
+                      kwargs: {
+                        payload_source: "file./tmp/PS_018/Policy_object_OriginationRoutePolicy.json",
+                        cert_path: "/tmp/PS_018/cert_chain.pem",
+                        key_path: "var.esrp_certificate_key",
+                        output_file: "/tmp/PS_018/var4_jws.json"
+                      }
+                    },
+                    {
+                      method_name: "get_file_string_content",
+                        kwargs: {
+                                  path: "var.pca_certificate_file"
+                        },
+                        "save_result_as": "var.pca_certificate"
+                    },
+                    {
+                      method_name: "get_first_certificate_body",
+                      kwargs: {
+                        cert: "var.pca_certificate"
+                      },
+                      save_result_as: "var.pca_certificate"
+                    },
+                    {
+                      method_name: "replace_string_in_jws_json",
+                      kwargs: {
+                          json_input_file: "file./tmp/PS_018/var4_jws.json",
+                          param_name: "protected",
+                          replace_from: "var.pca_certificate",
+                          replace_to: "test_cert_chain_fail",
+                          output_file: "file./tmp/PS_018/var4_jws.json"
+                      }
+                    }
+                  ]
+                  type: "HTTP"
+                  method: "POST"
+                  response_code: "4xx"
+                  http_url: "/Policies"  # part after f.e. http://IP:PORT
+                  body: "file./tmp/PS_018/var4_jws.json"
+                  sipp_scenario: {}
+                  run_in_background: "False"
+            filtering_options: # optional
+              - message_type: "stimulus" # stimulus/output/other
+                src_interface: "IF_ESRP_PS"
+                dst_interface: "IF_PS_ESRP"
+                sip_method: "" #  leave empty if not needed
+                http_request_method: "POST" #  leave empty if not needed
+                response_status_code: "4xx" #  leave empty if not needed
+                header_contains: "/Policies"
+                body_contains: ""
+          - name: "JWS_incorrect_cert_reference"
+            description: "Validate 4xx error response for Policy POST request with incorrect certificate reference"
+            interfaces:
+              - name: "IF_ESRP_PS"
+                port_names: []
+              - name: "IF_LIS_PS"
+                port_names: ["IF_LIS_PS_HTTP_8443_TLSv1.2"]
+            params:
+              messages:
+                - action: "receive"
+                  if_name: "IF_LIS_PS"
+                  if_port_name: "IF_LIS_PS_HTTP_8443_TLSv1.2"  # Optional
+                  prep_steps: [
+                    {
+                      "method_name": "generate_random_certificate",
+                      "kwargs": {
+                        output_certificate_file: "file./tmp/temp.crt",
+                        output_key_file: "file./tmp/temp.key"
+                      }
+                    },
+                  ]
+                  type: "HTTP"
+                  method: "GET"
+                  response_code: "200"
+                  http_url: "/temp.crt"  # part after f.e. http://IP:PORT
+                  body: "file./tmp/temp.crt"
+                  sipp_scenario: {}
+                  run_in_background: "True"
+                - action: "send"
+                  if_name: "IF_ESRP_PS"
+                  if_port_name: ""  # Optional
+                  prep_steps: [
+                    {
+                      method_name: "get_interface_address",
+                          kwargs: {
+                            interface_name: "IF_ESRP_PS",
+                          },
+                          "save_result_as": "var.IF_ESRP_PS",
+                    },
+                    {
+                      method_name: "generate_str",
+                        kwargs: {
+                          string_to_modify: "sip:queue1@{0}",
+                          variables: "list.[var.IF_ESRP_PS,]",
+                        },
+                        save_result_as: "var.policy_queue_name",
+                    },
+                    {
+                      method_name: "generate_str",
+                        kwargs: {
+                          string_to_modify: "sip:chfe@{0}",
+                          variables: "list.[var.IF_ESRP_PS,]",
+                        },
+                        save_result_as: "var.downstream_sip_uri",
+                    },
+                    {
+                      "method_name": "replace_string_in_file",
+                          "kwargs": {
+                            "input_file": "file.test_suite/test_files/JSON/policy_object/Policy_object_OriginationRoutePolicy.json",
+                            "param_name": "POLICY_QUEUE_NAME",
+                            "value": "var.policy_queue_name",
+                            "output_file": "file./tmp/PS_018/Policy_object_OriginationRoutePolicy.json",
+                          },
+                    },
+                    {
+                      "method_name": "replace_string_in_file",
+                          "kwargs": {
+                            "input_file": "file./tmp/PS_018/Policy_object_OriginationRoutePolicy.json",
+                            "param_name": "sip:DOWNSTREAM_SIP_URI",
+                            "value": "var.downstream_sip_uri",
+                            "output_file": "file./tmp/PS_018/Policy_object_OriginationRoutePolicy.json",
+                          },
+                    },
+                    {
+                      method_name: "extract_from_config",
+                        kwargs: {
+                          config_part: "lab_config['lab_config']['entities']",
+                            where_field: "name",
+                            where_value: "ESRP",
+                            extract_field: "certificate_file"
+                        },
+                        "save_result_as": "var.esrp_certificate_file"
+                    },
+                    {
+                      method_name: "extract_from_config",
+                      kwargs: {
+                        config_part: "lab_config['lab_config']['entities']",
+                        where_field: "name",
+                        where_value: "ESRP",
+                        extract_field: "certificate_key",
+                      },
+                      "save_result_as": "var.esrp_certificate_key"
+                    },
+                    {
+                      method_name: "extract_from_config",
+                      kwargs: {
+                        config_part: "lab_config['lab_config']",
+                        extract_field: "pca_certificate_file",
+                      },
+                      "save_result_as": "var.pca_certificate_file"
+                    },
+                    {
+                      method_name: "build_certificate_chain",
+                        kwargs: {
+                                  cert_filenames: "list.[var.esrp_certificate_file, var.pca_certificate_file]",
+                                  output_filename: "/tmp/PS_018/cert_chain_var5.pem"
+                        },
+                    },
+                    {
+                      method_name: "generate_jws",
+                      kwargs: {
+                        payload_source: "file./tmp/PS_018/Policy_object_OriginationRoutePolicy.json",
+                        cert_path: "/tmp/PS_018/cert_chain_var5.pem",
+                        key_path: "var.esrp_certificate_key",
+                        cert_url: "https://ng911.invalid",
+                        output_file: "/tmp/PS_018/var5_jws.json",
+                        disable_cert_url_checks: True
+                      }
+                    }
+                  ]
+                  type: "HTTP"
+                  method: "POST"
+                  response_code: "4xx"
+                  http_url: "/Policies"  # part after f.e. http://IP:PORT
+                  body: "file./tmp/PS_018/var5_jws.json"
+                  sipp_scenario: {}
+                  run_in_background: "False"
+            filtering_options: # optional
+              - message_type: "stimulus" # stimulus/output/other
+                src_interface: "IF_ESRP_PS"
+                dst_interface: "IF_PS_ESRP"
+                sip_method: "" #  leave empty if not needed
+                http_request_method: "POST" #  leave empty if not needed
+                response_status_code: "4xx" #  leave empty if not needed
+                header_contains: "/Policies"
+                body_contains: ""
+              - message_type: "other" # stimulus/output/other
+                src_interface: "IF_PS_LIS"
+                dst_interface: "IF_LIS_PS"
+                sip_method: "" #  leave empty if not needed
+                http_request_method: "GET" #  leave empty if not needed
+                response_status_code: "200" #  leave empty if not needed
+                header_contains: ""
+                body_contains: ""
+          - name: "JWS_incorrect_cert_by_reference"
+            description: "Validate 4xx error response for Policy POST request with incorrect certificate provided by reference"
+            interfaces:
+              - name: "IF_ESRP_PS"
+                port_names: []
+              - name: "IF_LIS_PS"
+                port_names: ["IF_LIS_PS_HTTP_8443_TLSv1.2"]
+            params:
+              messages:
+                - action: "receive"
+                  if_name: "IF_LIS_PS"
+                  if_port_name: "IF_LIS_PS_HTTP_8443_TLSv1.2"  # Optional
+                  prep_steps: [
+                    {
+                      "method_name": "generate_random_certificate",
+                      "kwargs": {
+                        output_certificate_file: "file./tmp/cert_receive_v6.crt",
+                        output_key_file: "file./tmp/cert_receive_v6.key"
+                      }
+                    },
+                  ]
+                  type: "HTTP"
+                  method: "GET"
+                  response_code: "200"
+                  http_url: "/cert_receive_v6.crt"  # part after f.e. http://IP:PORT
+                  body: "file./tmp/cert_receive_v6.crt"
+                  sipp_scenario: {}
+                  run_in_background: "True"
+                - action: "send"
+                  if_name: "IF_ESRP_PS"
+                  if_port_name: ""  # Optional
+                  prep_steps: [
+                    {
+                      method_name: "get_interface_address",
+                          kwargs: {
+                            interface_name: "IF_ESRP_PS",
+                          },
+                          "save_result_as": "var.IF_ESRP_PS",
+                    },
+                    {
+                      method_name: "generate_str",
+                        kwargs: {
+                          string_to_modify: "sip:queue1@{0}",
+                          variables: "list.[var.IF_ESRP_PS,]",
+                        },
+                        save_result_as: "var.policy_queue_name",
+                    },
+                    {
+                      method_name: "generate_str",
+                        kwargs: {
+                          string_to_modify: "sip:chfe@{0}",
+                          variables: "list.[var.IF_ESRP_PS,]",
+                        },
+                        save_result_as: "var.downstream_sip_uri",
+                    },
+                    {
+                      "method_name": "replace_string_in_file",
+                          "kwargs": {
+                            "input_file": "file.test_suite/test_files/JSON/policy_object/Policy_object_OriginationRoutePolicy.json",
+                            "param_name": "POLICY_QUEUE_NAME",
+                            "value": "var.policy_queue_name",
+                            "output_file": "file./tmp/PS_018/Policy_object_OriginationRoutePolicy.json",
+                          },
+                    },
+                    {
+                      "method_name": "replace_string_in_file",
+                          "kwargs": {
+                            "input_file": "file./tmp/PS_018/Policy_object_OriginationRoutePolicy.json",
+                            "param_name": "sip:DOWNSTREAM_SIP_URI",
+                            "value": "var.downstream_sip_uri",
+                            "output_file": "file./tmp/PS_018/Policy_object_OriginationRoutePolicy.json",
+                          },
+                    },
+                    {
+                      method_name: "extract_from_config",
+                        kwargs: {
+                          config_part: "lab_config['lab_config']['entities']",
+                            where_field: "name",
+                            where_value: "ESRP",
+                            extract_field: "certificate_file"
+                        },
+                        "save_result_as": "var.esrp_certificate_file"
+                    },
+                    {
+                      method_name: "extract_from_config",
+                      kwargs: {
+                        config_part: "lab_config['lab_config']['entities']",
+                        where_field: "name",
+                        where_value: "ESRP",
+                        extract_field: "certificate_key",
+                      },
+                      "save_result_as": "var.esrp_certificate_key"
+                    },
+                    {
+                      method_name: "extract_from_config",
+                      kwargs: {
+                        config_part: "lab_config['lab_config']",
+                        extract_field: "pca_certificate_file",
+                      },
+                      "save_result_as": "var.pca_certificate_file"
+                    },
+                    {
+                      method_name: "build_certificate_chain",
+                        kwargs: {
+                                  cert_filenames: "list.[var.esrp_certificate_file, var.pca_certificate_file]",
+                                  output_filename: "/tmp/PS_018/cert_chain_var6.pem"
+                        },
+                    },
+                    {
+                      method_name: "extract_from_config",
+                        kwargs: {
+                          config_part: "lab_config['lab_config']['entities']",
+                            where_field: "name",
+                            where_value: "LIS",
+                            extract_field: "interfaces"
+                        },
+                        "save_result_as": "var.lis_interfaces"
+                    },
+                    {
+                      method_name: "extract_from_config",
+                        kwargs: {
+                          config_part: "var.lis_interfaces",
+                            where_field: "name",
+                            where_value: "IF_LIS_PS",
+                            extract_field: "fqdn"
+                        },
+                        "save_result_as": "var.lis_fqdn"
+                    },
+                    {
+                      method_name: "extract_from_config",
+                        kwargs: {
+                          config_part: "var.lis_interfaces",
+                            where_field: "name",
+                            where_value: "IF_LIS_PS",
+                            extract_field: "ip"
+                        },
+                        "save_result_as": "var.lis_ip"
+                    },
+                    {
+                      method_name: "extract_from_config",
+                        kwargs: {
+                          config_part: "var.lis_interfaces",
+                            where_field: "name",
+                            where_value: "IF_LIS_PS",
+                            extract_field: "port_mapping"
+                        },
+                        "save_result_as": "var.lis_port_mapping"
+                    },
+                    {
+                      method_name: "extract_from_config",
+                        kwargs: {
+                          config_part: "var.lis_port_mapping",
+                            where_field: "name",
+                            where_value: "IF_LIS_PS_HTTP_8443_TLSv1.2",
+                            extract_field: "port"
+                        },
+                        "save_result_as": "var.lis_port"
+                    },
+                    {
+                      method_name: "extract_from_config",
+                        kwargs: {
+                          config_part: "lab_config['lab_config']['entities']",
+                            where_field: "name",
+                            where_value: "LIS",
+                            extract_field: "api_http_url_prefix"
+                        },
+                        "save_result_as": "var.lis_prefix"
+                    },
+                    {
+                      method_name: "generate_url",
+                        kwargs: {
+                          protocol: "https",
+                            address: "list.[var.lis_fqdn, var.lis_ip]",
+                            port: "var.lis_port",
+                            url_prefix: "var.lis_prefix",
+                            path: "/cert_receive_v6.crt"
+                        },
+                      save_result_as: "var.lis_url"
+                    },
+                    {
+                      method_name: "generate_jws",
+                      kwargs: {
+                        payload_source: "file./tmp/PS_018/Policy_object_OriginationRoutePolicy.json",
+                        # certificate served at x5u (self-signed) and its key: x5t#S256 and signature match
+                        # the referenced certificate, only the certificate validation can fail
+                        cert_path: "/tmp/PS_018/cert_chain_var6.pem",
+                        key_path: "var.esrp_certificate_key",
+                        cert_url: "var.lis_url",
+                        output_file: "/tmp/PS_018/var6_jws.json",
+                        disable_cert_url_checks: True
+                      }
+                    }
+                  ]
+                  type: "HTTP"
+                  method: "POST"
+                  response_code: "4xx"
+                  http_url: "/Policies"  # part after f.e. http://IP:PORT
+                  body: "file./tmp/PS_018/var6_jws.json"
+                  sipp_scenario: {}
+                  run_in_background: "False"
+            filtering_options: # optional
+              - message_type: "stimulus" # stimulus/output/other
+                src_interface: "IF_ESRP_PS"
+                dst_interface: "IF_PS_ESRP"
+                sip_method: "" #  leave empty if not needed
+                http_request_method: "POST" #  leave empty if not needed
+                response_status_code: "4xx" #  leave empty if not needed
+                header_contains: "/Policies"
+                body_contains: ""
+              - message_type: "other" # stimulus/output/other
+                src_interface: "IF_PS_LIS"
+                dst_interface: "IF_LIS_PS"
+                sip_method: "" #  leave empty if not needed
+                http_request_method: "GET" #  leave empty if not needed
+                response_status_code: "200" #  leave empty if not needed
+                header_contains: ""
+                body_contains: ""
+          - name: "JWS_incorrect_cert_chain_by_reference"
+            description: "Validate 4xx error response for Policy POST request with incorrect certificate chain provided by reference"
+            interfaces:
+              - name: "IF_ESRP_PS"
+                port_names: []
+              - name: "IF_LIS_PS"
+                port_names: ["IF_LIS_PS_HTTP_8443_TLSv1.2"]
+            params:
+              messages:
+                - action: "receive"
+                  if_name: "IF_LIS_PS"
+                  if_port_name: "IF_LIS_PS_HTTP_8443_TLSv1.2"  # Optional
+                  prep_steps: [
+                    {
+                      method_name: "extract_from_config",
+                        kwargs: {
+                          config_part: "lab_config['lab_config']['entities']",
+                            where_field: "name",
+                            where_value: "ESRP",
+                            extract_field: "certificate_file"
+                        },
+                        "save_result_as": "var.esrp_certificate_file"
+                    },
+                    {
+                      method_name: "extract_from_config",
+                      kwargs: {
+                        config_part: "lab_config['lab_config']['entities']",
+                        where_field: "name",
+                        where_value: "ESRP",
+                        extract_field: "certificate_key",
+                      },
+                      "save_result_as": "var.esrp_certificate_key"
+                    },
+                    {
+                      "method_name": "generate_random_certificate",
+                      "kwargs": {
+                        output_certificate_file: "file./tmp/cert_random_v7.crt",
+                        output_key_file: "file./tmp/cert_random_v7.key"
+                      }
+                    },
+                    {
+                      method_name: "build_certificate_chain",
+                        kwargs: {
+                                  cert_filenames: "list.[var.esrp_certificate_file, file./tmp/cert_random_v7.crt]",
+                                  output_filename: "/tmp/PS_018/cert_chain_var7.pem"
+                        },
+                    }
+                  ]
+                  type: "HTTP"
+                  method: "GET"
+                  response_code: "200"
+                  http_url: "/cert_chain_var7.pem"  # part after f.e. http://IP:PORT
+                  body: "file./tmp/PS_018/cert_chain_var7.pem"
+                  sipp_scenario: {}
+                  run_in_background: "True"
+                - action: "send"
+                  if_name: "IF_ESRP_PS"
+                  if_port_name: ""  # Optional
+                  prep_steps: [
+                    {
+                      method_name: "get_interface_address",
+                          kwargs: {
+                            interface_name: "IF_ESRP_PS",
+                          },
+                          "save_result_as": "var.IF_ESRP_PS",
+                    },
+                    {
+                      method_name: "generate_str",
+                        kwargs: {
+                          string_to_modify: "sip:queue1@{0}",
+                          variables: "list.[var.IF_ESRP_PS,]",
+                        },
+                        save_result_as: "var.policy_queue_name",
+                    },
+                    {
+                      method_name: "generate_str",
+                        kwargs: {
+                          string_to_modify: "sip:chfe@{0}",
+                          variables: "list.[var.IF_ESRP_PS,]",
+                        },
+                        save_result_as: "var.downstream_sip_uri",
+                    },
+                    {
+                      "method_name": "replace_string_in_file",
+                          "kwargs": {
+                            "input_file": "file.test_suite/test_files/JSON/policy_object/Policy_object_OriginationRoutePolicy.json",
+                            "param_name": "POLICY_QUEUE_NAME",
+                            "value": "var.policy_queue_name",
+                            "output_file": "file./tmp/PS_018/Policy_object_OriginationRoutePolicy.json",
+                          },
+                    },
+                    {
+                      "method_name": "replace_string_in_file",
+                          "kwargs": {
+                            "input_file": "file./tmp/PS_018/Policy_object_OriginationRoutePolicy.json",
+                            "param_name": "sip:DOWNSTREAM_SIP_URI",
+                            "value": "var.downstream_sip_uri",
+                            "output_file": "file./tmp/PS_018/Policy_object_OriginationRoutePolicy.json",
+                          },
+                    },
+                    {
+                      method_name: "extract_from_config",
+                        kwargs: {
+                          config_part: "lab_config['lab_config']['entities']",
+                            where_field: "name",
+                            where_value: "ESRP",
+                            extract_field: "certificate_file"
+                        },
+                        "save_result_as": "var.esrp_certificate_file"
+                    },
+                    {
+                      method_name: "extract_from_config",
+                      kwargs: {
+                        config_part: "lab_config['lab_config']['entities']",
+                        where_field: "name",
+                        where_value: "ESRP",
+                        extract_field: "certificate_key",
+                      },
+                      "save_result_as": "var.esrp_certificate_key"
+                    },
+                    {
+                      method_name: "extract_from_config",
+                      kwargs: {
+                        config_part: "lab_config['lab_config']",
+                        extract_field: "pca_certificate_file",
+                      },
+                      "save_result_as": "var.pca_certificate_file"
+                    },
+                    {
+                      method_name: "build_certificate_chain",
+                        kwargs: {
+                                  cert_filenames: "list.[var.esrp_certificate_file, var.pca_certificate_file]",
+                                  output_filename: "/tmp/PS_018/cert_chain_send_var7.pem"
+                        },
+                    },
+                    {
+                      method_name: "extract_from_config",
+                        kwargs: {
+                          config_part: "lab_config['lab_config']['entities']",
+                            where_field: "name",
+                            where_value: "LIS",
+                            extract_field: "interfaces"
+                        },
+                        "save_result_as": "var.lis_interfaces"
+                    },
+                    {
+                      method_name: "extract_from_config",
+                        kwargs: {
+                          config_part: "var.lis_interfaces",
+                            where_field: "name",
+                            where_value: "IF_LIS_PS",
+                            extract_field: "fqdn"
+                        },
+                        "save_result_as": "var.lis_fqdn"
+                    },
+                    {
+                      method_name: "extract_from_config",
+                        kwargs: {
+                          config_part: "var.lis_interfaces",
+                            where_field: "name",
+                            where_value: "IF_LIS_PS",
+                            extract_field: "ip"
+                        },
+                        "save_result_as": "var.lis_ip"
+                    },
+                    {
+                      method_name: "extract_from_config",
+                        kwargs: {
+                          config_part: "var.lis_interfaces",
+                            where_field: "name",
+                            where_value: "IF_LIS_PS",
+                            extract_field: "port_mapping"
+                        },
+                        "save_result_as": "var.lis_port_mapping"
+                    },
+                    {
+                      method_name: "extract_from_config",
+                        kwargs: {
+                          config_part: "var.lis_port_mapping",
+                            where_field: "name",
+                            where_value: "IF_LIS_PS_HTTP_8443_TLSv1.2",
+                            extract_field: "port"
+                        },
+                        "save_result_as": "var.lis_port"
+                    },
+                    {
+                      method_name: "extract_from_config",
+                        kwargs: {
+                          config_part: "lab_config['lab_config']['entities']",
+                            where_field: "name",
+                            where_value: "LIS",
+                            extract_field: "api_http_url_prefix"
+                        },
+                        "save_result_as": "var.lis_prefix"
+                    },
+                    {
+                      method_name: "generate_url",
+                        kwargs: {
+                          protocol: "https",
+                            address: "list.[var.lis_fqdn, var.lis_ip]",
+                            port: "var.lis_port",
+                            url_prefix: "var.lis_prefix",
+                            path: "/cert_chain_var7.pem"
+                        },
+                      save_result_as: "var.lis_url"
+                    },
+                    {
+                      method_name: "generate_jws",
+                      kwargs: {
+                        payload_source: "file./tmp/PS_018/Policy_object_OriginationRoutePolicy.json",
+                        cert_path: "/tmp/PS_018/cert_chain_send_var7.pem",
+                        key_path: "var.esrp_certificate_key",
+                        cert_url: "var.lis_url",
+                        output_file: "/tmp/PS_018/var7_jws.json",
+                        disable_cert_url_checks: True
+                      }
+                    }
+                  ]
+                  type: "HTTP"
+                  method: "POST"
+                  response_code: "4xx"
+                  http_url: "/Policies"  # part after f.e. http://IP:PORT
+                  body: "file./tmp/PS_018/var7_jws.json"
+                  sipp_scenario: {}
+                  run_in_background: "False"
+            filtering_options: # optional
+              - message_type: "stimulus" # stimulus/output/other
+                src_interface: "IF_ESRP_PS"
+                dst_interface: "IF_PS_ESRP"
+                sip_method: "" #  leave empty if not needed
+                http_request_method: "POST" #  leave empty if not needed
+                response_status_code: "4xx" #  leave empty if not needed
+                header_contains: "/Policies"
+                body_contains: ""
+              - message_type: "other" # stimulus/output/other
+                src_interface: "IF_PS_LIS"
+                dst_interface: "IF_LIS_PS"
+                sip_method: "" #  leave empty if not needed
+                http_request_method: "GET" #  leave empty if not needed
+                response_status_code: "200" #  leave empty if not needed
+                header_contains: ""
+                body_contains: ""
+        requirements:
+          - name: "RQ_PS_145"
+            variations: ["all"]

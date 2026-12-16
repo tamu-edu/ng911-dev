@@ -1,0 +1,2472 @@
+test_config:
+  conformance:
+    tests:
+      - name: "RT_001"
+        variations:
+          - name: "SIP_INVITE_UDP_send_receive"
+            description: "OSP stub sends SIP INVITE to BCF stub over UDP. Regression check for LaunchConfigService discovery/generation + StubServerService lifecycle."
+            interfaces:
+              - name: "IF_OSP_BCF"
+                port_names: []
+              - name: "IF_BCF_OSP"
+                port_names: []
+            params:
+              messages:
+                - action: "receive"
+                  prep_steps: []
+                  if_name: "IF_BCF_OSP"
+                  if_port_name: "IF_BCF_OSP_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/BCF_RT_001_invite_receive.xml",
+                    kwargs: {},
+                    rtp_bind_port: 5062,
+                    save_response_as: "RT_001_var1_BCF_response.log",
+                    save_log_as: "RT_001_var1_BCF.log"
+                  }
+                  run_in_background: "True"
+                - action: "send"
+                  prep_steps: []
+                  if_name: "IF_OSP_BCF"
+                  if_port_name: "IF_OSP_BCF_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/OSP_RT_001_invite_send.xml",
+                    kwargs: {},
+                    save_response_as: "RT_001_var1_OSP_response.log",
+                    save_log_as: "RT_001_var1_OSP.log"
+                  }
+                  run_in_background: "False"
+            filtering_options:
+              - message_type: "stimulus"
+                src_interface: "IF_OSP_BCF"
+                dst_interface: "IF_BCF_OSP"
+                sip_method: "INVITE"
+                http_request_method: ""
+                response_status_code: ""
+                header_contains: ""
+                body_contains: ""
+
+          - name: "SIP_INVITE_TCP_send_receive"
+            description: "OSP stub sends SIP INVITE to BCF stub over TCP. Regression check for LaunchConfigService discovery/generation + StubServerService lifecycle."
+            interfaces:
+              - name: "IF_OSP_BCF"
+                port_names: []
+              - name: "IF_BCF_OSP"
+                port_names: []
+            params:
+              messages:
+                - action: "receive"
+                  prep_steps: []
+                  if_name: "IF_BCF_OSP"
+                  if_port_name: "IF_BCF_OSP_SIP_5061_TCP"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/BCF_RT_001_invite_receive.xml",
+                    kwargs: {},
+                    save_response_as: "RT_001_var2_BCF_response.log",
+                    save_log_as: "RT_001_var2_BCF.log"
+                  }
+                  run_in_background: "True"
+                - action: "send"
+                  prep_steps: []
+                  if_name: "IF_OSP_BCF"
+                  if_port_name: "IF_OSP_BCF_SIP_5061_TCP"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/OSP_RT_001_invite_send.xml",
+                    kwargs: {},
+                    save_response_as: "RT_001_var2_OSP_response.log",
+                    save_log_as: "RT_001_var2_OSP.log"
+                  }
+                  run_in_background: "False"
+            filtering_options:
+              - message_type: "stimulus"
+                src_interface: "IF_OSP_BCF"
+                dst_interface: "IF_BCF_OSP"
+                sip_method: "INVITE"
+                http_request_method: ""
+                response_status_code: ""
+                header_contains: ""
+                body_contains: ""
+          - name: "SIP_MATCH_TCP_send_receive"
+            description: "Same as SIP_MATCH_send_receive but over TCP — determines whether BCF's TCP accept()/recv() path has the same defect found on UDP."
+            interfaces:
+              - name: "IF_OSP_BCF"
+                port_names: [ ]
+              - name: "IF_BCF_OSP"
+                port_names: [ ]
+            params:
+              messages:
+                - action: "receive"
+                  prep_steps: [ ]
+                  if_name: "IF_BCF_OSP"
+                  if_port_name: "IF_BCF_OSP_SIP_5061_TCP"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/BCF_RT_001_match_receive.xml",
+                    kwargs: { },
+                    save_response_as: "RT_001_var31_BCF_response.log",
+                    save_log_as: "RT_001_var31_BCF.log"
+                  }
+                  run_in_background: "True"
+                - action: "send"
+                  prep_steps: [ ]
+                  if_name: "IF_OSP_BCF"
+                  if_port_name: "IF_OSP_BCF_SIP_5061_TCP"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/OSP_RT_001_match_send.xml",
+                    kwargs: { },
+                    save_response_as: "RT_001_var31_OSP_response.log",
+                    save_log_as: "RT_001_var31_OSP.log"
+                  }
+                  run_in_background: "False"
+            filtering_options:
+              - message_type: "stimulus"
+                src_interface: "IF_OSP_BCF"
+                dst_interface: "IF_BCF_OSP"
+                sip_method: "INVITE"
+                http_request_method: ""
+                response_status_code: ""
+                header_contains: ""
+                body_contains: ""
+          - name: "SIP_ACK_UDP_send_receive"
+            description: "OSP stub sends SIP ACK to BCF stub over UDP. Regression check for LaunchConfigService discovery/generation + StubServerService lifecycle."
+            interfaces:
+              - name: "IF_OSP_BCF"
+                port_names: [ ]
+              - name: "IF_BCF_OSP"
+                port_names: [ ]
+            params:
+              messages:
+                - action: "receive"
+                  prep_steps: [ ]
+                  if_name: "IF_BCF_OSP"
+                  if_port_name: "IF_BCF_OSP_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "ACK"
+                  response_code: ""
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/BCF_RT_001_generic_receive.xml",
+                    kwargs: { },
+                    rtp_bind_port: 5062,
+                    save_response_as: "RT_001_var3_BCF_response.log",
+                    save_log_as: "RT_001_var3_BCF.log"
+                  }
+                  run_in_background: "True"
+                - action: "send"
+                  prep_steps: [ ]
+                  if_name: "IF_OSP_BCF"
+                  if_port_name: "IF_OSP_BCF_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "ACK"
+                  response_code: ""
+                  http_url: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/OSP_RT_001_generic_send.xml",
+                    kwargs: { "method": "ACK" },
+                    save_response_as: "RT_001_var3_OSP_response.log",
+                    save_log_as: "RT_001_var3_OSP.log"
+                  }
+                  run_in_background: "False"
+            filtering_options:
+              - message_type: "stimulus"
+                src_interface: "IF_OSP_BCF"
+                dst_interface: "IF_BCF_OSP"
+                sip_method: "ACK"
+                http_request_method: ""
+                response_status_code: ""
+                header_contains: ""
+                body_contains: ""
+          - name: "SIP_ACK_TCP_send_receive"
+            description: "OSP stub sends SIP ACK to BCF stub over TCP. Regression check for LaunchConfigService discovery/generation + StubServerService lifecycle."
+            interfaces:
+              - name: "IF_OSP_BCF"
+                port_names: [ ]
+              - name: "IF_BCF_OSP"
+                port_names: [ ]
+            params:
+              messages:
+                - action: "receive"
+                  prep_steps: [ ]
+                  if_name: "IF_BCF_OSP"
+                  if_port_name: "IF_BCF_OSP_SIP_5061_TCP"
+                  type: "SIP"
+                  method: "ACK"
+                  response_code: ""
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/BCF_RT_001_generic_receive.xml",
+                    kwargs: { },
+                    save_response_as: "RT_001_var4_BCF_response.log",
+                    save_log_as: "RT_001_var4_BCF.log"
+                  }
+                  run_in_background: "True"
+                - action: "send"
+                  prep_steps: [ ]
+                  if_name: "IF_OSP_BCF"
+                  if_port_name: "IF_OSP_BCF_SIP_5061_TCP"
+                  type: "SIP"
+                  method: "ACK"
+                  response_code: ""
+                  http_url: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/OSP_RT_001_generic_send.xml",
+                    kwargs: { "method": "ACK" },
+                    save_response_as: "RT_001_var4_OSP_response.log",
+                    save_log_as: "RT_001_var4_OSP.log"
+                  }
+                  run_in_background: "False"
+            filtering_options:
+              - message_type: "stimulus"
+                src_interface: "IF_OSP_BCF"
+                dst_interface: "IF_BCF_OSP"
+                sip_method: "ACK"
+                http_request_method: ""
+                response_status_code: ""
+                header_contains: ""
+                body_contains: ""
+
+          - name: "SIP_BYE_UDP_send_receive"
+            description: "OSP stub sends SIP BYE to BCF stub over UDP. Regression check for LaunchConfigService discovery/generation + StubServerService lifecycle."
+            interfaces:
+              - name: "IF_OSP_BCF"
+                port_names: [ ]
+              - name: "IF_BCF_OSP"
+                port_names: [ ]
+            params:
+              messages:
+                - action: "receive"
+                  prep_steps: [ ]
+                  if_name: "IF_BCF_OSP"
+                  if_port_name: "IF_BCF_OSP_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "BYE"
+                  response_code: ""
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/BCF_RT_001_generic_receive.xml",
+                    kwargs: { },
+                    rtp_bind_port: 5062,
+                    save_response_as: "RT_001_var5_BCF_response.log",
+                    save_log_as: "RT_001_var5_BCF.log"
+                  }
+                  run_in_background: "True"
+                - action: "send"
+                  prep_steps: [ ]
+                  if_name: "IF_OSP_BCF"
+                  if_port_name: "IF_OSP_BCF_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "BYE"
+                  response_code: ""
+                  http_url: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/OSP_RT_001_generic_send.xml",
+                    kwargs: { "method": "BYE" },
+                    save_response_as: "RT_001_var5_OSP_response.log",
+                    save_log_as: "RT_001_var5_OSP.log"
+                  }
+                  run_in_background: "False"
+            filtering_options:
+              - message_type: "stimulus"
+                src_interface: "IF_OSP_BCF"
+                dst_interface: "IF_BCF_OSP"
+                sip_method: "BYE"
+                http_request_method: ""
+                response_status_code: ""
+                header_contains: ""
+                body_contains: ""
+
+          - name: "SIP_BYE_TCP_send_receive"
+            description: "OSP stub sends SIP BYE to BCF stub over TCP. Regression check for LaunchConfigService discovery/generation + StubServerService lifecycle."
+            interfaces:
+              - name: "IF_OSP_BCF"
+                port_names: [ ]
+              - name: "IF_BCF_OSP"
+                port_names: [ ]
+            params:
+              messages:
+                - action: "receive"
+                  prep_steps: [ ]
+                  if_name: "IF_BCF_OSP"
+                  if_port_name: "IF_BCF_OSP_SIP_5061_TCP"
+                  type: "SIP"
+                  method: "BYE"
+                  response_code: ""
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/BCF_RT_001_generic_receive.xml",
+                    kwargs: { },
+                    save_response_as: "RT_001_var6_BCF_response.log",
+                    save_log_as: "RT_001_var6_BCF.log"
+                  }
+                  run_in_background: "True"
+                - action: "send"
+                  prep_steps: [ ]
+                  if_name: "IF_OSP_BCF"
+                  if_port_name: "IF_OSP_BCF_SIP_5061_TCP"
+                  type: "SIP"
+                  method: "BYE"
+                  response_code: ""
+                  http_url: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/OSP_RT_001_generic_send.xml",
+                    kwargs: { "method": "BYE" },
+                    save_response_as: "RT_001_var6_OSP_response.log",
+                    save_log_as: "RT_001_var6_OSP.log"
+                  }
+                  run_in_background: "False"
+            filtering_options:
+              - message_type: "stimulus"
+                src_interface: "IF_OSP_BCF"
+                dst_interface: "IF_BCF_OSP"
+                sip_method: "BYE"
+                http_request_method: ""
+                response_status_code: ""
+                header_contains: ""
+                body_contains: ""
+
+          - name: "SIP_CANCEL_UDP_send_receive"
+            description: "OSP stub sends SIP CANCEL to BCF stub over UDP. Regression check for LaunchConfigService discovery/generation + StubServerService lifecycle."
+            interfaces:
+              - name: "IF_OSP_BCF"
+                port_names: [ ]
+              - name: "IF_BCF_OSP"
+                port_names: [ ]
+            params:
+              messages:
+                - action: "receive"
+                  prep_steps: [ ]
+                  if_name: "IF_BCF_OSP"
+                  if_port_name: "IF_BCF_OSP_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "CANCEL"
+                  response_code: ""
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/BCF_RT_001_generic_receive.xml",
+                    kwargs: { },
+                    rtp_bind_port: 5062,
+                    save_response_as: "RT_001_var7_BCF_response.log",
+                    save_log_as: "RT_001_var7_BCF.log"
+                  }
+                  run_in_background: "True"
+                - action: "send"
+                  prep_steps: [ ]
+                  if_name: "IF_OSP_BCF"
+                  if_port_name: "IF_OSP_BCF_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "CANCEL"
+                  response_code: ""
+                  http_url: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/OSP_RT_001_generic_send.xml",
+                    kwargs: { "method": "CANCEL" },
+                    save_response_as: "RT_001_var7_OSP_response.log",
+                    save_log_as: "RT_001_var7_OSP.log"
+                  }
+                  run_in_background: "False"
+            filtering_options:
+              - message_type: "stimulus"
+                src_interface: "IF_OSP_BCF"
+                dst_interface: "IF_BCF_OSP"
+                sip_method: "CANCEL"
+                http_request_method: ""
+                response_status_code: ""
+                header_contains: ""
+                body_contains: ""
+
+          - name: "SIP_CANCEL_TCP_send_receive"
+            description: "OSP stub sends SIP CANCEL to BCF stub over TCP. Regression check for LaunchConfigService discovery/generation + StubServerService lifecycle."
+            interfaces:
+              - name: "IF_OSP_BCF"
+                port_names: [ ]
+              - name: "IF_BCF_OSP"
+                port_names: [ ]
+            params:
+              messages:
+                - action: "receive"
+                  prep_steps: [ ]
+                  if_name: "IF_BCF_OSP"
+                  if_port_name: "IF_BCF_OSP_SIP_5061_TCP"
+                  type: "SIP"
+                  method: "CANCEL"
+                  response_code: ""
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/BCF_RT_001_generic_receive.xml",
+                    kwargs: { },
+                    save_response_as: "RT_001_var8_BCF_response.log",
+                    save_log_as: "RT_001_var8_BCF.log"
+                  }
+                  run_in_background: "True"
+                - action: "send"
+                  prep_steps: [ ]
+                  if_name: "IF_OSP_BCF"
+                  if_port_name: "IF_OSP_BCF_SIP_5061_TCP"
+                  type: "SIP"
+                  method: "CANCEL"
+                  response_code: ""
+                  http_url: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/OSP_RT_001_generic_send.xml",
+                    kwargs: { "method": "CANCEL" },
+                    save_response_as: "RT_001_var8_OSP_response.log",
+                    save_log_as: "RT_001_var8_OSP.log"
+                  }
+                  run_in_background: "False"
+            filtering_options:
+              - message_type: "stimulus"
+                src_interface: "IF_OSP_BCF"
+                dst_interface: "IF_BCF_OSP"
+                sip_method: "CANCEL"
+                http_request_method: ""
+                response_status_code: ""
+                header_contains: ""
+                body_contains: ""
+
+          - name: "SIP_REGISTER_UDP_send_receive"
+            description: "OSP stub sends SIP REGISTER to BCF stub over UDP. Regression check for LaunchConfigService discovery/generation + StubServerService lifecycle."
+            interfaces:
+              - name: "IF_OSP_BCF"
+                port_names: [ ]
+              - name: "IF_BCF_OSP"
+                port_names: [ ]
+            params:
+              messages:
+                - action: "receive"
+                  prep_steps: [ ]
+                  if_name: "IF_BCF_OSP"
+                  if_port_name: "IF_BCF_OSP_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "REGISTER"
+                  response_code: ""
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/BCF_RT_001_generic_receive.xml",
+                    kwargs: { },
+                    rtp_bind_port: 5062,
+                    save_response_as: "RT_001_var9_BCF_response.log",
+                    save_log_as: "RT_001_var9_BCF.log"
+                  }
+                  run_in_background: "True"
+                - action: "send"
+                  prep_steps: [ ]
+                  if_name: "IF_OSP_BCF"
+                  if_port_name: "IF_OSP_BCF_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "REGISTER"
+                  response_code: ""
+                  http_url: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/OSP_RT_001_generic_send.xml",
+                    kwargs: { "method": "REGISTER" },
+                    save_response_as: "RT_001_var9_OSP_response.log",
+                    save_log_as: "RT_001_var9_OSP.log"
+                  }
+                  run_in_background: "False"
+            filtering_options:
+              - message_type: "stimulus"
+                src_interface: "IF_OSP_BCF"
+                dst_interface: "IF_BCF_OSP"
+                sip_method: "REGISTER"
+                http_request_method: ""
+                response_status_code: ""
+                header_contains: ""
+                body_contains: ""
+
+          - name: "SIP_REGISTER_TCP_send_receive"
+            description: "OSP stub sends SIP REGISTER to BCF stub over TCP. Regression check for LaunchConfigService discovery/generation + StubServerService lifecycle."
+            interfaces:
+              - name: "IF_OSP_BCF"
+                port_names: [ ]
+              - name: "IF_BCF_OSP"
+                port_names: [ ]
+            params:
+              messages:
+                - action: "receive"
+                  prep_steps: [ ]
+                  if_name: "IF_BCF_OSP"
+                  if_port_name: "IF_BCF_OSP_SIP_5061_TCP"
+                  type: "SIP"
+                  method: "REGISTER"
+                  response_code: ""
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/BCF_RT_001_generic_receive.xml",
+                    kwargs: { },
+                    save_response_as: "RT_001_var10_BCF_response.log",
+                    save_log_as: "RT_001_var10_BCF.log"
+                  }
+                  run_in_background: "True"
+                - action: "send"
+                  prep_steps: [ ]
+                  if_name: "IF_OSP_BCF"
+                  if_port_name: "IF_OSP_BCF_SIP_5061_TCP"
+                  type: "SIP"
+                  method: "REGISTER"
+                  response_code: ""
+                  http_url: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/OSP_RT_001_generic_send.xml",
+                    kwargs: { "method": "REGISTER" },
+                    save_response_as: "RT_001_var10_OSP_response.log",
+                    save_log_as: "RT_001_var10_OSP.log"
+                  }
+                  run_in_background: "False"
+            filtering_options:
+              - message_type: "stimulus"
+                src_interface: "IF_OSP_BCF"
+                dst_interface: "IF_BCF_OSP"
+                sip_method: "REGISTER"
+                http_request_method: ""
+                response_status_code: ""
+                header_contains: ""
+                body_contains: ""
+
+          - name: "SIP_OPTIONS_UDP_send_receive"
+            description: "OSP stub sends SIP OPTIONS to BCF stub over UDP. Regression check for LaunchConfigService discovery/generation + StubServerService lifecycle."
+            interfaces:
+              - name: "IF_OSP_BCF"
+                port_names: [ ]
+              - name: "IF_BCF_OSP"
+                port_names: [ ]
+            params:
+              messages:
+                - action: "receive"
+                  prep_steps: [ ]
+                  if_name: "IF_BCF_OSP"
+                  if_port_name: "IF_BCF_OSP_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "OPTIONS"
+                  response_code: ""
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/BCF_RT_001_generic_receive.xml",
+                    kwargs: { },
+                    rtp_bind_port: 5062,
+                    save_response_as: "RT_001_var11_BCF_response.log",
+                    save_log_as: "RT_001_var11_BCF.log"
+                  }
+                  run_in_background: "True"
+                - action: "send"
+                  prep_steps: [ ]
+                  if_name: "IF_OSP_BCF"
+                  if_port_name: "IF_OSP_BCF_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "OPTIONS"
+                  response_code: ""
+                  http_url: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/OSP_RT_001_generic_send.xml",
+                    kwargs: { "method": "OPTIONS" },
+                    save_response_as: "RT_001_var11_OSP_response.log",
+                    save_log_as: "RT_001_var11_OSP.log"
+                  }
+                  run_in_background: "False"
+            filtering_options:
+              - message_type: "stimulus"
+                src_interface: "IF_OSP_BCF"
+                dst_interface: "IF_BCF_OSP"
+                sip_method: "OPTIONS"
+                http_request_method: ""
+                response_status_code: ""
+                header_contains: ""
+                body_contains: ""
+
+          - name: "SIP_OPTIONS_TCP_send_receive"
+            description: "OSP stub sends SIP OPTIONS to BCF stub over TCP. Regression check for LaunchConfigService discovery/generation + StubServerService lifecycle."
+            interfaces:
+              - name: "IF_OSP_BCF"
+                port_names: [ ]
+              - name: "IF_BCF_OSP"
+                port_names: [ ]
+            params:
+              messages:
+                - action: "receive"
+                  prep_steps: [ ]
+                  if_name: "IF_BCF_OSP"
+                  if_port_name: "IF_BCF_OSP_SIP_5061_TCP"
+                  type: "SIP"
+                  method: "OPTIONS"
+                  response_code: ""
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/BCF_RT_001_generic_receive.xml",
+                    kwargs: { },
+                    save_response_as: "RT_001_var12_BCF_response.log",
+                    save_log_as: "RT_001_var12_BCF.log"
+                  }
+                  run_in_background: "True"
+                - action: "send"
+                  prep_steps: [ ]
+                  if_name: "IF_OSP_BCF"
+                  if_port_name: "IF_OSP_BCF_SIP_5061_TCP"
+                  type: "SIP"
+                  method: "OPTIONS"
+                  response_code: ""
+                  http_url: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/OSP_RT_001_generic_send.xml",
+                    kwargs: { "method": "OPTIONS" },
+                    save_response_as: "RT_001_var12_OSP_response.log",
+                    save_log_as: "RT_001_var12_OSP.log"
+                  }
+                  run_in_background: "False"
+            filtering_options:
+              - message_type: "stimulus"
+                src_interface: "IF_OSP_BCF"
+                dst_interface: "IF_BCF_OSP"
+                sip_method: "OPTIONS"
+                http_request_method: ""
+                response_status_code: ""
+                header_contains: ""
+                body_contains: ""
+
+          - name: "SIP_INFO_UDP_send_receive"
+            description: "OSP stub sends SIP INFO to BCF stub over UDP. Regression check for LaunchConfigService discovery/generation + StubServerService lifecycle."
+            interfaces:
+              - name: "IF_OSP_BCF"
+                port_names: [ ]
+              - name: "IF_BCF_OSP"
+                port_names: [ ]
+            params:
+              messages:
+                - action: "receive"
+                  prep_steps: [ ]
+                  if_name: "IF_BCF_OSP"
+                  if_port_name: "IF_BCF_OSP_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "INFO"
+                  response_code: ""
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/BCF_RT_001_generic_receive.xml",
+                    kwargs: { },
+                    rtp_bind_port: 5062,
+                    save_response_as: "RT_001_var13_BCF_response.log",
+                    save_log_as: "RT_001_var13_BCF.log"
+                  }
+                  run_in_background: "True"
+                - action: "send"
+                  prep_steps: [ ]
+                  if_name: "IF_OSP_BCF"
+                  if_port_name: "IF_OSP_BCF_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "INFO"
+                  response_code: ""
+                  http_url: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/OSP_RT_001_generic_send.xml",
+                    kwargs: { "method": "INFO" },
+                    save_response_as: "RT_001_var13_OSP_response.log",
+                    save_log_as: "RT_001_var13_OSP.log"
+                  }
+                  run_in_background: "False"
+            filtering_options:
+              - message_type: "stimulus"
+                src_interface: "IF_OSP_BCF"
+                dst_interface: "IF_BCF_OSP"
+                sip_method: "INFO"
+                http_request_method: ""
+                response_status_code: ""
+                header_contains: ""
+                body_contains: ""
+
+          - name: "SIP_INFO_TCP_send_receive"
+            description: "OSP stub sends SIP INFO to BCF stub over TCP. Regression check for LaunchConfigService discovery/generation + StubServerService lifecycle."
+            interfaces:
+              - name: "IF_OSP_BCF"
+                port_names: [ ]
+              - name: "IF_BCF_OSP"
+                port_names: [ ]
+            params:
+              messages:
+                - action: "receive"
+                  prep_steps: [ ]
+                  if_name: "IF_BCF_OSP"
+                  if_port_name: "IF_BCF_OSP_SIP_5061_TCP"
+                  type: "SIP"
+                  method: "INFO"
+                  response_code: ""
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/BCF_RT_001_generic_receive.xml",
+                    kwargs: { },
+                    save_response_as: "RT_001_var14_BCF_response.log",
+                    save_log_as: "RT_001_var14_BCF.log"
+                  }
+                  run_in_background: "True"
+                - action: "send"
+                  prep_steps: [ ]
+                  if_name: "IF_OSP_BCF"
+                  if_port_name: "IF_OSP_BCF_SIP_5061_TCP"
+                  type: "SIP"
+                  method: "INFO"
+                  response_code: ""
+                  http_url: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/OSP_RT_001_generic_send.xml",
+                    kwargs: { "method": "INFO" },
+                    save_response_as: "RT_001_var14_OSP_response.log",
+                    save_log_as: "RT_001_var14_OSP.log"
+                  }
+                  run_in_background: "False"
+            filtering_options:
+              - message_type: "stimulus"
+                src_interface: "IF_OSP_BCF"
+                dst_interface: "IF_BCF_OSP"
+                sip_method: "INFO"
+                http_request_method: ""
+                response_status_code: ""
+                header_contains: ""
+                body_contains: ""
+
+          - name: "SIP_PRACK_UDP_send_receive"
+            description: "OSP stub sends SIP PRACK to BCF stub over UDP. Regression check for LaunchConfigService discovery/generation + StubServerService lifecycle."
+            interfaces:
+              - name: "IF_OSP_BCF"
+                port_names: [ ]
+              - name: "IF_BCF_OSP"
+                port_names: [ ]
+            params:
+              messages:
+                - action: "receive"
+                  prep_steps: [ ]
+                  if_name: "IF_BCF_OSP"
+                  if_port_name: "IF_BCF_OSP_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "PRACK"
+                  response_code: ""
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/BCF_RT_001_generic_receive.xml",
+                    kwargs: { },
+                    rtp_bind_port: 5062,
+                    save_response_as: "RT_001_var15_BCF_response.log",
+                    save_log_as: "RT_001_var15_BCF.log"
+                  }
+                  run_in_background: "True"
+                - action: "send"
+                  prep_steps: [ ]
+                  if_name: "IF_OSP_BCF"
+                  if_port_name: "IF_OSP_BCF_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "PRACK"
+                  response_code: ""
+                  http_url: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/OSP_RT_001_generic_send.xml",
+                    kwargs: { "method": "PRACK" },
+                    save_response_as: "RT_001_var15_OSP_response.log",
+                    save_log_as: "RT_001_var15_OSP.log"
+                  }
+                  run_in_background: "False"
+            filtering_options:
+              - message_type: "stimulus"
+                src_interface: "IF_OSP_BCF"
+                dst_interface: "IF_BCF_OSP"
+                sip_method: "PRACK"
+                http_request_method: ""
+                response_status_code: ""
+                header_contains: ""
+                body_contains: ""
+
+          - name: "SIP_PRACK_TCP_send_receive"
+            description: "OSP stub sends SIP PRACK to BCF stub over TCP. Regression check for LaunchConfigService discovery/generation + StubServerService lifecycle."
+            interfaces:
+              - name: "IF_OSP_BCF"
+                port_names: [ ]
+              - name: "IF_BCF_OSP"
+                port_names: [ ]
+            params:
+              messages:
+                - action: "receive"
+                  prep_steps: [ ]
+                  if_name: "IF_BCF_OSP"
+                  if_port_name: "IF_BCF_OSP_SIP_5061_TCP"
+                  type: "SIP"
+                  method: "PRACK"
+                  response_code: ""
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/BCF_RT_001_generic_receive.xml",
+                    kwargs: { },
+                    save_response_as: "RT_001_var16_BCF_response.log",
+                    save_log_as: "RT_001_var16_BCF.log"
+                  }
+                  run_in_background: "True"
+                - action: "send"
+                  prep_steps: [ ]
+                  if_name: "IF_OSP_BCF"
+                  if_port_name: "IF_OSP_BCF_SIP_5061_TCP"
+                  type: "SIP"
+                  method: "PRACK"
+                  response_code: ""
+                  http_url: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/OSP_RT_001_generic_send.xml",
+                    kwargs: { "method": "PRACK" },
+                    save_response_as: "RT_001_var16_OSP_response.log",
+                    save_log_as: "RT_001_var16_OSP.log"
+                  }
+                  run_in_background: "False"
+            filtering_options:
+              - message_type: "stimulus"
+                src_interface: "IF_OSP_BCF"
+                dst_interface: "IF_BCF_OSP"
+                sip_method: "PRACK"
+                http_request_method: ""
+                response_status_code: ""
+                header_contains: ""
+                body_contains: ""
+
+          - name: "SIP_NOTIFY_UDP_send_receive"
+            description: "OSP stub sends SIP NOTIFY to BCF stub over UDP. Regression check for LaunchConfigService discovery/generation + StubServerService lifecycle."
+            interfaces:
+              - name: "IF_OSP_BCF"
+                port_names: [ ]
+              - name: "IF_BCF_OSP"
+                port_names: [ ]
+            params:
+              messages:
+                - action: "receive"
+                  prep_steps: [ ]
+                  if_name: "IF_BCF_OSP"
+                  if_port_name: "IF_BCF_OSP_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "NOTIFY"
+                  response_code: ""
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/BCF_RT_001_generic_receive.xml",
+                    kwargs: { },
+                    rtp_bind_port: 5062,
+                    save_response_as: "RT_001_var17_BCF_response.log",
+                    save_log_as: "RT_001_var17_BCF.log"
+                  }
+                  run_in_background: "True"
+                - action: "send"
+                  prep_steps: [ ]
+                  if_name: "IF_OSP_BCF"
+                  if_port_name: "IF_OSP_BCF_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "NOTIFY"
+                  response_code: ""
+                  http_url: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/OSP_RT_001_generic_send.xml",
+                    kwargs: { "method": "NOTIFY" },
+                    save_response_as: "RT_001_var17_OSP_response.log",
+                    save_log_as: "RT_001_var17_OSP.log"
+                  }
+                  run_in_background: "False"
+            filtering_options:
+              - message_type: "stimulus"
+                src_interface: "IF_OSP_BCF"
+                dst_interface: "IF_BCF_OSP"
+                sip_method: "NOTIFY"
+                http_request_method: ""
+                response_status_code: ""
+                header_contains: ""
+                body_contains: ""
+
+          - name: "SIP_NOTIFY_TCP_send_receive"
+            description: "OSP stub sends SIP NOTIFY to BCF stub over TCP. Regression check for LaunchConfigService discovery/generation + StubServerService lifecycle."
+            interfaces:
+              - name: "IF_OSP_BCF"
+                port_names: [ ]
+              - name: "IF_BCF_OSP"
+                port_names: [ ]
+            params:
+              messages:
+                - action: "receive"
+                  prep_steps: [ ]
+                  if_name: "IF_BCF_OSP"
+                  if_port_name: "IF_BCF_OSP_SIP_5061_TCP"
+                  type: "SIP"
+                  method: "NOTIFY"
+                  response_code: ""
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/BCF_RT_001_generic_receive.xml",
+                    kwargs: { },
+                    save_response_as: "RT_001_var18_BCF_response.log",
+                    save_log_as: "RT_001_var18_BCF.log"
+                  }
+                  run_in_background: "True"
+                - action: "send"
+                  prep_steps: [ ]
+                  if_name: "IF_OSP_BCF"
+                  if_port_name: "IF_OSP_BCF_SIP_5061_TCP"
+                  type: "SIP"
+                  method: "NOTIFY"
+                  response_code: ""
+                  http_url: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/OSP_RT_001_generic_send.xml",
+                    kwargs: { "method": "NOTIFY" },
+                    save_response_as: "RT_001_var18_OSP_response.log",
+                    save_log_as: "RT_001_var18_OSP.log"
+                  }
+                  run_in_background: "False"
+            filtering_options:
+              - message_type: "stimulus"
+                src_interface: "IF_OSP_BCF"
+                dst_interface: "IF_BCF_OSP"
+                sip_method: "NOTIFY"
+                http_request_method: ""
+                response_status_code: ""
+                header_contains: ""
+                body_contains: ""
+
+          - name: "SIP_REFER_UDP_send_receive"
+            description: "OSP stub sends SIP REFER to BCF stub over UDP. Regression check for LaunchConfigService discovery/generation + StubServerService lifecycle."
+            interfaces:
+              - name: "IF_OSP_BCF"
+                port_names: [ ]
+              - name: "IF_BCF_OSP"
+                port_names: [ ]
+            params:
+              messages:
+                - action: "receive"
+                  prep_steps: [ ]
+                  if_name: "IF_BCF_OSP"
+                  if_port_name: "IF_BCF_OSP_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "REFER"
+                  response_code: ""
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/BCF_RT_001_generic_receive.xml",
+                    kwargs: { },
+                    rtp_bind_port: 5062,
+                    save_response_as: "RT_001_var19_BCF_response.log",
+                    save_log_as: "RT_001_var19_BCF.log"
+                  }
+                  run_in_background: "True"
+                - action: "send"
+                  prep_steps: [ ]
+                  if_name: "IF_OSP_BCF"
+                  if_port_name: "IF_OSP_BCF_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "REFER"
+                  response_code: ""
+                  http_url: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/OSP_RT_001_generic_send.xml",
+                    kwargs: { "method": "REFER" },
+                    save_response_as: "RT_001_var19_OSP_response.log",
+                    save_log_as: "RT_001_var19_OSP.log"
+                  }
+                  run_in_background: "False"
+            filtering_options:
+              - message_type: "stimulus"
+                src_interface: "IF_OSP_BCF"
+                dst_interface: "IF_BCF_OSP"
+                sip_method: "REFER"
+                http_request_method: ""
+                response_status_code: ""
+                header_contains: ""
+                body_contains: ""
+
+          - name: "SIP_REFER_TCP_send_receive"
+            description: "OSP stub sends SIP REFER to BCF stub over TCP. Regression check for LaunchConfigService discovery/generation + StubServerService lifecycle."
+            interfaces:
+              - name: "IF_OSP_BCF"
+                port_names: [ ]
+              - name: "IF_BCF_OSP"
+                port_names: [ ]
+            params:
+              messages:
+                - action: "receive"
+                  prep_steps: [ ]
+                  if_name: "IF_BCF_OSP"
+                  if_port_name: "IF_BCF_OSP_SIP_5061_TCP"
+                  type: "SIP"
+                  method: "REFER"
+                  response_code: ""
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/BCF_RT_001_generic_receive.xml",
+                    kwargs: { },
+                    save_response_as: "RT_001_var20_BCF_response.log",
+                    save_log_as: "RT_001_var20_BCF.log"
+                  }
+                  run_in_background: "True"
+                - action: "send"
+                  prep_steps: [ ]
+                  if_name: "IF_OSP_BCF"
+                  if_port_name: "IF_OSP_BCF_SIP_5061_TCP"
+                  type: "SIP"
+                  method: "REFER"
+                  response_code: ""
+                  http_url: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/OSP_RT_001_generic_send.xml",
+                    kwargs: { "method": "REFER" },
+                    save_response_as: "RT_001_var20_OSP_response.log",
+                    save_log_as: "RT_001_var20_OSP.log"
+                  }
+                  run_in_background: "False"
+            filtering_options:
+              - message_type: "stimulus"
+                src_interface: "IF_OSP_BCF"
+                dst_interface: "IF_BCF_OSP"
+                sip_method: "REFER"
+                http_request_method: ""
+                response_status_code: ""
+                header_contains: ""
+                body_contains: ""
+
+          - name: "SIP_MESSAGE_UDP_send_receive"
+            description: "OSP stub sends SIP MESSAGE to BCF stub over UDP. Regression check for LaunchConfigService discovery/generation + StubServerService lifecycle."
+            interfaces:
+              - name: "IF_OSP_BCF"
+                port_names: [ ]
+              - name: "IF_BCF_OSP"
+                port_names: [ ]
+            params:
+              messages:
+                - action: "receive"
+                  prep_steps: [ ]
+                  if_name: "IF_BCF_OSP"
+                  if_port_name: "IF_BCF_OSP_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "MESSAGE"
+                  response_code: ""
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/BCF_RT_001_generic_receive.xml",
+                    kwargs: { },
+                    rtp_bind_port: 5062,
+                    save_response_as: "RT_001_var21_BCF_response.log",
+                    save_log_as: "RT_001_var21_BCF.log"
+                  }
+                  run_in_background: "True"
+                - action: "send"
+                  prep_steps: [ ]
+                  if_name: "IF_OSP_BCF"
+                  if_port_name: "IF_OSP_BCF_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "MESSAGE"
+                  response_code: ""
+                  http_url: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/OSP_RT_001_generic_send.xml",
+                    kwargs: { "method": "MESSAGE" },
+                    save_response_as: "RT_001_var21_OSP_response.log",
+                    save_log_as: "RT_001_var21_OSP.log"
+                  }
+                  run_in_background: "False"
+            filtering_options:
+              - message_type: "stimulus"
+                src_interface: "IF_OSP_BCF"
+                dst_interface: "IF_BCF_OSP"
+                sip_method: "MESSAGE"
+                http_request_method: ""
+                response_status_code: ""
+                header_contains: ""
+                body_contains: ""
+
+          - name: "SIP_MESSAGE_TCP_send_receive"
+            description: "OSP stub sends SIP MESSAGE to BCF stub over TCP. Regression check for LaunchConfigService discovery/generation + StubServerService lifecycle."
+            interfaces:
+              - name: "IF_OSP_BCF"
+                port_names: [ ]
+              - name: "IF_BCF_OSP"
+                port_names: [ ]
+            params:
+              messages:
+                - action: "receive"
+                  prep_steps: [ ]
+                  if_name: "IF_BCF_OSP"
+                  if_port_name: "IF_BCF_OSP_SIP_5061_TCP"
+                  type: "SIP"
+                  method: "MESSAGE"
+                  response_code: ""
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/BCF_RT_001_generic_receive.xml",
+                    kwargs: { },
+                    save_response_as: "RT_001_var22_BCF_response.log",
+                    save_log_as: "RT_001_var22_BCF.log"
+                  }
+                  run_in_background: "True"
+                - action: "send"
+                  prep_steps: [ ]
+                  if_name: "IF_OSP_BCF"
+                  if_port_name: "IF_OSP_BCF_SIP_5061_TCP"
+                  type: "SIP"
+                  method: "MESSAGE"
+                  response_code: ""
+                  http_url: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/OSP_RT_001_generic_send.xml",
+                    kwargs: { "method": "MESSAGE" },
+                    save_response_as: "RT_001_var22_OSP_response.log",
+                    save_log_as: "RT_001_var22_OSP.log"
+                  }
+                  run_in_background: "False"
+            filtering_options:
+              - message_type: "stimulus"
+                src_interface: "IF_OSP_BCF"
+                dst_interface: "IF_BCF_OSP"
+                sip_method: "MESSAGE"
+                http_request_method: ""
+                response_status_code: ""
+                header_contains: ""
+                body_contains: ""
+
+          - name: "SIP_UPDATE_UDP_send_receive"
+            description: "OSP stub sends SIP UPDATE to BCF stub over UDP. Regression check for LaunchConfigService discovery/generation + StubServerService lifecycle."
+            interfaces:
+              - name: "IF_OSP_BCF"
+                port_names: [ ]
+              - name: "IF_BCF_OSP"
+                port_names: [ ]
+            params:
+              messages:
+                - action: "receive"
+                  prep_steps: [ ]
+                  if_name: "IF_BCF_OSP"
+                  if_port_name: "IF_BCF_OSP_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "UPDATE"
+                  response_code: ""
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/BCF_RT_001_generic_receive.xml",
+                    kwargs: { },
+                    rtp_bind_port: 5062,
+                    save_response_as: "RT_001_var23_BCF_response.log",
+                    save_log_as: "RT_001_var23_BCF.log"
+                  }
+                  run_in_background: "True"
+                - action: "send"
+                  prep_steps: [ ]
+                  if_name: "IF_OSP_BCF"
+                  if_port_name: "IF_OSP_BCF_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "UPDATE"
+                  response_code: ""
+                  http_url: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/OSP_RT_001_generic_send.xml",
+                    kwargs: { "method": "UPDATE" },
+                    save_response_as: "RT_001_var23_OSP_response.log",
+                    save_log_as: "RT_001_var23_OSP.log"
+                  }
+                  run_in_background: "False"
+            filtering_options:
+              - message_type: "stimulus"
+                src_interface: "IF_OSP_BCF"
+                dst_interface: "IF_BCF_OSP"
+                sip_method: "UPDATE"
+                http_request_method: ""
+                response_status_code: ""
+                header_contains: ""
+                body_contains: ""
+
+          - name: "SIP_UPDATE_TCP_send_receive"
+            description: "OSP stub sends SIP UPDATE to BCF stub over TCP. Regression check for LaunchConfigService discovery/generation + StubServerService lifecycle."
+            interfaces:
+              - name: "IF_OSP_BCF"
+                port_names: [ ]
+              - name: "IF_BCF_OSP"
+                port_names: [ ]
+            params:
+              messages:
+                - action: "receive"
+                  prep_steps: [ ]
+                  if_name: "IF_BCF_OSP"
+                  if_port_name: "IF_BCF_OSP_SIP_5061_TCP"
+                  type: "SIP"
+                  method: "UPDATE"
+                  response_code: ""
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/BCF_RT_001_generic_receive.xml",
+                    kwargs: { },
+                    save_response_as: "RT_001_var24_BCF_response.log",
+                    save_log_as: "RT_001_var24_BCF.log"
+                  }
+                  run_in_background: "True"
+                - action: "send"
+                  prep_steps: [ ]
+                  if_name: "IF_OSP_BCF"
+                  if_port_name: "IF_OSP_BCF_SIP_5061_TCP"
+                  type: "SIP"
+                  method: "UPDATE"
+                  response_code: ""
+                  http_url: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/OSP_RT_001_generic_send.xml",
+                    kwargs: { "method": "UPDATE" },
+                    save_response_as: "RT_001_var24_OSP_response.log",
+                    save_log_as: "RT_001_var24_OSP.log"
+                  }
+                  run_in_background: "False"
+            filtering_options:
+              - message_type: "stimulus"
+                src_interface: "IF_OSP_BCF"
+                dst_interface: "IF_BCF_OSP"
+                sip_method: "UPDATE"
+                http_request_method: ""
+                response_status_code: ""
+                header_contains: ""
+                body_contains: ""
+          - name: "SIP_CUSTOM_HEADER_send_receive"
+            description: "OSP stub sends SIP INVITE with a custom header to BCF stub over UDP. Regression check that custom SIP headers pass through unmodified."
+            interfaces:
+              - name: "IF_OSP_BCF"
+                port_names: [ ]
+              - name: "IF_BCF_OSP"
+                port_names: [ ]
+            params:
+              messages:
+                - action: "receive"
+                  prep_steps: [ ]
+                  if_name: "IF_BCF_OSP"
+                  if_port_name: "IF_BCF_OSP_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/BCF_RT_001_generic_receive.xml",
+                    kwargs: { },
+                    rtp_bind_port: 5062,
+                    save_response_as: "RT_001_var25_BCF_response.log",
+                    save_log_as: "RT_001_var25_BCF.log"
+                  }
+                  run_in_background: "True"
+                - action: "send"
+                  prep_steps: [ ]
+                  if_name: "IF_OSP_BCF"
+                  if_port_name: "IF_OSP_BCF_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/OSP_RT_001_custom_header_send.xml",
+                    kwargs: { },
+                    save_response_as: "RT_001_var25_OSP_response.log",
+                    save_log_as: "RT_001_var25_OSP.log"
+                  }
+                  run_in_background: "False"
+            filtering_options:
+              - message_type: "stimulus"
+                src_interface: "IF_OSP_BCF"
+                dst_interface: "IF_BCF_OSP"
+                sip_method: "INVITE"
+                http_request_method: ""
+                response_status_code: ""
+                header_contains: ""
+                body_contains: ""
+          - name: "SIP_BODY_send_receive"
+            description: "OSP stub sends SIP INVITE with a text body to BCF stub over UDP. Regression check for Content-Length auto-calculation."
+            interfaces:
+              - name: "IF_OSP_BCF"
+                port_names: [ ]
+              - name: "IF_BCF_OSP"
+                port_names: [ ]
+            params:
+              messages:
+                - action: "receive"
+                  prep_steps: [ ]
+                  if_name: "IF_BCF_OSP"
+                  if_port_name: "IF_BCF_OSP_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/BCF_RT_001_generic_receive.xml",
+                    kwargs: { },
+                    rtp_bind_port: 5062,
+                    save_response_as: "RT_001_var26_BCF_response.log",
+                    save_log_as: "RT_001_var26_BCF.log"
+                  }
+                  run_in_background: "True"
+                - action: "send"
+                  prep_steps: [ ]
+                  if_name: "IF_OSP_BCF"
+                  if_port_name: "IF_OSP_BCF_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/OSP_RT_001_body_send.xml",
+                    kwargs: { },
+                    save_response_as: "RT_001_var26_OSP_response.log",
+                    save_log_as: "RT_001_var26_OSP.log"
+                  }
+                  run_in_background: "False"
+            filtering_options:
+              - message_type: "stimulus"
+                src_interface: "IF_OSP_BCF"
+                dst_interface: "IF_BCF_OSP"
+                sip_method: "INVITE"
+                http_request_method: ""
+                response_status_code: ""
+                header_contains: ""
+                body_contains: ""
+
+          - name: "SIP_SDP_send_receive"
+            description: "OSP stub sends SIP INVITE with an SDP body to BCF stub over UDP. Regression check for SDP body extraction."
+            interfaces:
+              - name: "IF_OSP_BCF"
+                port_names: [ ]
+              - name: "IF_BCF_OSP"
+                port_names: [ ]
+            params:
+              messages:
+                - action: "receive"
+                  prep_steps: [ ]
+                  if_name: "IF_BCF_OSP"
+                  if_port_name: "IF_BCF_OSP_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/BCF_RT_001_generic_receive.xml",
+                    kwargs: { },
+                    rtp_bind_port: 5062,
+                    save_response_as: "RT_001_var27_BCF_response.log",
+                    save_log_as: "RT_001_var27_BCF.log"
+                  }
+                  run_in_background: "True"
+                - action: "send"
+                  prep_steps: [ ]
+                  if_name: "IF_OSP_BCF"
+                  if_port_name: "IF_OSP_BCF_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/OSP_RT_001_sdp_send.xml",
+                    kwargs: { },
+                    save_response_as: "RT_001_var27_OSP_response.log",
+                    save_log_as: "RT_001_var27_OSP.log"
+                  }
+                  run_in_background: "False"
+            filtering_options:
+              - message_type: "stimulus"
+                src_interface: "IF_OSP_BCF"
+                dst_interface: "IF_BCF_OSP"
+                sip_method: "INVITE"
+                http_request_method: ""
+                response_status_code: ""
+                header_contains: ""
+                body_contains: ""
+
+          - name: "SIP_MATCH_send_receive"
+            description: "OSP stub sends SIP INVITE; BCF stub extracts Call-ID via ereg/assign and reflects it back in a MESSAGE. Regression check for message matching."
+            interfaces:
+              - name: "IF_OSP_BCF"
+                port_names: [ ]
+              - name: "IF_BCF_OSP"
+                port_names: [ ]
+            params:
+              messages:
+                - action: "receive"
+                  prep_steps: [ ]
+                  if_name: "IF_BCF_OSP"
+                  if_port_name: "IF_BCF_OSP_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/BCF_RT_001_match_receive.xml",
+                    kwargs: {
+                      t: "u1"
+                    },
+                    rtp_bind_port: 5062,
+                    save_response_as: "RT_001_var28_BCF_response.log",
+                    save_log_as: "RT_001_var28_BCF.log"
+                  }
+                  run_in_background: "True"
+                - action: "send"
+                  prep_steps: [ ]
+                  if_name: "IF_OSP_BCF"
+                  if_port_name: "IF_OSP_BCF_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/OSP_RT_001_match_send.xml",
+                    kwargs: {
+                      -t: "u1"
+
+                    },
+                    save_response_as: "RT_001_var28_OSP_response.log",
+                    save_log_as: "RT_001_var28_OSP.log"
+                  }
+                  run_in_background: "False"
+            filtering_options:
+              - message_type: "stimulus"
+                src_interface: "IF_OSP_BCF"
+                dst_interface: "IF_BCF_OSP"
+                sip_method: "INVITE"
+                http_request_method: ""
+                response_status_code: ""
+                header_contains: ""
+                body_contains: ""
+
+          - name: "SIP_TIMEOUT_send_receive"
+            description: "OSP stub sends SIP INVITE and does an optional short-timeout recv for a response that never arrives. Regression check for non-blocking receive timeout."
+            interfaces:
+              - name: "IF_OSP_BCF"
+                port_names: [ ]
+              - name: "IF_BCF_OSP"
+                port_names: [ ]
+            params:
+              messages:
+                - action: "receive"
+                  prep_steps: [ ]
+                  if_name: "IF_BCF_OSP"
+                  if_port_name: "IF_BCF_OSP_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/BCF_RT_001_generic_receive.xml",
+                    kwargs: { },
+                    rtp_bind_port: 5062,
+                    save_response_as: "RT_001_var29_BCF_response.log",
+                    save_log_as: "RT_001_var29_BCF.log"
+                  }
+                  run_in_background: "True"
+                - action: "send"
+                  prep_steps: [ ]
+                  if_name: "IF_OSP_BCF"
+                  if_port_name: "IF_OSP_BCF_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/OSP_RT_001_timeout_send.xml",
+                    kwargs: { },
+                    save_response_as: "RT_001_var29_OSP_response.log",
+                    save_log_as: "RT_001_var29_OSP.log"
+                  }
+                  run_in_background: "False"
+            filtering_options:
+              - message_type: "stimulus"
+                src_interface: "IF_OSP_BCF"
+                dst_interface: "IF_BCF_OSP"
+                sip_method: "INVITE"
+                http_request_method: ""
+                response_status_code: ""
+                header_contains: ""
+                body_contains: ""
+          - name: "SIP_VARS_send_receive"
+            description: "OSP stub sends INVITE using [local_ip]/[local_port]/[remote_ip]/[remote_port]/[call_id]/[from_tag], then bumps [cseq] via <Set> and sends BYE in the same dialog. BCF stub (background) receives INVITE and replies using [peer_ip]/[peer_port] — deliberately exercises the confirmed UDP-receive engine bug (GUIDE.md 'Built-in Variables' -> 'SIP Variables', lines 946-963)."
+            interfaces:
+              - name: "IF_OSP_BCF"
+                port_names: [ ]
+              - name: "IF_BCF_OSP"
+                port_names: [ ]
+            params:
+              messages:
+                - action: "receive"
+                  prep_steps: [ ]
+                  if_name: "IF_BCF_OSP"
+                  if_port_name: "IF_BCF_OSP_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/BCF_RT_001_vars_receive.xml",
+                    kwargs: { },
+                    rtp_bind_port: 5062,
+                    save_response_as: "RT_001_var30_BCF_response.log",
+                    save_log_as: "RT_001_var30_BCF.log"
+                  }
+                  run_in_background: "True"
+                - action: "send"
+                  prep_steps: [ ]
+                  if_name: "IF_OSP_BCF"
+                  if_port_name: "IF_OSP_BCF_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/OSP_RT_001_vars_send.xml",
+                    kwargs: { },
+                    save_response_as: "RT_001_var30_OSP_response.log",
+                    save_log_as: "RT_001_var30_OSP.log"
+                  }
+                  run_in_background: "False"
+            filtering_options:
+              - message_type: "stimulus"
+                src_interface: "IF_OSP_BCF"
+                dst_interface: "IF_BCF_OSP"
+                sip_method: "INVITE"
+                http_request_method: ""
+                response_status_code: ""
+                header_contains: ""
+                body_contains: ""
+          - name: "SIP_MULTIPART_send_receive"
+            description: "OSP stub sends a SIP MESSAGE with a multipart/mixed body (2 parts: text/plain + application/sdp). Regression check for 'multipart messages' (GUIDE.md line 64)."
+            interfaces:
+              - name: "IF_OSP_BCF"
+                port_names: [ ]
+              - name: "IF_BCF_OSP"
+                port_names: [ ]
+            params:
+              messages:
+                - action: "receive"
+                  prep_steps: [ ]
+                  if_name: "IF_BCF_OSP"
+                  if_port_name: "IF_BCF_OSP_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "MESSAGE"
+                  response_code: ""
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/BCF_RT_001_multipart_receive.xml",
+                    kwargs: { },
+                    rtp_bind_port: 5062,
+                    save_response_as: "RT_001_var31_BCF_response.log",
+                    save_log_as: "RT_001_var31_BCF.log"
+                  }
+                  run_in_background: "True"
+                - action: "send"
+                  prep_steps: [ ]
+                  if_name: "IF_OSP_BCF"
+                  if_port_name: "IF_OSP_BCF_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "MESSAGE"
+                  response_code: ""
+                  http_url: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/OSP_RT_001_multipart_send.xml",
+                    kwargs: { },
+                    save_response_as: "RT_001_var31_OSP_response.log",
+                    save_log_as: "RT_001_var31_OSP.log"
+                  }
+                  run_in_background: "False"
+            filtering_options:
+              - message_type: "stimulus"
+                src_interface: "IF_OSP_BCF"
+                dst_interface: "IF_BCF_OSP"
+                sip_method: "MESSAGE"
+                http_request_method: ""
+                response_status_code: ""
+                header_contains: ""
+                body_contains: ""
+          - name: "SIP_RETRANS_send_receive"
+            description: "OSP stub sends a single INVITE and waits, unanswered (BCF never replies), to see whether the engine automatically retransmits it. Regression check for 'retransmissions' (GUIDE.md line 68)."
+            interfaces:
+              - name: "IF_OSP_BCF"
+                port_names: [ ]
+              - name: "IF_BCF_OSP"
+                port_names: [ ]
+            params:
+              messages:
+                - action: "receive"
+                  prep_steps: [ ]
+                  if_name: "IF_BCF_OSP"
+                  if_port_name: "IF_BCF_OSP_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/BCF_RT_001_retrans_receive.xml",
+                    kwargs: { },
+                    rtp_bind_port: 5062,
+                    save_response_as: "RT_001_var34_BCF_response.log",
+                    save_log_as: "RT_001_var34_BCF.log"
+                  }
+                  run_in_background: "True"
+                - action: "send"
+                  prep_steps: [ ]
+                  if_name: "IF_OSP_BCF"
+                  if_port_name: "IF_OSP_BCF_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/OSP_RT_001_retrans_send.xml",
+                    kwargs: { },
+                    save_response_as: "RT_001_var34_OSP_response.log",
+                    save_log_as: "RT_001_var34_OSP.log"
+                  }
+                  run_in_background: "False"
+            filtering_options:
+              - message_type: "stimulus"
+                src_interface: "IF_OSP_BCF"
+                dst_interface: "IF_BCF_OSP"
+                sip_method: "INVITE"
+                http_request_method: ""
+                response_status_code: ""
+                header_contains: ""
+                body_contains: ""
+          - name: "SIP_PAUSE_send_receive"
+            description: "OSP stub sends a MESSAGE, waits via <pause milliseconds=\"7000\"/>, then sends a second MESSAGE. Confirms the pause step actually blocks for ~7s on the wire. Regression check for 'Pause'"
+            interfaces:
+              - name: "IF_OSP_BCF"
+                port_names: [ ]
+              - name: "IF_BCF_OSP"
+                port_names: [ ]
+            params:
+              messages:
+                - action: "receive"
+                  prep_steps: [ ]
+                  if_name: "IF_BCF_OSP"
+                  if_port_name: "IF_BCF_OSP_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "MESSAGE"
+                  response_code: ""
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/BCF_RT_001_pause_receive.xml",
+                    kwargs: { },
+                    rtp_bind_port: 5062,
+                    save_response_as: "RT_001_var35_BCF_response.log",
+                    save_log_as: "RT_001_var35_BCF.log"
+                  }
+                  run_in_background: "True"
+                - action: "send"
+                  prep_steps: [ ]
+                  if_name: "IF_OSP_BCF"
+                  if_port_name: "IF_OSP_BCF_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "MESSAGE"
+                  response_code: ""
+                  http_url: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/OSP_RT_001_pause_send.xml",
+                    kwargs: { },
+                    save_response_as: "RT_001_var35_OSP_response.log",
+                    save_log_as: "RT_001_var35_OSP.log"
+                  }
+                  run_in_background: "False"
+            filtering_options:
+              - message_type: "stimulus"
+                src_interface: "IF_OSP_BCF"
+                dst_interface: "IF_BCF_OSP"
+                sip_method: "MESSAGE"
+                http_request_method: ""
+                response_status_code: ""
+                header_contains: ""
+                body_contains: ""
+          - name: "SIP_PAUSE_TCP_send_receive"
+            description: "TCP variant of SIP_PAUSE_send_receive - confirms <pause milliseconds=\"7000\"/> blocks for ~7s regardless of transport. Regression check for 'Pause'"
+            interfaces:
+              - name: "IF_OSP_BCF"
+                port_names: [ ]
+              - name: "IF_BCF_OSP"
+                port_names: [ ]
+            params:
+              messages:
+                - action: "receive"
+                  prep_steps: [ ]
+                  if_name: "IF_BCF_OSP"
+                  if_port_name: "IF_BCF_OSP_SIP_5061_TCP"
+                  type: "SIP"
+                  method: "MESSAGE"
+                  response_code: ""
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/BCF_RT_001_pause_receive.xml",
+                    kwargs: { },
+                    save_response_as: "RT_001_var36_BCF_response.log",
+                    save_log_as: "RT_001_var36_BCF.log"
+                  }
+                  run_in_background: "True"
+                - action: "send"
+                  prep_steps: [ ]
+                  if_name: "IF_OSP_BCF"
+                  if_port_name: "IF_OSP_BCF_SIP_5061_TCP"
+                  type: "SIP"
+                  method: "MESSAGE"
+                  response_code: ""
+                  http_url: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/OSP_RT_001_pause_send.xml",
+                    kwargs: { },
+                    save_response_as: "RT_001_var36_OSP_response.log",
+                    save_log_as: "RT_001_var36_OSP.log"
+                  }
+                  run_in_background: "False"
+            filtering_options:
+              - message_type: "stimulus"
+                src_interface: "IF_OSP_BCF"
+                dst_interface: "IF_BCF_OSP"
+                sip_method: "MESSAGE"
+                http_request_method: ""
+                response_status_code: ""
+                header_contains: ""
+                body_contains: ""
+          - name: "SIP_GOTO_send_receive"
+            description: "OSP stub sends CSeq=1, <goto ref=\"after_skip\"/> jumps past CSeq=2 (must never be sent), lands on <label id=\"after_skip\"/> before CSeq=3. Regression check for 'Labels'/'Goto' (GUIDE.md L.396-411)."
+            interfaces:
+              - name: "IF_OSP_BCF"
+                port_names: [ ]
+              - name: "IF_BCF_OSP"
+                port_names: [ ]
+            params:
+              messages:
+                - action: "receive"
+                  prep_steps: [ ]
+                  if_name: "IF_BCF_OSP"
+                  if_port_name: "IF_BCF_OSP_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "MESSAGE"
+                  response_code: ""
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/BCF_RT_001_goto_receive.xml",
+                    kwargs: { },
+                    rtp_bind_port: 5062,
+                    save_response_as: "RT_001_var37_BCF_response.log",
+                    save_log_as: "RT_001_var37_BCF.log"
+                  }
+                  run_in_background: "True"
+                - action: "send"
+                  prep_steps: [ ]
+                  if_name: "IF_OSP_BCF"
+                  if_port_name: "IF_OSP_BCF_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "MESSAGE"
+                  response_code: ""
+                  http_url: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/OSP_RT_001_goto_send.xml",
+                    kwargs: { },
+                    save_response_as: "RT_001_var37_OSP_response.log",
+                    save_log_as: "RT_001_var37_OSP.log"
+                  }
+                  run_in_background: "False"
+            filtering_options:
+              - message_type: "stimulus"
+                src_interface: "IF_OSP_BCF"
+                dst_interface: "IF_BCF_OSP"
+                sip_method: "MESSAGE"
+                http_request_method: ""
+                response_status_code: ""
+                header_contains: ""
+                body_contains: ""
+          - name: "SIP_OPERATE_send_receive"
+            description: "OSP stub sends INVITE with custom header; BCF's <operate method_name=save_header_field_value> extracts it and echoes it back in a MESSAGE. TCP — isolates the new feature from the known UDP RTP-collision bug."
+            interfaces:
+              - name: "IF_OSP_BCF"
+                port_names: [ ]
+              - name: "IF_BCF_OSP"
+                port_names: [ ]
+            params:
+              messages:
+                - action: "receive"
+                  prep_steps: [ ]
+                  if_name: "IF_BCF_OSP"
+                  if_port_name: "IF_BCF_OSP_SIP_5061_TCP"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/BCF_RT_001_operate_receive.xml",
+                    kwargs: { t: "u1" },
+                    save_response_as: "RT_001_var38_BCF_response.log",
+                    save_log_as: "RT_001_var38_BCF.log"
+                  }
+                  run_in_background: "True"
+                - action: "send"
+                  prep_steps: [ ]
+                  if_name: "IF_OSP_BCF"
+                  if_port_name: "IF_OSP_BCF_SIP_5061_TCP"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/OSP_RT_001_operate_send.xml",
+                    kwargs: { t: "u1" },
+                    save_response_as: "RT_001_var38_OSP_response.log",
+                    save_log_as: "RT_001_var38_OSP.log"
+                  }
+                  run_in_background: "False"
+            filtering_options:
+              - message_type: "stimulus"
+                src_interface: "IF_OSP_BCF"
+                dst_interface: "IF_BCF_OSP"
+                sip_method: "INVITE"
+                http_request_method: ""
+                response_status_code: ""
+                header_contains: ""
+                body_contains: ""
+
+          - name: "SIP_OPERATE_UDP_send_receive"
+            description: "Same as SIP_OPERATE_send_receive but over UDP. Expected FAILED for now — same RTP/UDP port-collision bug as SIP_MATCH_send_receive (BCF's <recv> never fires)."
+            interfaces:
+              - name: "IF_OSP_BCF"
+                port_names: [ ]
+              - name: "IF_BCF_OSP"
+                port_names: [ ]
+            params:
+              messages:
+                - action: "receive"
+                  prep_steps: [ ]
+                  if_name: "IF_BCF_OSP"
+                  if_port_name: "IF_BCF_OSP_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/BCF_RT_001_operate_receive.xml",
+                    kwargs: { t: "u1" },
+                    rtp_bind_port: 5062,
+                    save_response_as: "RT_001_var39_BCF_response.log",
+                    save_log_as: "RT_001_var39_BCF.log"
+                  }
+                  run_in_background: "True"
+                - action: "send"
+                  prep_steps: [ ]
+                  if_name: "IF_OSP_BCF"
+                  if_port_name: "IF_OSP_BCF_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/OSP_RT_001_operate_send.xml",
+                    kwargs: { t: "u1" },
+                    save_response_as: "RT_001_var39_OSP_response.log",
+                    save_log_as: "RT_001_var39_OSP.log"
+                  }
+                  run_in_background: "False"
+            filtering_options:
+              - message_type: "stimulus"
+                src_interface: "IF_OSP_BCF"
+                dst_interface: "IF_BCF_OSP"
+                sip_method: "INVITE"
+                http_request_method: ""
+                response_status_code: ""
+                header_contains: ""
+                body_contains: ""
+          - name: "SIP_GOTO_COND_send_receive"
+            description: "Same as SIP_GOTO_send_receive, but the <goto> carries a made-up 'test=\"0\"' attribute meant to look like a false condition. sipp_loader.py's goto parser reads ONLY ref= — proves any attempted condition attribute is silently ignored and the jump stays unconditional regardless of what you attach to it."
+            interfaces:
+              - name: "IF_OSP_BCF"
+                port_names: [ ]
+              - name: "IF_BCF_OSP"
+                port_names: [ ]
+            params:
+              messages:
+                - action: "receive"
+                  prep_steps: [ ]
+                  if_name: "IF_BCF_OSP"
+                  if_port_name: "IF_BCF_OSP_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "MESSAGE"
+                  response_code: ""
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/BCF_RT_001_goto_cond_receive.xml",
+                    kwargs: { t: "u1" },
+                    rtp_bind_port: 5062,
+                    save_response_as: "RT_001_var40_BCF_response.log",
+                    save_log_as: "RT_001_var40_BCF.log"
+                  }
+                  run_in_background: "True"
+                - action: "send"
+                  prep_steps: [ ]
+                  if_name: "IF_OSP_BCF"
+                  if_port_name: "IF_OSP_BCF_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "MESSAGE"
+                  response_code: ""
+                  http_url: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/OSP_RT_001_goto_cond_send.xml",
+                    kwargs: { t: "u1" },
+                    save_response_as: "RT_001_var40_OSP_response.log",
+                    save_log_as: "RT_001_var40_OSP.log"
+                  }
+                  run_in_background: "False"
+            filtering_options:
+              - message_type: "stimulus"
+                src_interface: "IF_OSP_BCF"
+                dst_interface: "IF_BCF_OSP"
+                sip_method: "MESSAGE"
+                http_request_method: ""
+                response_status_code: ""
+                header_contains: ""
+                body_contains: ""
+          - name: "RTP_PLAIN_send_receive"
+            description: "OSP starts a plain RTP listener (echo=true) before sending the stimulus INVITE; after BCF receives the INVITE it injects one RTP packet (via rtp_send_text, used purely as an injector) into OSP's listener. Regression check for GUIDE.md's 'RTP' feature: RTPTransport socket bind, packet reception, and echo-back all working over UDP, independent of SIP message content."
+            interfaces:
+              - name: "IF_OSP_BCF"
+                port_names: [ ]
+              - name: "IF_BCF_OSP"
+                port_names: [ ]
+            params:
+              messages:
+                - action: "receive"
+                  prep_steps: [ ]
+                  if_name: "IF_BCF_OSP"
+                  if_port_name: "IF_BCF_OSP_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/BCF_RT_001_rtp_plain_receive.xml",
+                    kwargs: { },
+                    rtp_bind_port: 5062,
+                    save_response_as: "RT_001_var41_BCF_response.log",
+                    save_log_as: "RT_001_var41_BCF.log"
+                  }
+                  run_in_background: "True"
+                - action: "send"
+                  prep_steps: [ ]
+                  if_name: "IF_OSP_BCF"
+                  if_port_name: "IF_OSP_BCF_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/OSP_RT_001_rtp_plain_send.xml",
+                    kwargs: { },
+                    save_response_as: "RT_001_var41_OSP_response.log",
+                    save_log_as: "RT_001_var41_OSP.log"
+                  }
+                  run_in_background: "False"
+            filtering_options:
+              - message_type: "stimulus"
+                src_interface: "IF_OSP_BCF"
+                dst_interface: "IF_BCF_OSP"
+                sip_method: "INVITE"
+                http_request_method: ""
+                response_status_code: ""
+                header_contains: ""
+                body_contains: ""
+          - name: "RTP_TEXT_send_receive"
+            description: "After receiving the stimulus INVITE, BCF streams a short string as individual RTP Text (RFC 4103) packets (split=true, payload_type=100, ts_step=160) to a plain RTP listener OSP opened before sending. Regression check for GUIDE.md's 'RTP Text' feature: configurable payload_type/ts_step/SSRC and UTF-8 payload transport, one RTP packet per character."
+            interfaces:
+              - name: "IF_OSP_BCF"
+                port_names: [ ]
+              - name: "IF_BCF_OSP"
+                port_names: [ ]
+            params:
+              messages:
+                - action: "receive"
+                  prep_steps: [ ]
+                  if_name: "IF_BCF_OSP"
+                  if_port_name: "IF_BCF_OSP_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/BCF_RT_001_rtp_text_receive.xml",
+                    kwargs: { },
+                    rtp_bind_port: 5062,
+                    save_response_as: "RT_001_var42_BCF_response.log",
+                    save_log_as: "RT_001_var42_BCF.log"
+                  }
+                  run_in_background: "True"
+                - action: "send"
+                  prep_steps: [ ]
+                  if_name: "IF_OSP_BCF"
+                  if_port_name: "IF_OSP_BCF_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/OSP_RT_001_rtp_text_send.xml",
+                    kwargs: { },
+                    save_response_as: "RT_001_var42_OSP_response.log",
+                    save_log_as: "RT_001_var42_OSP.log"
+                  }
+                  run_in_background: "False"
+            filtering_options:
+              - message_type: "stimulus"
+                src_interface: "IF_OSP_BCF"
+                dst_interface: "IF_BCF_OSP"
+                sip_method: "INVITE"
+                http_request_method: ""
+                response_status_code: ""
+                header_contains: ""
+                body_contains: ""
+          - name: "RTP_PROXY_send_receive"
+            description: "After receiving the stimulus INVITE, BCF starts an RTP proxy (proxy_ip:17000 -> OSP:17010). OSP, which opened a trap listener on its own 17010 before sending, then injects one RTP packet into the proxy's ingress port. Regression check for GUIDE.md's 'RTP Proxy' feature: RTPProxyTransport forwards the packet to the configured destination with payload and header fields (seq/timestamp/ssrc) unmodified."
+            interfaces:
+              - name: "IF_OSP_BCF"
+                port_names: [ ]
+              - name: "IF_BCF_OSP"
+                port_names: [ ]
+            params:
+              messages:
+                - action: "receive"
+                  prep_steps: [ ]
+                  if_name: "IF_BCF_OSP"
+                  if_port_name: "IF_BCF_OSP_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/BCF_RT_001_rtp_proxy_receive.xml",
+                    kwargs: { },
+                    rtp_bind_port: 5062,
+                    save_response_as: "RT_001_var43_BCF_response.log",
+                    save_log_as: "RT_001_var43_BCF.log"
+                  }
+                  run_in_background: "True"
+                - action: "send"
+                  prep_steps: [ ]
+                  if_name: "IF_OSP_BCF"
+                  if_port_name: "IF_OSP_BCF_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/OSP_RT_001_rtp_proxy_send.xml",
+                    kwargs: { },
+                    save_response_as: "RT_001_var43_OSP_response.log",
+                    save_log_as: "RT_001_var43_OSP.log"
+                  }
+                  run_in_background: "False"
+            filtering_options:
+              - message_type: "stimulus"
+                src_interface: "IF_OSP_BCF"
+                dst_interface: "IF_BCF_OSP"
+                sip_method: "INVITE"
+                http_request_method: ""
+                response_status_code: ""
+                header_contains: ""
+                body_contains: ""
+          - name: "RTP_AUDIO_PCMU_send_receive"
+            description: "After receiving the stimulus INVITE, BCF streams the fixture WAV (test_suite/test_files/audio/rt001_test_tone.wav, 200ms/8kHz/mono, 10 x 20ms packets) as PCMU (payload_type 0) to a plain RTP listener OSP opened before sending. Regression check for GUIDE.md's 'RTP Audio' feature: RTPAudioStream reads the WAV, encodes via audioop.lin2ulaw, and streams it as RTP with stable ssrc/consecutive seq/correct timestamp step."
+            interfaces:
+              - name: "IF_OSP_BCF"
+                port_names: [ ]
+              - name: "IF_BCF_OSP"
+                port_names: [ ]
+            params:
+              messages:
+                - action: "receive"
+                  prep_steps: [ ]
+                  if_name: "IF_BCF_OSP"
+                  if_port_name: "IF_BCF_OSP_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/BCF_RT_001_rtp_audio_pcmu_receive.xml",
+                    kwargs: { },
+                    rtp_bind_port: 5062,
+                    save_response_as: "RT_001_var44_BCF_response.log",
+                    save_log_as: "RT_001_var44_BCF.log"
+                  }
+                  run_in_background: "True"
+                - action: "send"
+                  prep_steps: [ ]
+                  if_name: "IF_OSP_BCF"
+                  if_port_name: "IF_OSP_BCF_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/OSP_RT_001_rtp_audio_pcmu_send.xml",
+                    kwargs: { },
+                    save_response_as: "RT_001_var44_OSP_response.log",
+                    save_log_as: "RT_001_var44_OSP.log"
+                  }
+                  run_in_background: "False"
+            filtering_options:
+              - message_type: "stimulus"
+                src_interface: "IF_OSP_BCF"
+                dst_interface: "IF_BCF_OSP"
+                sip_method: "INVITE"
+                http_request_method: ""
+                response_status_code: ""
+                header_contains: ""
+                body_contains: ""
+          - name: "RTP_AUDIO_PCMA_send_receive"
+            description: "Same as RTP_AUDIO_PCMU_send_receive, but streams the same fixture WAV as PCMA (payload_type 8) via audioop.lin2alaw, to a separate listener port (18100) to keep captures cleanly separated."
+            interfaces:
+              - name: "IF_OSP_BCF"
+                port_names: [ ]
+              - name: "IF_BCF_OSP"
+                port_names: [ ]
+            params:
+              messages:
+                - action: "receive"
+                  prep_steps: [ ]
+                  if_name: "IF_BCF_OSP"
+                  if_port_name: "IF_BCF_OSP_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/BCF_RT_001_rtp_audio_pcma_receive.xml",
+                    kwargs: { },
+                    rtp_bind_port: 5062,
+                    save_response_as: "RT_001_var45_BCF_response.log",
+                    save_log_as: "RT_001_var45_BCF.log"
+                  }
+                  run_in_background: "True"
+                - action: "send"
+                  prep_steps: [ ]
+                  if_name: "IF_OSP_BCF"
+                  if_port_name: "IF_OSP_BCF_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/OSP_RT_001_rtp_audio_pcma_send.xml",
+                    kwargs: { },
+                    save_response_as: "RT_001_var45_OSP_response.log",
+                    save_log_as: "RT_001_var45_OSP.log"
+                  }
+                  run_in_background: "False"
+            filtering_options:
+              - message_type: "stimulus"
+                src_interface: "IF_OSP_BCF"
+                dst_interface: "IF_BCF_OSP"
+                sip_method: "INVITE"
+                http_request_method: ""
+                response_status_code: ""
+                header_contains: ""
+                body_contains: ""
+          - name: "RTP_AUDIO_PCMU_send_receive"
+            description: "After receiving the stimulus INVITE, BCF streams the fixture WAV (test_suite/test_files/audio/rt001_test_tone.wav, 200ms/8kHz/mono, 10 x 20ms packets) as PCMU (payload_type 0) to a plain RTP listener OSP opened before sending. Regression check for GUIDE.md's 'RTP Audio' feature: RTPAudioStream reads the WAV, encodes via audioop.lin2ulaw, and streams it as RTP with stable ssrc/consecutive seq/correct timestamp step."
+            interfaces:
+              - name: "IF_OSP_BCF"
+                port_names: [ ]
+              - name: "IF_BCF_OSP"
+                port_names: [ ]
+            params:
+              messages:
+                - action: "receive"
+                  prep_steps: [ ]
+                  if_name: "IF_BCF_OSP"
+                  if_port_name: "IF_BCF_OSP_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/BCF_RT_001_rtp_audio_pcmu_receive.xml",
+                    kwargs: { },
+                    rtp_bind_port: 5062,
+                    save_response_as: "RT_001_var44_BCF_response.log",
+                    save_log_as: "RT_001_var44_BCF.log"
+                  }
+                  run_in_background: "True"
+                - action: "send"
+                  prep_steps: [ ]
+                  if_name: "IF_OSP_BCF"
+                  if_port_name: "IF_OSP_BCF_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/OSP_RT_001_rtp_audio_pcmu_send.xml",
+                    kwargs: { },
+                    save_response_as: "RT_001_var44_OSP_response.log",
+                    save_log_as: "RT_001_var44_OSP.log"
+                  }
+                  run_in_background: "False"
+            filtering_options:
+              - message_type: "stimulus"
+                src_interface: "IF_OSP_BCF"
+                dst_interface: "IF_BCF_OSP"
+                sip_method: "INVITE"
+                http_request_method: ""
+                response_status_code: ""
+                header_contains: ""
+                body_contains: ""
+          - name: "RTP_AUDIO_PCMA_send_receive"
+            description: "Same as RTP_AUDIO_PCMU_send_receive, but streams the same fixture WAV as PCMA (payload_type 8) via audioop.lin2alaw, to a separate listener port (18100) to keep captures cleanly separated."
+            interfaces:
+              - name: "IF_OSP_BCF"
+                port_names: [ ]
+              - name: "IF_BCF_OSP"
+                port_names: [ ]
+            params:
+              messages:
+                - action: "receive"
+                  prep_steps: [ ]
+                  if_name: "IF_BCF_OSP"
+                  if_port_name: "IF_BCF_OSP_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/BCF_RT_001_rtp_audio_pcma_receive.xml",
+                    kwargs: { },
+                    rtp_bind_port: 5062,
+                    save_response_as: "RT_001_var45_BCF_response.log",
+                    save_log_as: "RT_001_var45_BCF.log"
+                  }
+                  run_in_background: "True"
+                - action: "send"
+                  prep_steps: [ ]
+                  if_name: "IF_OSP_BCF"
+                  if_port_name: "IF_OSP_BCF_SIP_5060_UDP"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/OSP_RT_001_rtp_audio_pcma_send.xml",
+                    kwargs: { },
+                    save_response_as: "RT_001_var45_OSP_response.log",
+                    save_log_as: "RT_001_var45_OSP.log"
+                  }
+                  run_in_background: "False"
+            filtering_options:
+              - message_type: "stimulus"
+                src_interface: "IF_OSP_BCF"
+                dst_interface: "IF_BCF_OSP"
+                sip_method: "INVITE"
+                http_request_method: ""
+                response_status_code: ""
+                header_contains: ""
+                body_contains: ""
+          - name: "SIP_TOTAG_send_receive"
+            description: "OSP sends INVITE over TCP; BCF replies with a dialog-establishing 200 OK carrying [to_tag] (own + duplicated into X-BCF-ToTag); OSP extracts the remote to-tag via <ereg assign=\"to_tag\"/> and echoes it back in a follow-up BYE's X-Extracted-ToTag. Regression check for GUIDE.md's ${to_tag} ('Remote To tag')."
+            interfaces:
+              - name: "IF_OSP_BCF"
+                port_names: [ ]
+              - name: "IF_BCF_OSP"
+                port_names: [ ]
+            params:
+              messages:
+                - action: "receive"
+                  prep_steps: [ ]
+                  if_name: "IF_BCF_OSP"
+                  if_port_name: "IF_BCF_OSP_SIP_5061_TCP"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/BCF_RT_001_totag_receive.xml",
+                    kwargs: { },
+                    save_response_as: "RT_001_var46_BCF_response.log",
+                    save_log_as: "RT_001_var46_BCF.log"
+                  }
+                  run_in_background: "True"
+                - action: "send"
+                  prep_steps: [ ]
+                  if_name: "IF_OSP_BCF"
+                  if_port_name: "IF_OSP_BCF_SIP_5061_TCP"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/OSP_RT_001_totag_send.xml",
+                    kwargs: { },
+                    save_response_as: "RT_001_var46_OSP_response.log",
+                    save_log_as: "RT_001_var46_OSP.log"
+                  }
+                  run_in_background: "False"
+            filtering_options:
+              - message_type: "stimulus"
+                src_interface: "IF_OSP_BCF"
+                dst_interface: "IF_BCF_OSP"
+                sip_method: "INVITE"
+                http_request_method: ""
+                response_status_code: ""
+                header_contains: ""
+                body_contains: ""
+          - name: "SIP_SRTP_send_receive"
+            description: "OSP opens a standalone SDES-SRTP listener (own port 19000, explicit tx/rx key) before sending INVITE over TCP; BCF, after receiving it, starts its own standalone SRTP transport (own port 19100, same key) and injects one SRTP-protected packet into OSP's listener via <media type=\"srtp_send_text\">. Regression check for GUIDE.md's 'Standalone SRTP (SDES)' feature."
+            interfaces:
+              - name: "IF_OSP_BCF"
+                port_names: [ ]
+              - name: "IF_BCF_OSP"
+                port_names: [ ]
+            params:
+              messages:
+                - action: "receive"
+                  prep_steps: [ ]
+                  if_name: "IF_BCF_OSP"
+                  if_port_name: "IF_BCF_OSP_SIP_5061_TCP"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/BCF_RT_001_srtp_receive.xml",
+                    kwargs: { },
+                    save_response_as: "RT_001_var47_BCF_response.log",
+                    save_log_as: "RT_001_var47_BCF.log"
+                  }
+                  run_in_background: "True"
+                - action: "send"
+                  prep_steps: [ ]
+                  if_name: "IF_OSP_BCF"
+                  if_port_name: "IF_OSP_BCF_SIP_5061_TCP"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/OSP_RT_001_srtp_send.xml",
+                    kwargs: { },
+                    save_response_as: "RT_001_var47_OSP_response.log",
+                    save_log_as: "RT_001_var47_OSP.log"
+                  }
+                  run_in_background: "False"
+            filtering_options:
+              - message_type: "stimulus"
+                src_interface: "IF_OSP_BCF"
+                dst_interface: "IF_BCF_OSP"
+                sip_method: "INVITE"
+                http_request_method: ""
+                response_status_code: ""
+                header_contains: ""
+                body_contains: ""
+          - name: "SIP_YAML_send_receive"
+            description: "OSP and BCF exchange the RT_001 to_tag round trip using hand-authored YAML scenario files instead of XML (send / await+extract / vars:set / label+jump). Regression check for GUIDE.md's 'YAML Scenarios' feature and its claim that both formats execute through the same Scenario Runner."
+            interfaces:
+              - name: "IF_OSP_BCF"
+                port_names: [ ]
+              - name: "IF_BCF_OSP"
+                port_names: [ ]
+            params:
+              messages:
+                - action: "receive"
+                  prep_steps: [ ]
+                  if_name: "IF_BCF_OSP"
+                  if_port_name: "IF_BCF_OSP_SIP_5061_TCP"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""
+                  body: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/BCF_RT_001_yaml_receive.yaml",
+                    kwargs: { },
+                    save_response_as: "RT_001_var48_BCF_response.log",
+                    save_log_as: "RT_001_var48_BCF.log"
+                  }
+                  run_in_background: "True"
+                - action: "send"
+                  prep_steps: [ ]
+                  if_name: "IF_OSP_BCF"
+                  if_port_name: "IF_OSP_BCF_SIP_5061_TCP"
+                  type: "SIP"
+                  method: "INVITE"
+                  response_code: ""
+                  http_url: ""
+                  sipp_scenario: {
+                    scenario_file_path: "file.test_suite/test_files/SIPp_scenarios/sip_service/RT_001/OSP_RT_001_yaml_send.yaml",
+                    kwargs: { },
+                    save_response_as: "RT_001_var48_OSP_response.log",
+                    save_log_as: "RT_001_var48_OSP.log"
+                  }
+                  run_in_background: "False"
+            filtering_options:
+              - message_type: "stimulus"
+                src_interface: "IF_OSP_BCF"
+                dst_interface: "IF_BCF_OSP"
+                sip_method: "INVITE"
+                http_request_method: ""
+                response_status_code: ""
+                header_contains: ""
+                body_contains: ""
+        requirements:
+          - name: "RQ_RT_001"
+            variations: ["all"]
+        preamble_list: []
+        postamble_list: []

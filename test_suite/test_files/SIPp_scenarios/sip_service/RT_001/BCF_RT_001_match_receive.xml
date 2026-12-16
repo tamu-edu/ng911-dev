@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+<!--
+
+  BCF stub: receives OSP's INVITE, extracts Call-ID via ereg (existing),
+  and additionally runs <operate method_name="save"> - a real, already
+  -existing production callable (extra_logic/methods.py) that just logs
+  "[methods.save] stored message under vars[...]" and stores the raw
+  message. Added specifically as an unambiguous marker: this line can
+  ONLY appear in BCF's own log if the <recv> step genuinely matched an
+  incoming message - it does not depend on our correlation/reply logic
+  being correct at all. If it's absent, receipt itself failed, full stop.
+
+-->
+<scenario name="RT_001_BCF_MATCH_RECEIVE">
+  <recv>
+    <action>
+      <ereg regexp="Call-ID:\s*(\S+)" assign="extracted_call_id"/>
+    </action>
+    <operate method_name="save" ctx_key="RT001_RECEIVED_MARKER"/>
+  </recv>
+  <send>
+    <![CDATA[
+
+      MESSAGE sip:osp@[local_ip] SIP/2.0
+      Via: SIP/2.0/[transport] [local_ip]:[local_port];branch=[branch]
+      From: "RT_001 BCF stub" <sip:bcf@[local_ip]:[local_port]>;tag=[call_number]
+      To: <sip:osp@[local_ip]>
+      Call-ID: [call_id]
+      CSeq: 1 MESSAGE
+      Contact: <sip:bcf@[local_ip]:[local_port]>
+      Max-Forwards: 70
+      X-Extracted-Call-ID: [$extracted_call_id]
+      Content-Length: 0
+
+    ]]>
+  </send>
+</scenario>

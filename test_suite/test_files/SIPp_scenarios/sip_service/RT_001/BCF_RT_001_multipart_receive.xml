@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+<scenario name="RT_001_BCF_MULTIPART_RECEIVE">
+  <recv></recv>
+</scenario>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+<!--
+
+  BCF: receives the stimulus INVITE, then starts an RTP proxy relaying
+  its own [local_ip]:17000 ingress to OSP's [remote_ip]:17010.
+
+-->
+<scenario name="RT_001_BCF_RTP_PROXY_RECEIVE">
+  <recv></recv>
+  <media type="rtp_proxy" proxy_ip="[local_ip]" proxy_port="17000" dst_ip="[peer_ip]" dst_port="17010" src_ip="[peer_ip]"/>
+  <pause milliseconds="1000"/>
+</scenario>

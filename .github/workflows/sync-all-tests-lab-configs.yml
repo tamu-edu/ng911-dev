@@ -1,0 +1,43 @@
+name: Sync ALL_TESTS lab configs
+
+on:
+  pull_request:
+    paths:
+      - "templates/lab_configs/lab_config_*.yaml"
+      - "templates/ALL_TESTS/*/lab_config_*.yaml"
+
+jobs:
+  check-all-tests-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install pyyaml
+
+      - name: Determine changed lab configs
+        id: changed
+        run: |
+          BASE_SHA="${{ github.event.pull_request.base.sha }}"
+          HEAD_SHA="${{ github.event.pull_request.head.sha }}"
+          CHANGED=$(git diff --name-only "$BASE_SHA" "$HEAD_SHA" -- \
+            'templates/lab_configs/lab_config_*.yaml' \
+            'templates/ALL_TESTS/*/lab_config_*.yaml')
+
+          MASTERS=""
+          for f in $CHANGED; do
+            MASTERS="$MASTERS templates/lab_configs/$(basename "$f")"
+          done
+          MASTERS=$(echo "$MASTERS" | tr ' ' '\n' | sort -u | tr '\n' ' ')
+          echo "files=$MASTERS" >> "$GITHUB_OUTPUT"
+
+      - name: Check ALL_TESTS configs are in sync
+        if: steps.changed.outputs.files != ''
+        run: |
+          python scripts/sync_all_tests_lab_configs.py --check ${{ steps.changed.outputs.files }}

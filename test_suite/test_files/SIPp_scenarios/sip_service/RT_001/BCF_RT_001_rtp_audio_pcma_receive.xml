@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+<scenario name="RT_001_BCF_RTP_AUDIO_PCMA_RECEIVE">
+  <recv></recv>
+  <media type="rtp_play_audio" src_ip="[local_ip]" src_port="0" dst_ip="[peer_ip]" dst_port="18100" audio_file="test_suite/test_files/audio/rt001_test_tone.wav" codec="pcma" ssrc="555002"/>
+  <pause milliseconds="500"/>
+</scenario>

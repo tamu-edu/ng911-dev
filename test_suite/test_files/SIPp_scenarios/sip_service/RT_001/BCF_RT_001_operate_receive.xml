@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+<scenario name="RT_001_BCF_OPERATE_RECEIVE">
+  <recv request="INVITE">
+    <operate method_name="save_header_field_value" header_field_name="X-RT001-Test:" ctx_key="saved_header"/>
+  </recv>
+  <send>
+    <![CDATA[
+
+      MESSAGE sip:osp@[local_ip] SIP/2.0
+      Via: SIP/2.0/[transport] [local_ip]:[local_port];branch=[branch]
+      From: "RT_001 BCF stub" <sip:bcf@[local_ip]:[local_port]>;tag=[call_number]
+      To: <sip:osp@[local_ip]>
+      Call-ID: [call_id]
+      CSeq: 1 MESSAGE
+      Contact: <sip:bcf@[local_ip]:[local_port]>
+      Max-Forwards: 70
+      X-Echoed-Header: [$saved_header]
+      Content-Length: 0
+
+    ]]>
+  </send>
+</scenario>

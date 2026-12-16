@@ -1,0 +1,2456 @@
+# INTEROP_001 — Phase 2 declarative assessment
+
+definitions:
+  # --- Variation names ---
+  variation_names:
+    - &var_2_4_11 "INTEROP_2.4_VAR_11_The_Request-URI_is_a_SIP_URI_with_a_911_telephone_number."
+  # --- Conventional constants ---
+  expected_values:
+    bcf_header_exceptions: &bcf_header_exceptions
+      - "Route"
+      - "Max-Forwards"
+      - "CSeq"
+      - "Content-Length"
+      - "Content-Type"
+      - "To"
+      - "Request-URI"
+      - "Contact"
+      - "Resource-Priority"
+      - "Via"
+      - "Record-Route"
+    esrp_header_exceptions: &esrp_header_exceptions
+      - "Route"
+      - "Max-Forwards"
+      - "CSeq"
+      - "Content-Length"
+      - "Content-Type"
+      - "To"
+      - "Request-URI"
+      - "Resource-Priority"
+      - "Via"
+      - "Record-Route"
+    esrp_policy_queue_name: &esrp_policy_queue_name "queue1"
+    chfe_policy_queue_name: &chfe_policy_queue_name "chfe"
+    sos_service_urn: &sos_service_urn "urn:service:sos"
+    http_success_class: &http_success_class "2xx"
+  # --- LabConfig identities ---
+  interface_bindings:
+    if_esrp_chfe_fqdn_or_ip: &if_esrp_chfe_fqdn_or_ip
+      $interface: "IF_ESRP_CHFE"
+    if_bcf_esrp_fqdn_and_ip: &if_bcf_esrp_fqdn_and_ip
+      $interface: "IF_BCF_ESRP"
+      field: "fqdn_and_ip"
+    if_chfe_esrp_fqdn_or_ip: &if_chfe_esrp_fqdn_or_ip
+      $interface: "IF_CHFE_ESRP"
+  # --- Reusable optional evidence bindings ---
+  evidence_bindings:
+    ev_osp_to_bcf_invite_first: &ev_osp_to_bcf_invite_first
+      $evidence: "osp_to_bcf_invite"
+      extract: "first"
+      optional: true
+    ev_bcf_to_esrp_invite_first: &ev_bcf_to_esrp_invite_first
+      $evidence: "bcf_to_esrp_invite"
+      extract: "first"
+      optional: true
+    ev_bcf_to_esrp_invite_sip_header_to: &ev_bcf_to_esrp_invite_sip_header_to
+      $evidence: "bcf_to_esrp_invite"
+      extract: "sip_header"
+      header: "To"
+      optional: true
+    ev_bcf_to_esrp_invite_sip_field_r_uri: &ev_bcf_to_esrp_invite_sip_field_r_uri
+      $evidence: "bcf_to_esrp_invite"
+      extract: "sip_field"
+      field: "r_uri"
+      optional: true
+    ev_bcf_to_esrp_invite_sip_header_resource_priority: &ev_bcf_to_esrp_invite_sip_header_resource_priority
+      $evidence: "bcf_to_esrp_invite"
+      extract: "sip_header"
+      header: "Resource-Priority"
+      optional: true
+    ev_bcf_to_esrp_invite_sip_body: &ev_bcf_to_esrp_invite_sip_body
+      $evidence: "bcf_to_esrp_invite"
+      extract: "sip_body"
+      optional: true
+    ev_bcf_to_esrp_invite_sip_call_info_emergency_callid: &ev_bcf_to_esrp_invite_sip_call_info_emergency_callid
+      $evidence: "bcf_to_esrp_invite"
+      extract: "sip_call_info"
+      purpose: "purpose=emergency-CallId"
+      optional: true
+    ev_bcf_to_esrp_invite_sip_call_info_emergency_incidentid: &ev_bcf_to_esrp_invite_sip_call_info_emergency_incidentid
+      $evidence: "bcf_to_esrp_invite"
+      extract: "sip_call_info"
+      purpose: "purpose=emergency-IncidentId"
+      optional: true
+    ev_osp_to_bcf_bye_first: &ev_osp_to_bcf_bye_first
+      $evidence: "osp_to_bcf_bye"
+      extract: "first"
+      optional: true
+    ev_bcf_to_esrp_bye_first: &ev_bcf_to_esrp_bye_first
+      $evidence: "bcf_to_esrp_bye"
+      extract: "first"
+      optional: true
+    ev_bcf_to_esrp_bye_sip_header_to: &ev_bcf_to_esrp_bye_sip_header_to
+      $evidence: "bcf_to_esrp_bye"
+      extract: "sip_header"
+      header: "To"
+      optional: true
+    ev_bcf_to_esrp_bye_sip_field_r_uri: &ev_bcf_to_esrp_bye_sip_field_r_uri
+      $evidence: "bcf_to_esrp_bye"
+      extract: "sip_field"
+      field: "r_uri"
+      optional: true
+    ev_bcf_to_esrp_bye_sip_header_resource_priority: &ev_bcf_to_esrp_bye_sip_header_resource_priority
+      $evidence: "bcf_to_esrp_bye"
+      extract: "sip_header"
+      header: "Resource-Priority"
+      optional: true
+    ev_esrp_to_chfe_invite_first: &ev_esrp_to_chfe_invite_first
+      $evidence: "esrp_to_chfe_invite"
+      extract: "first"
+      optional: true
+    ev_esrp_to_chfe_invite_sip_call_info_emergency_callid: &ev_esrp_to_chfe_invite_sip_call_info_emergency_callid
+      $evidence: "esrp_to_chfe_invite"
+      extract: "sip_call_info"
+      purpose: "purpose=emergency-CallId"
+      optional: true
+    ev_esrp_to_chfe_bye_first: &ev_esrp_to_chfe_bye_first
+      $evidence: "esrp_to_chfe_bye"
+      extract: "first"
+      optional: true
+    ev_ps_to_esrp_http_packets: &ev_ps_to_esrp_http_packets
+      $evidence: "ps_to_esrp_http"
+      extract: "packets"
+      optional: true
+    ev_esrp_to_ps_http_packets: &ev_esrp_to_ps_http_packets
+      $evidence: "esrp_to_ps_http"
+      extract: "packets"
+      optional: true
+  # --- Reusable applicability conditions ---
+  preconditions:
+    require_origination_pretest_request: &require_origination_pretest_request
+      $result: "var.origination_pretest_request"
+      operator: "not_empty"
+    require_bcf_to_esrp_invite: &require_bcf_to_esrp_invite
+      $evidence: "bcf_to_esrp_invite"
+      extract: "exists"
+    require_osp_to_bcf_bye: &require_osp_to_bcf_bye
+      $evidence: "osp_to_bcf_bye"
+      extract: "exists"
+    require_esrp_to_chfe_invite: &require_esrp_to_chfe_invite
+      $evidence: "esrp_to_chfe_invite"
+      extract: "exists"
+    require_origination_runtime_request: &require_origination_runtime_request
+      $result: "var.origination_runtime_request"
+      operator: "not_empty"
+    require_next_hop_request: &require_next_hop_request
+      $result: "var.next_hop_request"
+      operator: "not_empty"
+    require_esrp_held_request: &require_esrp_held_request
+      $result: "var.esrp_held_request"
+      operator: "not_empty"
+    require_lost_request: &require_lost_request
+      $result: "var.lost_request"
+      operator: "not_empty"
+    require_next_hop_response: &require_next_hop_response
+      $result: "var.next_hop_response"
+      operator: "not_empty"
+    require_chfe_held_request: &require_chfe_held_request
+      $result: "var.chfe_held_request"
+      operator: "not_empty"
+    require_bcf_to_esrp_bye: &require_bcf_to_esrp_bye
+      $evidence: "bcf_to_esrp_bye"
+      extract: "exists"
+    require_esrp_to_chfe_ack: &require_esrp_to_chfe_ack
+      $evidence: "esrp_to_chfe_ack"
+      extract: "exists"
+  # --- Conventional prerequisite diagnostics ---
+  errors:
+    err_no_esrp_get_originationroutepolicy_request_found: &err_no_esrp_get_originationroutepolicy_request_found "NOT
+      RUN -> No ESRP GET OriginationRoutePolicy request found"
+    err_no_policy_store_200_ok_for_originationroutepolicy_found: &err_no_policy_store_200_ok_for_originationroutepolicy_found "NOT
+      RUN -> No Policy Store 200 OK for OriginationRoutePolicy found"
+    err_no_bcf_to_esrp_invite_found: &err_no_bcf_to_esrp_invite_found "NOT RUN -> No BCF to ESRP INVITE found"
+    err_no_osp_to_bcf_bye_message_found: &err_no_osp_to_bcf_bye_message_found "NOT RUN -> No OSP to BCF BYE message
+      found"
+    err_no_bcf_to_esrp_sip_invite_found: &err_no_bcf_to_esrp_sip_invite_found "NOT RUN -> No BCF TO ESRP SIP INVITE
+      found"
+    err_no_esrp_to_chfe_sip_invite_found: &err_no_esrp_to_chfe_sip_invite_found "NOT RUN -> No ESRP to CHFE SIP
+      INVITE found"
+    err_no_esrp_get_normalnexthoproutepolicy_request_found: &err_no_esrp_get_normalnexthoproutepolicy_request_found "NOT
+      RUN -> No ESRP GET NormalNextHopRoutePolicy request found"
+    err_no_esrp_to_lis_locationrequest_found: &err_no_esrp_to_lis_locationrequest_found "NOT RUN -> No ESRP to LIS
+      locationRequest found"
+    err_no_esrp_to_ecrf_lvf_findservice_request_found: &err_no_esrp_to_ecrf_lvf_findservice_request_found "NOT RUN
+      -> No ESRP to ECRF-LVF findService request found"
+    err_no_policy_store_200_ok_for_normalnexthoproutepolicy_found: &err_no_policy_store_200_ok_for_normalnexthoproutepolicy_found "NOT
+      RUN -> No Policy Store 200 OK for NormalNextHopRoutePolicy found"
+    err_no_chfe_to_lis_locationrequest_found: &err_no_chfe_to_lis_locationrequest_found "NOT RUN -> No CHFE to LIS
+      locationRequest found"
+    err_no_bcf_to_esrp_bye_message_found: &err_no_bcf_to_esrp_bye_message_found "NOT RUN -> No BCF to ESRP BYE message
+      found"
+    err_no_esrp_to_chfe_ack_found: &err_no_esrp_to_chfe_ack_found "NOT RUN -> NO ESRP to CHFE ACK found"
+  # --- Reusable, check-local preparation steps ---
+  preparation_steps:
+    select_origination_pretest_request: &select_origination_pretest_request
+      method_name: "get_first_http_request"
+      kwargs:
+        packets: *ev_esrp_to_ps_http_packets
+        method: "GET"
+        uri_contains: "policyType=OriginationRoutePolicy"
+      save_result_as: "var.origination_pretest_request"
+    select_origination_pretest_response: &select_origination_pretest_response
+      method_name: "get_first_http_response"
+      kwargs:
+        packets: *ev_ps_to_esrp_http_packets
+        after_packet: "var.origination_pretest_request"
+      save_result_as: "var.origination_pretest_response"
+    select_esrp_notify_request: &select_esrp_notify_request
+      method_name: "get_first_http_request"
+      kwargs:
+        packets: *ev_esrp_to_ps_http_packets
+        method: "GET"
+        uri_contains: "policyType=ESRPNotify"
+      save_result_as: "var.esrp_notify_request"
+    select_esrp_notify_response: &select_esrp_notify_response
+      method_name: "get_first_http_response"
+      kwargs:
+        packets: *ev_ps_to_esrp_http_packets
+        after_packet: "var.esrp_notify_request"
+      save_result_as: "var.esrp_notify_response"
+    select_queue_state_request: &select_queue_state_request
+      method_name: "get_first_http_request"
+      kwargs:
+        packets: *ev_esrp_to_ps_http_packets
+        method: "GET"
+        uri_contains: "policyType=QueueState"
+      save_result_as: "var.queue_state_request"
+    select_queue_state_response: &select_queue_state_response
+      method_name: "get_first_http_response"
+      kwargs:
+        packets: *ev_ps_to_esrp_http_packets
+        after_packet: "var.queue_state_request"
+      save_result_as: "var.queue_state_response"
+    select_element_state_request: &select_element_state_request
+      method_name: "get_first_http_request"
+      kwargs:
+        packets: *ev_esrp_to_ps_http_packets
+        method: "GET"
+        uri_contains: "policyType=ElementState"
+      save_result_as: "var.element_state_request"
+    select_element_state_response: &select_element_state_response
+      method_name: "get_first_http_response"
+      kwargs:
+        packets: *ev_ps_to_esrp_http_packets
+        after_packet: "var.element_state_request"
+      save_result_as: "var.element_state_response"
+    select_service_state_request: &select_service_state_request
+      method_name: "get_first_http_request"
+      kwargs:
+        packets: *ev_esrp_to_ps_http_packets
+        method: "GET"
+        uri_contains: "policyType=ServiceState"
+      save_result_as: "var.service_state_request"
+    select_service_state_response: &select_service_state_response
+      method_name: "get_first_http_response"
+      kwargs:
+        packets: *ev_ps_to_esrp_http_packets
+        after_packet: "var.service_state_request"
+      save_result_as: "var.service_state_response"
+    select_dequeue_registration_request: &select_dequeue_registration_request
+      method_name: "get_first_http_request"
+      kwargs:
+        packets: *ev_esrp_to_ps_http_packets
+        method: "GET"
+        uri_contains: "policyType=DequeueRegistration"
+      save_result_as: "var.dequeue_registration_request"
+    select_dequeue_registration_response: &select_dequeue_registration_response
+      method_name: "get_first_http_response"
+      kwargs:
+        packets: *ev_ps_to_esrp_http_packets
+        after_packet: "var.dequeue_registration_request"
+      save_result_as: "var.dequeue_registration_response"
+    select_origination_runtime_request: &select_origination_runtime_request
+      method_name: "get_first_http_request"
+      kwargs:
+        packets: *ev_esrp_to_ps_http_packets
+        method: "GET"
+        uri_contains: "OriginationRoutePolicy"
+        after_packet: "var.origination_pretest_request"
+        require_after_packet: true
+      save_result_as: "var.origination_runtime_request"
+    select_origination_runtime_response: &select_origination_runtime_response
+      method_name: "get_first_http_response"
+      kwargs:
+        packets: *ev_ps_to_esrp_http_packets
+        after_packet: "var.origination_runtime_request"
+      save_result_as: "var.origination_runtime_response"
+    select_esrp_held_request: &select_esrp_held_request
+      method_name: "get_first_http_request"
+      kwargs:
+        packets:
+          $evidence: "esrp_to_lis_http"
+          extract: "packets"
+          optional: true
+        method: "POST"
+        uri_contains: "/location"
+      save_result_as: "var.esrp_held_request"
+    select_esrp_held_response: &select_esrp_held_response
+      method_name: "get_first_http_response"
+      kwargs:
+        packets:
+          $evidence: "lis_to_esrp_http"
+          extract: "packets"
+          optional: true
+        after_packet: "var.esrp_held_request"
+      save_result_as: "var.esrp_held_response"
+    select_lost_request: &select_lost_request
+      method_name: "get_first_http_request"
+      kwargs:
+        packets:
+          $evidence: "esrp_to_ecrf_http"
+          extract: "packets"
+          optional: true
+        method: "POST"
+        uri_contains: "/LoST"
+      save_result_as: "var.lost_request"
+    select_lost_response: &select_lost_response
+      method_name: "get_first_http_response"
+      kwargs:
+        packets:
+          $evidence: "ecrf_to_esrp_http"
+          extract: "packets"
+          optional: true
+        after_packet: "var.lost_request"
+      save_result_as: "var.lost_response"
+    select_next_hop_request: &select_next_hop_request
+      method_name: "get_first_http_request"
+      kwargs:
+        packets: *ev_esrp_to_ps_http_packets
+        method: "GET"
+        uri_contains: "NormalNextHopRoutePolicy"
+        after_packet: "var.lost_response"
+      save_result_as: "var.next_hop_request"
+    select_next_hop_response: &select_next_hop_response
+      method_name: "get_first_http_response"
+      kwargs:
+        packets: *ev_ps_to_esrp_http_packets
+        after_packet: "var.next_hop_request"
+      save_result_as: "var.next_hop_response"
+    select_chfe_held_request: &select_chfe_held_request
+      method_name: "get_first_http_request"
+      kwargs:
+        packets:
+          $evidence: "chfe_to_lis_http"
+          extract: "packets"
+          optional: true
+        method: "POST"
+        uri_contains: "/location"
+      save_result_as: "var.chfe_held_request"
+    select_chfe_held_response: &select_chfe_held_response
+      method_name: "get_first_http_response"
+      kwargs:
+        packets:
+          $evidence: "lis_to_chfe_http"
+          extract: "packets"
+          optional: true
+        after_packet: "var.chfe_held_request"
+      save_result_as: "var.chfe_held_response"
+    extract_origination_pretest_json: &extract_origination_pretest_json
+      method_name: "get_http_json_body"
+      kwargs:
+        packet: "var.origination_pretest_response"
+      save_result_as: "var.origination_pretest_json"
+    extract_esrp_notify_json: &extract_esrp_notify_json
+      method_name: "get_http_json_body"
+      kwargs:
+        packet: "var.esrp_notify_response"
+      save_result_as: "var.esrp_notify_json"
+    extract_queue_state_json: &extract_queue_state_json
+      method_name: "get_http_json_body"
+      kwargs:
+        packet: "var.queue_state_response"
+      save_result_as: "var.queue_state_json"
+    extract_element_state_json: &extract_element_state_json
+      method_name: "get_http_json_body"
+      kwargs:
+        packet: "var.element_state_response"
+      save_result_as: "var.element_state_json"
+    extract_service_state_json: &extract_service_state_json
+      method_name: "get_http_json_body"
+      kwargs:
+        packet: "var.service_state_response"
+      save_result_as: "var.service_state_json"
+    extract_dequeue_registration_json: &extract_dequeue_registration_json
+      method_name: "get_http_json_body"
+      kwargs:
+        packet: "var.dequeue_registration_response"
+      save_result_as: "var.dequeue_registration_json"
+    extract_origination_runtime_json: &extract_origination_runtime_json
+      method_name: "get_http_json_body"
+      kwargs:
+        packet: "var.origination_runtime_response"
+      save_result_as: "var.origination_runtime_json"
+    extract_next_hop_json: &extract_next_hop_json
+      method_name: "get_http_json_body"
+      kwargs:
+        packet: "var.next_hop_response"
+      save_result_as: "var.next_hop_json"
+    extract_esrp_held_request_xml: &extract_esrp_held_request_xml
+      method_name: "get_http_xml_body"
+      kwargs:
+        packet: "var.esrp_held_request"
+      save_result_as: "var.esrp_held_request_xml"
+    extract_esrp_held_response_xml: &extract_esrp_held_response_xml
+      method_name: "get_http_xml_body"
+      kwargs:
+        packet: "var.esrp_held_response"
+      save_result_as: "var.esrp_held_response_xml"
+    extract_chfe_held_request_xml: &extract_chfe_held_request_xml
+      method_name: "get_http_xml_body"
+      kwargs:
+        packet: "var.chfe_held_request"
+      save_result_as: "var.chfe_held_request_xml"
+    extract_chfe_held_response_xml: &extract_chfe_held_response_xml
+      method_name: "get_http_xml_body"
+      kwargs:
+        packet: "var.chfe_held_response"
+      save_result_as: "var.chfe_held_response_xml"
+    extract_lost_request_xml: &extract_lost_request_xml
+      method_name: "get_http_xml_body"
+      kwargs:
+        packet: "var.lost_request"
+      save_result_as: "var.lost_request_xml"
+    extract_lost_response_xml: &extract_lost_response_xml
+      method_name: "get_http_xml_body"
+      kwargs:
+        packet: "var.lost_response"
+      save_result_as: "var.lost_response_xml"
+    extract_origination_pretest_uri: &extract_origination_pretest_uri
+      method_name: "get_http_request_uri"
+      kwargs:
+        packet: "var.origination_pretest_request"
+      save_result_as: "var.origination_pretest_uri"
+    extract_origination_pretest_queue_parameter: &extract_origination_pretest_queue_parameter
+      method_name: "get_http_uri_parameter"
+      kwargs:
+        uri: "var.origination_pretest_uri"
+        parameter_name: "policyQueueName"
+      save_result_as: "var.origination_pretest_queue_parameter"
+    extract_origination_pretest_queue_name: &extract_origination_pretest_queue_name
+      method_name: "get_qualified_name_part"
+      kwargs:
+        value: "var.origination_pretest_queue_parameter"
+        part: "name"
+      save_result_as: "var.origination_pretest_queue_name"
+    extract_origination_runtime_uri: &extract_origination_runtime_uri
+      method_name: "get_http_request_uri"
+      kwargs:
+        packet: "var.origination_runtime_request"
+      save_result_as: "var.origination_runtime_uri"
+    extract_origination_runtime_queue_parameter: &extract_origination_runtime_queue_parameter
+      method_name: "get_http_uri_parameter"
+      kwargs:
+        uri: "var.origination_runtime_uri"
+        parameter_name: "policyQueueName"
+      save_result_as: "var.origination_runtime_queue_parameter"
+    extract_origination_runtime_queue_name: &extract_origination_runtime_queue_name
+      method_name: "get_qualified_name_part"
+      kwargs:
+        value: "var.origination_runtime_queue_parameter"
+        part: "name"
+      save_result_as: "var.origination_runtime_queue_name"
+    extract_origination_runtime_fqdn: &extract_origination_runtime_fqdn
+      method_name: "get_qualified_name_part"
+      kwargs:
+        value: "var.origination_runtime_queue_parameter"
+        part: "host"
+      save_result_as: "var.origination_runtime_fqdn"
+    extract_next_hop_uri: &extract_next_hop_uri
+      method_name: "get_http_request_uri"
+      kwargs:
+        packet: "var.next_hop_request"
+      save_result_as: "var.next_hop_uri"
+    extract_next_hop_queue_parameter: &extract_next_hop_queue_parameter
+      method_name: "get_http_uri_parameter"
+      kwargs:
+        uri: "var.next_hop_uri"
+        parameter_name: "policyQueueName"
+      save_result_as: "var.next_hop_queue_parameter"
+    extract_next_hop_queue_name: &extract_next_hop_queue_name
+      method_name: "get_qualified_name_part"
+      kwargs:
+        value: "var.next_hop_queue_parameter"
+        part: "name"
+      save_result_as: "var.next_hop_queue_name"
+    extract_next_hop_fqdn: &extract_next_hop_fqdn
+      method_name: "get_qualified_name_part"
+      kwargs:
+        value: "var.next_hop_queue_parameter"
+        part: "host"
+      save_result_as: "var.next_hop_fqdn"
+    extract_origination_pretest_status: &extract_origination_pretest_status
+      method_name: "get_http_response_code"
+      kwargs:
+        packet: "var.origination_pretest_response"
+      save_result_as: "var.origination_pretest_status"
+    extract_esrp_notify_status: &extract_esrp_notify_status
+      method_name: "get_http_response_code"
+      kwargs:
+        packet: "var.esrp_notify_response"
+      save_result_as: "var.esrp_notify_status"
+    extract_queue_state_status: &extract_queue_state_status
+      method_name: "get_http_response_code"
+      kwargs:
+        packet: "var.queue_state_response"
+      save_result_as: "var.queue_state_status"
+    extract_element_state_status: &extract_element_state_status
+      method_name: "get_http_response_code"
+      kwargs:
+        packet: "var.element_state_response"
+      save_result_as: "var.element_state_status"
+    extract_service_state_status: &extract_service_state_status
+      method_name: "get_http_response_code"
+      kwargs:
+        packet: "var.service_state_response"
+      save_result_as: "var.service_state_status"
+    extract_dequeue_registration_status: &extract_dequeue_registration_status
+      method_name: "get_http_response_code"
+      kwargs:
+        packet: "var.dequeue_registration_response"
+      save_result_as: "var.dequeue_registration_status"
+    extract_origination_runtime_status: &extract_origination_runtime_status
+      method_name: "get_http_response_code"
+      kwargs:
+        packet: "var.origination_runtime_response"
+      save_result_as: "var.origination_runtime_status"
+    extract_esrp_held_status: &extract_esrp_held_status
+      method_name: "get_http_response_code"
+      kwargs:
+        packet: "var.esrp_held_response"
+      save_result_as: "var.esrp_held_status"
+    extract_lost_status: &extract_lost_status
+      method_name: "get_http_response_code"
+      kwargs:
+        packet: "var.lost_response"
+      save_result_as: "var.lost_status"
+    extract_next_hop_status: &extract_next_hop_status
+      method_name: "get_http_response_code"
+      kwargs:
+        packet: "var.next_hop_response"
+      save_result_as: "var.next_hop_status"
+    extract_chfe_held_status: &extract_chfe_held_status
+      method_name: "get_http_response_code"
+      kwargs:
+        packet: "var.chfe_held_response"
+      save_result_as: "var.chfe_held_status"
+    extract_esrp_held_uri: &extract_esrp_held_uri
+      method_name: "get_http_request_uri"
+      kwargs:
+        packet: "var.esrp_held_request"
+      save_result_as: "var.esrp_held_uri"
+    extract_chfe_held_uri: &extract_chfe_held_uri
+      method_name: "get_http_request_uri"
+      kwargs:
+        packet: "var.chfe_held_request"
+      save_result_as: "var.chfe_held_uri"
+    sum_osp_bcf_media_lengths: &sum_osp_bcf_media_lengths
+      method_name: "sum_packet_lengths"
+      kwargs:
+        packets:
+          $evidence: "osp_bcf_media"
+          extract: "packets"
+          optional: true
+      save_result_as: "var.osp_bcf_media_length"
+    compare_osp_bcf_media_length: &compare_osp_bcf_media_length
+      method_name: "is_greater_than"
+      kwargs:
+        value: "var.osp_bcf_media_length"
+        threshold: 2
+      save_result_as: "var.osp_bcf_media_valid"
+    sum_bcf_chfe_media_lengths: &sum_bcf_chfe_media_lengths
+      method_name: "sum_packet_lengths"
+      kwargs:
+        packets:
+          $evidence: "bcf_chfe_media"
+          extract: "packets"
+          optional: true
+      save_result_as: "var.bcf_chfe_media_length"
+    compare_bcf_chfe_media_length: &compare_bcf_chfe_media_length
+      method_name: "is_greater_than"
+      kwargs:
+        value: "var.bcf_chfe_media_length"
+        threshold: 2
+      save_result_as: "var.bcf_chfe_media_valid"
+    extract_bcf_emergency_source_values: &extract_bcf_emergency_source_values
+      method_name: "extract_sip_header_values"
+      kwargs:
+        messages: *ev_bcf_to_esrp_invite_first
+        header_name: "Call-Info"
+        header_keyword: "purpose=emergency-source"
+      save_result_as: "var.bcf_emergency_source_values"
+    extract_bcf_to_esrp_invite_raw_geolocation: &extract_bcf_to_esrp_invite_raw_geolocation
+      method_name: "get_header_field_value"
+      kwargs:
+        message: *ev_bcf_to_esrp_invite_first
+        header_name: "Geolocation"
+      save_result_as: "var.bcf_to_esrp_invite_geolocation"
+    extract_esrp_to_chfe_invite_raw_geolocation: &extract_esrp_to_chfe_invite_raw_geolocation
+      method_name: "get_header_field_value"
+      kwargs:
+        message: *ev_esrp_to_chfe_invite_first
+        header_name: "Geolocation"
+      save_result_as: "var.esrp_to_chfe_invite_geolocation"
+
+test_id: "INTEROP_001"
+# --- Executable variation reference and named evidence ---
+variations:
+  - name: *var_2_4_11
+    ref: "variations/INTEROP_001/INTEROP_2.4_VAR_11.yaml"
+    filtering_options:
+      # --- HTTP: original request/response collector sequences ---
+      - id: "esrp_to_ps_http"
+        message_type: "other"
+        src_interface: "IF_ESRP_PS"
+        dst_interface: "IF_PS_ESRP"
+        packet_type: "HTTP"
+        collection_mode: "requests"
+      - id: "ps_to_esrp_http"
+        message_type: "other"
+        src_interface: "IF_PS_ESRP"
+        dst_interface: "IF_ESRP_PS"
+        packet_type: "HTTP"
+        collection_mode: "responses"
+      - id: "esrp_to_lis_http"
+        message_type: "other"
+        src_interface: "IF_ESRP_LIS"
+        dst_interface: "IF_LIS_ESRP"
+        packet_type: "HTTP"
+        collection_mode: "requests"
+      - id: "lis_to_esrp_http"
+        message_type: "other"
+        src_interface: "IF_LIS_ESRP"
+        dst_interface: "IF_ESRP_LIS"
+        packet_type: "HTTP"
+        collection_mode: "responses"
+      - id: "esrp_to_ecrf_http"
+        message_type: "other"
+        src_interface: "IF_ESRP_ECRF-LVF"
+        dst_interface: "IF_ECRF-LVF_ESRP"
+        packet_type: "HTTP"
+        collection_mode: "requests"
+      - id: "ecrf_to_esrp_http"
+        message_type: "other"
+        src_interface: "IF_ECRF-LVF_ESRP"
+        dst_interface: "IF_ESRP_ECRF-LVF"
+        packet_type: "HTTP"
+        collection_mode: "responses"
+      - id: "chfe_to_lis_http"
+        message_type: "other"
+        src_interface: "IF_CHFE_LIS"
+        dst_interface: "IF_LIS_CHFE"
+        packet_type: "HTTP"
+        collection_mode: "requests"
+      - id: "lis_to_chfe_http"
+        message_type: "other"
+        src_interface: "IF_LIS_CHFE"
+        dst_interface: "IF_CHFE_LIS"
+        packet_type: "HTTP"
+        collection_mode: "responses"
+      # --- SIP: call setup, answer and teardown ---
+      - id: "osp_to_bcf_invite"
+        message_type: "stimulus"
+        src_interface: "IF_OSP_BCF"
+        dst_interface: "IF_BCF_OSP"
+        sip_method: "INVITE"
+        packet_type: "SIP"
+        collection_mode: "requests"
+      - id: "bcf_to_esrp_invite"
+        message_type: "other"
+        src_interface: "IF_BCF_ESRP"
+        dst_interface: "IF_ESRP_BCF"
+        sip_method: "INVITE"
+        packet_type: "SIP"
+        collection_mode: "requests"
+      - id: "esrp_to_chfe_invite"
+        message_type: "output"
+        src_interface: "IF_ESRP_CHFE"
+        dst_interface: "IF_CHFE_ESRP"
+        sip_method: "INVITE"
+        packet_type: "SIP"
+        collection_mode: "requests"
+      - id: "bcf_to_osp_100_trying"
+        message_type: "output"
+        src_interface: "IF_BCF_OSP"
+        dst_interface: "IF_OSP_BCF"
+        response_status_code: "100"
+        packet_type: "SIP"
+        collection_mode: "responses"
+      - id: "bcf_to_osp_200_ok"
+        message_type: "output"
+        src_interface: "IF_BCF_OSP"
+        dst_interface: "IF_OSP_BCF"
+        sip_response_method: "INVITE"
+        response_status_code: "200"
+        packet_type: "SIP"
+        collection_mode: "responses"
+      - id: "esrp_to_bcf_100_trying"
+        message_type: "other"
+        src_interface: "IF_ESRP_BCF"
+        dst_interface: "IF_BCF_ESRP"
+        response_status_code: "100"
+        packet_type: "SIP"
+        collection_mode: "responses"
+      - id: "esrp_to_bcf_200_ok"
+        message_type: "other"
+        src_interface: "IF_ESRP_BCF"
+        dst_interface: "IF_BCF_ESRP"
+        sip_response_method: "INVITE"
+        response_status_code: "200"
+        packet_type: "SIP"
+        collection_mode: "responses"
+      - id: "chfe_to_esrp_200_ok"
+        message_type: "other"
+        src_interface: "IF_CHFE_ESRP"
+        dst_interface: "IF_ESRP_CHFE"
+        sip_response_method: "INVITE"
+        response_status_code: "200"
+        packet_type: "SIP"
+        collection_mode: "responses"
+      - id: "osp_to_bcf_ack"
+        message_type: "stimulus"
+        src_interface: "IF_OSP_BCF"
+        dst_interface: "IF_BCF_OSP"
+        sip_method: "ACK"
+        packet_type: "SIP"
+        collection_mode: "requests"
+      - id: "bcf_to_esrp_ack"
+        message_type: "other"
+        src_interface: "IF_BCF_ESRP"
+        dst_interface: "IF_ESRP_BCF"
+        sip_method: "ACK"
+        packet_type: "SIP"
+        collection_mode: "requests"
+      - id: "esrp_to_chfe_ack"
+        message_type: "output"
+        src_interface: "IF_ESRP_CHFE"
+        dst_interface: "IF_CHFE_ESRP"
+        sip_method: "ACK"
+        packet_type: "SIP"
+        collection_mode: "requests"
+      - id: "bcf_to_osp_180_ringing"
+        message_type: "other"
+        src_interface: "IF_BCF_OSP"
+        dst_interface: "IF_OSP_BCF"
+        response_status_code: "180"
+        packet_type: "SIP"
+        collection_mode: "responses"
+      - id: "esrp_to_bcf_180_ringing"
+        message_type: "other"
+        src_interface: "IF_ESRP_BCF"
+        dst_interface: "IF_BCF_ESRP"
+        response_status_code: "180"
+        packet_type: "SIP"
+        collection_mode: "responses"
+      - id: "chfe_to_esrp_180_ringing"
+        message_type: "other"
+        src_interface: "IF_CHFE_ESRP"
+        dst_interface: "IF_ESRP_CHFE"
+        response_status_code: "180"
+        packet_type: "SIP"
+        collection_mode: "responses"
+      - id: "osp_to_bcf_bye"
+        message_type: "other"
+        src_interface: "IF_OSP_BCF"
+        dst_interface: "IF_BCF_OSP"
+        sip_method: "BYE"
+        packet_type: "SIP"
+        collection_mode: "requests"
+      - id: "bcf_to_esrp_bye"
+        message_type: "other"
+        src_interface: "IF_BCF_ESRP"
+        dst_interface: "IF_ESRP_BCF"
+        sip_method: "BYE"
+        packet_type: "SIP"
+        collection_mode: "requests"
+      - id: "esrp_to_chfe_bye"
+        message_type: "other"
+        src_interface: "IF_ESRP_CHFE"
+        dst_interface: "IF_CHFE_ESRP"
+        sip_method: "BYE"
+        packet_type: "SIP"
+        collection_mode: "requests"
+      # --- Media: combined UDP/RTP collection in both directions ---
+      - id: "osp_bcf_media"
+        message_type: "other"
+        src_interface: "IF_OSP_BCF"
+        dst_interface: "IF_BCF_OSP"
+        packet_type:
+          - "UDP"
+          - "RTP"
+        collection_mode: "all"
+      - id: "bcf_chfe_media"
+        message_type: "other"
+        src_interface: "IF_BCF_CHFE"
+        dst_interface: "IF_CHFE_BCF"
+        packet_type:
+          - "UDP"
+          - "RTP"
+        collection_mode: "all"
+# --- Requirement definitions and assessment checks ---
+# Each named conventional check is declared exactly once.
+requirements:
+  - name: "RQ_INTEROP_001"
+    variations: []
+    checks:
+      - name: "ESRP sends first GET OriginationRoutePolicy to Policy Store (pre-test)"
+        check: "is_data_present"
+        evidence: "esrp_to_ps_http"
+        prep_steps:
+          - *select_origination_pretest_request
+        parameters:
+          test_data: "var.origination_pretest_request"
+          error: "FAILED -> ESRP did not send GET OriginationRoutePolicy to Policy Store before the call"
+      - name: "Validate policyQueueName value requested by ESRP for OriginationRoutePolicy (pre-test)"
+        check: "validate_policy_queue_name_requested"
+        evidence: "esrp_to_ps_http"
+        prep_steps:
+          - *select_origination_pretest_request
+          - *extract_origination_pretest_uri
+          - *extract_origination_pretest_queue_parameter
+          - *extract_origination_pretest_queue_name
+        precondition: *require_origination_pretest_request
+        precondition_error: *err_no_esrp_get_originationroutepolicy_request_found
+        parameters:
+          queue_name: "var.origination_pretest_queue_name"
+          policy_type: "OriginationRoutePolicy"
+          expected_policy_queue_name: *esrp_policy_queue_name
+          iut_fqdn: *if_esrp_chfe_fqdn_or_ip
+      - name: "Policy Store sends 200 OK to ESRP for OriginationRoutePolicy request (pre-test)"
+        check: "validate_response_code_class"
+        evidence:
+          - "esrp_to_ps_http"
+          - "ps_to_esrp_http"
+        prep_steps:
+          - *select_origination_pretest_request
+          - *select_origination_pretest_response
+          - *extract_origination_pretest_status
+        precondition: *require_origination_pretest_request
+        precondition_error: *err_no_esrp_get_originationroutepolicy_request_found
+        parameters:
+          expected_response_code_class: *http_success_class
+          response_code: "var.origination_pretest_status"
+      - name: "Validate PolicyArray json format for OriginationRoutePolicy (pre-test)"
+        check: "test_policy_array_elements_are_valid"
+        evidence:
+          - "esrp_to_ps_http"
+          - "ps_to_esrp_http"
+        prep_steps:
+          - *select_origination_pretest_request
+          - *select_origination_pretest_response
+          - *extract_origination_pretest_json
+        precondition:
+          $result: "var.origination_pretest_response"
+          operator: "not_empty"
+        precondition_error: *err_no_policy_store_200_ok_for_originationroutepolicy_found
+        parameters:
+          policy_store_data: "var.origination_pretest_json"
+
+  - name: "RQ_INTEROP_002"
+    variations: []
+    checks:
+      - name: "ESRP sends GET ESRPNotify policy to Policy Store"
+        check: "is_data_present"
+        evidence: "esrp_to_ps_http"
+        prep_steps:
+          - *select_esrp_notify_request
+        parameters:
+          test_data: "var.esrp_notify_request"
+          error: "FAILED -> ESRP did not send GET ESRPNotify to Policy Store"
+      - name: "Policy Store sends 200 OK to ESRP for ESRPNotify request"
+        check: "validate_response_code_class"
+        evidence:
+          - "esrp_to_ps_http"
+          - "ps_to_esrp_http"
+        prep_steps:
+          - *select_esrp_notify_request
+          - *select_esrp_notify_response
+          - *extract_esrp_notify_status
+        precondition:
+          $result: "var.esrp_notify_request"
+          operator: "not_empty"
+        precondition_error: "NOT RUN -> No ESRP GET ESRPNotify request found"
+        parameters:
+          expected_response_code_class: *http_success_class
+          response_code: "var.esrp_notify_status"
+      - name: "Validate PolicyArray json format for ESRPNotify"
+        check: "test_policy_array_elements_are_valid"
+        evidence:
+          - "esrp_to_ps_http"
+          - "ps_to_esrp_http"
+        prep_steps:
+          - *select_esrp_notify_request
+          - *select_esrp_notify_response
+          - *extract_esrp_notify_json
+        precondition:
+          $result: "var.esrp_notify_response"
+          operator: "not_empty"
+        precondition_error: "NOT RUN -> No Policy Store 200 OK for ESRPNotify found"
+        parameters:
+          policy_store_data: "var.esrp_notify_json"
+
+  - name: "RQ_INTEROP_003"
+    variations: []
+    checks:
+      - name: "ESRP sends GET QueueState policy to Policy Store"
+        check: "is_data_present"
+        evidence: "esrp_to_ps_http"
+        prep_steps:
+          - *select_queue_state_request
+        parameters:
+          test_data: "var.queue_state_request"
+          error: "FAILED -> ESRP did not send GET QueueState to Policy Store"
+      - name: "Policy Store sends 200 OK to ESRP for QueueState request"
+        check: "validate_response_code_class"
+        evidence:
+          - "esrp_to_ps_http"
+          - "ps_to_esrp_http"
+        prep_steps:
+          - *select_queue_state_request
+          - *select_queue_state_response
+          - *extract_queue_state_status
+        precondition:
+          $result: "var.queue_state_request"
+          operator: "not_empty"
+        precondition_error: "NOT RUN -> No ESRP GET QueueState request found"
+        parameters:
+          expected_response_code_class: *http_success_class
+          response_code: "var.queue_state_status"
+      - name: "Validate PolicyArray json format for QueueState"
+        check: "test_policy_array_elements_are_valid"
+        evidence:
+          - "esrp_to_ps_http"
+          - "ps_to_esrp_http"
+        prep_steps:
+          - *select_queue_state_request
+          - *select_queue_state_response
+          - *extract_queue_state_json
+        precondition:
+          $result: "var.queue_state_response"
+          operator: "not_empty"
+        precondition_error: "NOT RUN -> No Policy Store 200 OK for QueueState found"
+        parameters:
+          policy_store_data: "var.queue_state_json"
+
+  - name: "RQ_INTEROP_004"
+    variations: []
+    checks:
+      - name: "ESRP sends GET ElementState policy to Policy Store"
+        check: "is_data_present"
+        evidence: "esrp_to_ps_http"
+        prep_steps:
+          - *select_element_state_request
+        parameters:
+          test_data: "var.element_state_request"
+          error: "FAILED -> ESRP did not send GET ElementState to Policy Store"
+      - name: "Policy Store sends 200 OK to ESRP for ElementState request"
+        check: "validate_response_code_class"
+        evidence:
+          - "esrp_to_ps_http"
+          - "ps_to_esrp_http"
+        prep_steps:
+          - *select_element_state_request
+          - *select_element_state_response
+          - *extract_element_state_status
+        precondition:
+          $result: "var.element_state_request"
+          operator: "not_empty"
+        precondition_error: "NOT RUN -> No ESRP GET ElementState request found"
+        parameters:
+          expected_response_code_class: *http_success_class
+          response_code: "var.element_state_status"
+      - name: "Validate PolicyArray json format for ElementState"
+        check: "test_policy_array_elements_are_valid"
+        evidence:
+          - "esrp_to_ps_http"
+          - "ps_to_esrp_http"
+        prep_steps:
+          - *select_element_state_request
+          - *select_element_state_response
+          - *extract_element_state_json
+        precondition:
+          $result: "var.element_state_response"
+          operator: "not_empty"
+        precondition_error: "NOT RUN -> No Policy Store 200 OK for ElementState found"
+        parameters:
+          policy_store_data: "var.element_state_json"
+
+  - name: "RQ_INTEROP_005"
+    variations: []
+    checks:
+      - name: "ESRP sends GET ServiceState policy to Policy Store"
+        check: "is_data_present"
+        evidence: "esrp_to_ps_http"
+        prep_steps:
+          - *select_service_state_request
+        parameters:
+          test_data: "var.service_state_request"
+          error: "FAILED -> ESRP did not send GET ServiceState to Policy Store"
+      - name: "Policy Store sends 200 OK to ESRP for ServiceState request"
+        check: "validate_response_code_class"
+        evidence:
+          - "esrp_to_ps_http"
+          - "ps_to_esrp_http"
+        prep_steps:
+          - *select_service_state_request
+          - *select_service_state_response
+          - *extract_service_state_status
+        precondition:
+          $result: "var.service_state_request"
+          operator: "not_empty"
+        precondition_error: "NOT RUN -> No ESRP GET ServiceState request found"
+        parameters:
+          expected_response_code_class: *http_success_class
+          response_code: "var.service_state_status"
+      - name: "Validate PolicyArray json format for ServiceState"
+        check: "test_policy_array_elements_are_valid"
+        evidence:
+          - "esrp_to_ps_http"
+          - "ps_to_esrp_http"
+        prep_steps:
+          - *select_service_state_request
+          - *select_service_state_response
+          - *extract_service_state_json
+        precondition:
+          $result: "var.service_state_response"
+          operator: "not_empty"
+        precondition_error: "NOT RUN -> No Policy Store 200 OK for ServiceState found"
+        parameters:
+          policy_store_data: "var.service_state_json"
+
+  - name: "RQ_INTEROP_006"
+    variations: []
+    checks:
+      - name: "ESRP sends GET DequeueRegistration policy to Policy Store"
+        check: "is_data_present"
+        evidence: "esrp_to_ps_http"
+        prep_steps:
+          - *select_dequeue_registration_request
+        parameters:
+          test_data: "var.dequeue_registration_request"
+          error: "FAILED -> ESRP did not send GET DequeueRegistration to Policy Store"
+      - name: "Policy Store sends 200 OK to ESRP for DequeueRegistration request"
+        check: "validate_response_code_class"
+        evidence:
+          - "esrp_to_ps_http"
+          - "ps_to_esrp_http"
+        prep_steps:
+          - *select_dequeue_registration_request
+          - *select_dequeue_registration_response
+          - *extract_dequeue_registration_status
+        precondition:
+          $result: "var.dequeue_registration_request"
+          operator: "not_empty"
+        precondition_error: "NOT RUN -> No ESRP GET DequeueRegistration request found"
+        parameters:
+          expected_response_code_class: *http_success_class
+          response_code: "var.dequeue_registration_status"
+      - name: "Validate PolicyArray json format for DequeueRegistration"
+        check: "test_policy_array_elements_are_valid"
+        evidence:
+          - "esrp_to_ps_http"
+          - "ps_to_esrp_http"
+        prep_steps:
+          - *select_dequeue_registration_request
+          - *select_dequeue_registration_response
+          - *extract_dequeue_registration_json
+        precondition:
+          $result: "var.dequeue_registration_response"
+          operator: "not_empty"
+        precondition_error: "NOT RUN -> No Policy Store 200 OK for DequeueRegistration found"
+        parameters:
+          policy_store_data: "var.dequeue_registration_json"
+  - name: "RQ_INTEROP_011"
+    variations: []
+  - name: "RQ_INTEROP_012"
+    variations: []
+  - name: "RQ_INTEROP_013"
+    variations: []
+  - name: "RQ_INTEROP_014"
+    variations: []
+
+  - name: "RQ_INTEROP_015"
+    variations: []
+    checks:
+      - name: "BCF receives the INVITE from OSP"
+        check: "is_data_present"
+        evidence: "osp_to_bcf_invite"
+        parameters:
+          test_data: *ev_osp_to_bcf_invite_first
+          error: "FAILED -> BCF did not receive INVITE from OSP"
+
+  - name: "RQ_INTEROP_017"
+    variations: []
+    checks:
+      - name: "BCF sends 100 Trying to OSP"
+        check: "is_data_present"
+        evidence: "bcf_to_osp_100_trying"
+        parameters:
+          test_data:
+            $evidence: "bcf_to_osp_100_trying"
+            extract: "first"
+            optional: true
+          error: "FAILED -> BCF did not send 100 Trying to OSP"
+  - name: "RQ_INTEROP_019"
+    variations: []
+  - name: "RQ_INTEROP_020"
+    variations: []
+
+  - name: "RQ_INTEROP_021"
+    variations: []
+    checks:
+      - name: "BCF sends INVITE to ESRP"
+        check: "is_data_present"
+        evidence: "bcf_to_esrp_invite"
+        parameters:
+          test_data: *ev_bcf_to_esrp_invite_first
+          error: "FAILED -> BCF did not send INVITE to ESRP"
+  - name: "RQ_INTEROP_023"
+    variations: []
+
+  - name: "RQ_INTEROP_025"
+    variations: []
+    checks:
+      - name: "ESRP sends 100 Trying to BCF"
+        check: "is_data_present"
+        evidence:
+          - "esrp_to_bcf_100_trying"
+          - "bcf_to_esrp_invite"
+        precondition: *require_bcf_to_esrp_invite
+        precondition_error: *err_no_bcf_to_esrp_sip_invite_found
+        parameters:
+          test_data:
+            $evidence: "esrp_to_bcf_100_trying"
+            extract: "first"
+            optional: true
+          error: "FAILED -> ESRP did not send 100 Trying to BCF"
+  - name: "RQ_INTEROP_027"
+    variations: []
+
+  - name: "RQ_INTEROP_029"
+    variations: []
+    checks:
+      - name: "ESRP sends GET OriginationRoutePolicy to Policy Store"
+        check: "is_data_present"
+        evidence:
+          - "esrp_to_ps_http"
+          - "esrp_to_chfe_invite"
+        prep_steps:
+          - *select_origination_pretest_request
+          - *select_origination_runtime_request
+        precondition: *require_esrp_to_chfe_invite
+        precondition_error: *err_no_esrp_to_chfe_sip_invite_found
+        parameters:
+          test_data: "var.origination_runtime_request"
+          error: "FAILED -> ESRP did not send GET OriginationRoutePolicy to Policy Store"
+      - name: "Validate ESRP to Policy Store OriginationRoutePolicy contains device (ESRP) FQDN"
+        check: "validate_device_fqdn_in_policy_request"
+        evidence: "esrp_to_ps_http"
+        prep_steps:
+          - *select_origination_pretest_request
+          - *select_origination_runtime_request
+          - *extract_origination_runtime_uri
+          - *extract_origination_runtime_queue_parameter
+          - *extract_origination_runtime_fqdn
+        precondition: *require_origination_runtime_request
+        precondition_error: *err_no_esrp_get_originationroutepolicy_request_found
+        parameters:
+          fqdn: "var.origination_runtime_fqdn"
+          expected_fqdn: *if_esrp_chfe_fqdn_or_ip
+          device_descr: "ESRP"
+      - name: "Validate policyQueueName value requested by ESRP for OriginationRoutePolicy"
+        check: "validate_policy_queue_name_requested"
+        evidence: "esrp_to_ps_http"
+        prep_steps:
+          - *select_origination_pretest_request
+          - *select_origination_runtime_request
+          - *extract_origination_runtime_uri
+          - *extract_origination_runtime_queue_parameter
+          - *extract_origination_runtime_queue_name
+        precondition: *require_origination_runtime_request
+        precondition_error: *err_no_esrp_get_originationroutepolicy_request_found
+        parameters:
+          queue_name: "var.origination_runtime_queue_name"
+          policy_type: "OriginationRoutePolicy"
+          expected_policy_queue_name: *esrp_policy_queue_name
+          iut_fqdn: *if_esrp_chfe_fqdn_or_ip
+  - name: "RQ_INTEROP_031"
+    variations: []
+
+  - name: "RQ_INTEROP_033"
+    variations: []
+    checks:
+      - name: "Policy Store sends 200 OK to ESRP for OriginationRoutePolicy request"
+        check: "validate_response_code_class"
+        evidence:
+          - "esrp_to_ps_http"
+          - "ps_to_esrp_http"
+        prep_steps:
+          - *select_origination_pretest_request
+          - *select_origination_runtime_request
+          - *select_origination_runtime_response
+          - *extract_origination_runtime_status
+        precondition: *require_origination_runtime_request
+        precondition_error: *err_no_esrp_get_originationroutepolicy_request_found
+        parameters:
+          expected_response_code_class: *http_success_class
+          response_code: "var.origination_runtime_status"
+      - name: "Validate PolicyArray json format for OriginationRoutePolicy"
+        check: "test_policy_array_elements_are_valid"
+        evidence:
+          - "esrp_to_ps_http"
+          - "ps_to_esrp_http"
+        prep_steps:
+          - *select_origination_pretest_request
+          - *select_origination_runtime_request
+          - *select_origination_runtime_response
+          - *extract_origination_runtime_json
+        precondition:
+          $result: "var.origination_runtime_response"
+          operator: "not_empty"
+        precondition_error: *err_no_policy_store_200_ok_for_originationroutepolicy_found
+        parameters:
+          policy_store_data: "var.origination_runtime_json"
+  - name: "RQ_INTEROP_034"
+    variations: []
+  - name: "RQ_INTEROP_036"
+    variations: []
+
+  - name: "RQ_INTEROP_038"
+    variations: []
+    checks:
+      - name: "ESRP sends POST HELD locationRequest to LIS"
+        check: "is_data_present"
+        evidence:
+          - "esrp_to_lis_http"
+          - "esrp_to_chfe_invite"
+        prep_steps:
+          - *select_esrp_held_request
+        precondition: *require_esrp_to_chfe_invite
+        precondition_error: *err_no_esrp_to_chfe_sip_invite_found
+        parameters:
+          test_data: "var.esrp_held_request"
+          error: "FAILED -> ESRP did not send POST HELD locationRequest to LIS"
+  - name: "RQ_INTEROP_039"
+    variations: []
+  - name: "RQ_INTEROP_040"
+    variations: []
+
+  - name: "RQ_INTEROP_041"
+    variations: []
+    checks:
+      - name: "Validate ESRP contains OSP information"
+        check: "validate_held_request_geolocation"
+        evidence:
+          - "esrp_to_lis_http"
+          - "bcf_to_esrp_invite"
+        prep_steps:
+          - *select_esrp_held_request
+          - *extract_esrp_held_uri
+          - *extract_bcf_to_esrp_invite_raw_geolocation
+        precondition: *require_esrp_held_request
+        precondition_error: *err_no_esrp_to_lis_locationrequest_found
+        parameters:
+          request_uri: "var.esrp_held_uri"
+          geolocation: "var.bcf_to_esrp_invite_geolocation"
+      - name: "Validate ESRP send valid locationRequest data"
+        check: "validate_held_location_request_xml"
+        evidence: "esrp_to_lis_http"
+        prep_steps:
+          - *select_esrp_held_request
+          - *extract_esrp_held_request_xml
+        precondition: *require_esrp_held_request
+        precondition_error: *err_no_esrp_to_lis_locationrequest_found
+        parameters:
+          xml_body: "var.esrp_held_request_xml"
+  - name: "RQ_INTEROP_043"
+    variations: []
+
+  - name: "RQ_INTEROP_044"
+    variations: []
+    checks:
+      - name: "LIS sends 200 OK locationResponse to ESRP"
+        check: "validate_response_code_class"
+        evidence:
+          - "esrp_to_lis_http"
+          - "lis_to_esrp_http"
+        prep_steps:
+          - *select_esrp_held_request
+          - *select_esrp_held_response
+          - *extract_esrp_held_status
+        precondition: *require_esrp_held_request
+        precondition_error: *err_no_esrp_to_lis_locationrequest_found
+        parameters:
+          expected_response_code_class: *http_success_class
+          response_code: "var.esrp_held_status"
+      - name: "Validate LIS locationResponse to ESRP"
+        check: "validate_held_location_response_xml"
+        evidence:
+          - "esrp_to_lis_http"
+          - "lis_to_esrp_http"
+        prep_steps:
+          - *select_esrp_held_request
+          - *select_esrp_held_response
+          - *extract_esrp_held_response_xml
+        precondition:
+          $result: "var.esrp_held_response"
+          operator: "not_empty"
+        precondition_error: "NOT RUN -> No LIS locationResponse to ESRP found"
+        parameters:
+          xml_body: "var.esrp_held_response_xml"
+  - name: "RQ_INTEROP_045"
+    variations: []
+  - name: "RQ_INTEROP_047"
+    variations: []
+  - name: "RQ_INTEROP_049"
+    variations: []
+  - name: "RQ_INTEROP_050"
+    variations: []
+  - name: "RQ_INTEROP_051"
+    variations: []
+  - name: "RQ_INTEROP_053"
+    variations: []
+  - name: "RQ_INTEROP_054"
+    variations: []
+  - name: "RQ_INTEROP_056"
+    variations: []
+  - name: "RQ_INTEROP_058"
+    variations: []
+
+  - name: "RQ_INTEROP_061"
+    variations: []
+    checks:
+      - name: "ESRP sends POST LoST findService to ECRF-LVF"
+        check: "is_data_present"
+        evidence:
+          - "esrp_to_ecrf_http"
+          - "esrp_to_chfe_invite"
+        prep_steps:
+          - *select_lost_request
+        precondition: *require_esrp_to_chfe_invite
+        precondition_error: *err_no_esrp_to_chfe_sip_invite_found
+        parameters:
+          test_data: "var.lost_request"
+          error: "FAILED -> ESRP did not send POST LoST findService to ECRF-LVF"
+      - name: "Validate ESRP to ECRF-LVF request is not malformed"
+        check: "validate_xml_body"
+        evidence: "esrp_to_ecrf_http"
+        prep_steps:
+          - *select_lost_request
+          - *extract_lost_request_xml
+        precondition: *require_lost_request
+        precondition_error: *err_no_esrp_to_ecrf_lvf_findservice_request_found
+        parameters:
+          xml_body: "var.lost_request_xml"
+          message_descr: "ESRP to ECRF-LVF findService request"
+  - name: "RQ_INTEROP_063"
+    variations: []
+
+  - name: "RQ_INTEROP_065"
+    variations: []
+    checks:
+      - name: "ECRF-LVF sends 200 OK to ESRP"
+        check: "validate_response_code_class"
+        evidence:
+          - "esrp_to_ecrf_http"
+          - "ecrf_to_esrp_http"
+        prep_steps:
+          - *select_lost_request
+          - *select_lost_response
+          - *extract_lost_status
+        precondition: *require_lost_request
+        precondition_error: *err_no_esrp_to_ecrf_lvf_findservice_request_found
+        parameters:
+          expected_response_code_class: *http_success_class
+          response_code: "var.lost_status"
+      - name: "Validate ECRF-LVF http response for findService"
+        check: "test_http_lost_find_service_response"
+        evidence:
+          - "esrp_to_ecrf_http"
+          - "ecrf_to_esrp_http"
+        prep_steps:
+          - *select_lost_request
+          - *extract_lost_request_xml
+          - *select_lost_response
+          - *extract_lost_response_xml
+        precondition:
+          $result: "var.lost_response"
+          operator: "not_empty"
+        precondition_error: "NOT RUN -> No ECRF-LVF response to ESRP findService request found"
+        parameters:
+          stimulus_xml: "var.lost_request_xml"
+          output_xml: "var.lost_response_xml"
+  - name: "RQ_INTEROP_067"
+    variations: []
+
+  - name: "RQ_INTEROP_069"
+    variations: []
+    checks:
+      - name: "ESRP send GET NormalNextHopRoutePolicy to Policy Store"
+        check: "is_data_present"
+        evidence:
+          - "esrp_to_ecrf_http"
+          - "ecrf_to_esrp_http"
+          - "esrp_to_ps_http"
+          - "esrp_to_chfe_invite"
+        prep_steps:
+          - *select_lost_request
+          - *select_lost_response
+          - *select_next_hop_request
+        precondition: *require_esrp_to_chfe_invite
+        precondition_error: *err_no_esrp_to_chfe_sip_invite_found
+        parameters:
+          test_data: "var.next_hop_request"
+          error: "FAILED -> ESRP did not send GET NormalNextHopRoutePolicy to Policy Store"
+      - name: "Validate ESRP to Policy Store NormalNextHopRoutePolicy contains device (CHFE) FQDN"
+        check: "validate_device_fqdn_in_policy_request"
+        evidence:
+          - "esrp_to_ecrf_http"
+          - "ecrf_to_esrp_http"
+          - "esrp_to_ps_http"
+        prep_steps:
+          - *select_lost_request
+          - *select_lost_response
+          - *select_next_hop_request
+          - *extract_next_hop_uri
+          - *extract_next_hop_queue_parameter
+          - *extract_next_hop_fqdn
+        precondition: *require_next_hop_request
+        precondition_error: *err_no_esrp_get_normalnexthoproutepolicy_request_found
+        parameters:
+          fqdn: "var.next_hop_fqdn"
+          expected_fqdn: *if_chfe_esrp_fqdn_or_ip
+          device_descr: "CHFE"
+      - name: "Validate policyQueueName value requested by ESRP for NormalNextHopRoutePolicy"
+        check: "validate_policy_queue_name_requested"
+        evidence:
+          - "esrp_to_ecrf_http"
+          - "ecrf_to_esrp_http"
+          - "esrp_to_ps_http"
+        prep_steps:
+          - *select_lost_request
+          - *select_lost_response
+          - *select_next_hop_request
+          - *extract_next_hop_uri
+          - *extract_next_hop_queue_parameter
+          - *extract_next_hop_queue_name
+        precondition: *require_next_hop_request
+        precondition_error: *err_no_esrp_get_normalnexthoproutepolicy_request_found
+        parameters:
+          queue_name: "var.next_hop_queue_name"
+          policy_type: "NormalNextHopRoutePolicy"
+          expected_policy_queue_name: *chfe_policy_queue_name
+          iut_fqdn: *if_chfe_esrp_fqdn_or_ip
+      - name: "Validate that PS NextHopRoutePolicy response to ESRP response contains RouteAction"
+        check: "validate_route_action_in_policy_response"
+        evidence:
+          - "esrp_to_ecrf_http"
+          - "ecrf_to_esrp_http"
+          - "esrp_to_ps_http"
+          - "ps_to_esrp_http"
+        prep_steps:
+          - *select_lost_request
+          - *select_lost_response
+          - *select_next_hop_request
+          - *select_next_hop_response
+          - *extract_next_hop_json
+        precondition: *require_next_hop_response
+        precondition_error: *err_no_policy_store_200_ok_for_normalnexthoproutepolicy_found
+        parameters:
+          policy_store_data: "var.next_hop_json"
+  - name: "RQ_INTEROP_070"
+    variations: []
+  - name: "RQ_INTEROP_071"
+    variations: []
+  - name: "RQ_INTEROP_073"
+    variations: []
+
+  - name: "RQ_INTEROP_075"
+    variations: []
+    checks:
+      - name: "Policy Store sends 200 OK to ESRP for NormalNextHopRoutePolicy request"
+        check: "validate_response_code_class"
+        evidence:
+          - "esrp_to_ecrf_http"
+          - "ecrf_to_esrp_http"
+          - "esrp_to_ps_http"
+          - "ps_to_esrp_http"
+        prep_steps:
+          - *select_lost_request
+          - *select_lost_response
+          - *select_next_hop_request
+          - *select_next_hop_response
+          - *extract_next_hop_status
+        precondition: *require_next_hop_request
+        precondition_error: *err_no_esrp_get_normalnexthoproutepolicy_request_found
+        parameters:
+          expected_response_code_class: *http_success_class
+          response_code: "var.next_hop_status"
+      - name: "Validate PolicyArray json format for NormalNextHopRoutePolicy"
+        check: "test_policy_array_elements_are_valid"
+        evidence:
+          - "esrp_to_ecrf_http"
+          - "ecrf_to_esrp_http"
+          - "esrp_to_ps_http"
+          - "ps_to_esrp_http"
+        prep_steps:
+          - *select_lost_request
+          - *select_lost_response
+          - *select_next_hop_request
+          - *select_next_hop_response
+          - *extract_next_hop_json
+        precondition: *require_next_hop_response
+        precondition_error: *err_no_policy_store_200_ok_for_normalnexthoproutepolicy_found
+        parameters:
+          policy_store_data: "var.next_hop_json"
+  - name: "RQ_INTEROP_076"
+    variations: []
+  - name: "RQ_INTEROP_078"
+    variations: []
+  - name: "RQ_INTEROP_080"
+    variations: []
+  - name: "RQ_INTEROP_081"
+    variations: []
+  - name: "RQ_INTEROP_082"
+    variations: []
+  - name: "RQ_INTEROP_083"
+    variations: []
+  - name: "RQ_INTEROP_086"
+    variations: []
+  - name: "RQ_INTEROP_088"
+    variations: []
+  - name: "RQ_INTEROP_090"
+    variations: []
+  - name: "RQ_INTEROP_092"
+    variations: []
+  - name: "RQ_INTEROP_094"
+    variations: []
+  - name: "RQ_INTEROP_095"
+    variations: []
+  - name: "RQ_INTEROP_105"
+    variations: []
+
+  - name: "RQ_INTEROP_112"
+    variations: []
+    checks:
+      - name: "ESRP send SIP INVITE to CHFE"
+        check: "is_data_present"
+        evidence:
+          - "esrp_to_chfe_invite"
+          - "bcf_to_esrp_invite"
+        precondition: *require_bcf_to_esrp_invite
+        precondition_error: *err_no_bcf_to_esrp_sip_invite_found
+        parameters:
+          test_data: *ev_esrp_to_chfe_invite_first
+          error: "FAILED -> ESRP did not send SIP INVITE to CHFE"
+
+  - name: "RQ_INTEROP_114"
+    variations: []
+    checks:
+      - name: "BCF sends 180 Ringing to OSP"
+        check: "is_data_present"
+        evidence:
+          - "bcf_to_osp_180_ringing"
+          - "esrp_to_bcf_180_ringing"
+        precondition:
+          $evidence: "esrp_to_bcf_180_ringing"
+          extract: "exists"
+        precondition_error: "NOT RUN -> No ESRP to BCF 180 Ringing found"
+        parameters:
+          test_data:
+            $evidence: "bcf_to_osp_180_ringing"
+            extract: "first"
+            optional: true
+          error: "FAILED -> BCF did not send 180 Ringing to OSP"
+      - name: "ESRP sends 180 Ringing to BCF"
+        check: "is_data_present"
+        evidence:
+          - "esrp_to_bcf_180_ringing"
+          - "chfe_to_esrp_180_ringing"
+        precondition:
+          $evidence: "chfe_to_esrp_180_ringing"
+          extract: "exists"
+        precondition_error: "NOT RUN -> No CHFE to ESRP 180 Ringing found"
+        parameters:
+          test_data:
+            $evidence: "esrp_to_bcf_180_ringing"
+            extract: "first"
+            optional: true
+          error: "FAILED -> ESRP did not send 180 Ringing to BCF"
+      - name: "CHFE sends 180 Ringing to ESRP"
+        check: "is_data_present"
+        evidence:
+          - "chfe_to_esrp_180_ringing"
+          - "esrp_to_chfe_invite"
+        precondition: *require_esrp_to_chfe_invite
+        precondition_error: *err_no_esrp_to_chfe_sip_invite_found
+        parameters:
+          test_data:
+            $evidence: "chfe_to_esrp_180_ringing"
+            extract: "first"
+            optional: true
+          error: "FAILED -> CHFE did not send 180 Ringing to ESRP"
+
+  - name: "RQ_INTEROP_118"
+    variations: []
+    checks:
+      - name: "CHFE sends 200 OK to ESRP"
+        check: "is_data_present"
+        evidence:
+          - "chfe_to_esrp_200_ok"
+          - "esrp_to_chfe_invite"
+        precondition: *require_esrp_to_chfe_invite
+        precondition_error: *err_no_esrp_to_chfe_sip_invite_found
+        parameters:
+          test_data:
+            $evidence: "chfe_to_esrp_200_ok"
+            extract: "first"
+            optional: true
+          error: "FAILED -> CHFE did not sends 200 OK to ESRP"
+  - name: "RQ_INTEROP_120"
+    variations: []
+
+  - name: "RQ_INTEROP_122"
+    variations: []
+    checks:
+      - name: "ESRP sends 200 OK to BCF"
+        check: "is_data_present"
+        evidence:
+          - "esrp_to_bcf_200_ok"
+          - "chfe_to_esrp_200_ok"
+        precondition:
+          $evidence: "chfe_to_esrp_200_ok"
+          extract: "exists"
+        precondition_error: "NOT RUN -> No CHFE to ESRP 200 OK found"
+        parameters:
+          test_data:
+            $evidence: "esrp_to_bcf_200_ok"
+            extract: "first"
+            optional: true
+          error: "FAILED -> ESRP did not sends 200 OK to BCF"
+
+  - name: "RQ_INTEROP_123"
+    variations: []
+    checks:
+      - name: "BCF sends 200 OK to OSP"
+        check: "is_data_present"
+        evidence:
+          - "bcf_to_osp_200_ok"
+          - "esrp_to_bcf_200_ok"
+        precondition:
+          $evidence: "esrp_to_bcf_200_ok"
+          extract: "exists"
+        precondition_error: "NOT RUN -> No ESRP to BCF 200 OK found"
+        parameters:
+          test_data:
+            $evidence: "bcf_to_osp_200_ok"
+            extract: "first"
+            optional: true
+          error: "FAILED -> BCF did not sends 200 OK to OSP"
+  - name: "RQ_INTEROP_124"
+    variations: []
+
+  - name: "RQ_INTEROP_125"
+    variations: []
+    checks:
+      - name: "OSP sends ACK to BCF"
+        check: "is_data_present"
+        evidence:
+          - "osp_to_bcf_ack"
+          - "bcf_to_osp_200_ok"
+        precondition:
+          $evidence: "bcf_to_osp_200_ok"
+          extract: "exists"
+        precondition_error: "NOT RUN -> No BCF to OSP 200 OK found"
+        parameters:
+          test_data:
+            $evidence: "osp_to_bcf_ack"
+            extract: "first"
+            optional: true
+          error: "FAILED -> OSP did not send ACK to BCF"
+  - name: "RQ_INTEROP_126"
+    variations: []
+
+  - name: "RQ_INTEROP_128"
+    variations: []
+    checks:
+      - name: "BCF sends ACK to ESRP"
+        check: "is_data_present"
+        evidence:
+          - "bcf_to_esrp_ack"
+          - "osp_to_bcf_ack"
+        precondition:
+          $evidence: "osp_to_bcf_ack"
+          extract: "exists"
+        precondition_error: "NOT RUN -> No OSP to BCF ACK found"
+        parameters:
+          test_data:
+            $evidence: "bcf_to_esrp_ack"
+            extract: "first"
+            optional: true
+          error: "FAILED -> BCF did not send ACK to ESRP"
+  - name: "RQ_INTEROP_129"
+    variations: []
+
+  - name: "RQ_INTEROP_131"
+    variations: []
+    checks:
+      - name: "ESRP sends ACK to CHFE"
+        check: "is_data_present"
+        evidence:
+          - "esrp_to_chfe_ack"
+          - "bcf_to_esrp_ack"
+        precondition:
+          $evidence: "bcf_to_esrp_ack"
+          extract: "exists"
+        precondition_error: "NOT RUN -> No BCF to ESRP ACK found"
+        parameters:
+          test_data:
+            $evidence: "esrp_to_chfe_ack"
+            extract: "first"
+            optional: true
+          error: "FAILED -> ESRP did not send ACK to CHFE"
+  - name: "RQ_INTEROP_132"
+    variations: []
+
+  - name: "RQ_INTEROP_133"
+    variations: []
+    checks:
+      - name: "CHFE sends POST locationRequest to LIS"
+        check: "is_data_present"
+        evidence:
+          - "chfe_to_lis_http"
+          - "esrp_to_chfe_invite"
+        prep_steps:
+          - *select_chfe_held_request
+        precondition: *require_esrp_to_chfe_invite
+        precondition_error: *err_no_esrp_to_chfe_sip_invite_found
+        parameters:
+          test_data: "var.chfe_held_request"
+          error: "FAILED -> CHFE did not send POST locationRequest to LIS"
+      - name: "Validate CHFE contains OSP information"
+        check: "validate_held_request_geolocation"
+        evidence:
+          - "chfe_to_lis_http"
+          - "esrp_to_chfe_invite"
+        prep_steps:
+          - *select_chfe_held_request
+          - *extract_chfe_held_uri
+          - *extract_esrp_to_chfe_invite_raw_geolocation
+        precondition: *require_chfe_held_request
+        precondition_error: *err_no_chfe_to_lis_locationrequest_found
+        parameters:
+          request_uri: "var.chfe_held_uri"
+          geolocation: "var.esrp_to_chfe_invite_geolocation"
+      - name: "Validate CHFE send valid locationRequest data"
+        check: "validate_held_location_request_xml"
+        evidence: "chfe_to_lis_http"
+        prep_steps:
+          - *select_chfe_held_request
+          - *extract_chfe_held_request_xml
+        precondition: *require_chfe_held_request
+        precondition_error: *err_no_chfe_to_lis_locationrequest_found
+        parameters:
+          xml_body: "var.chfe_held_request_xml"
+      - name: "LIS sends 200 OK locationResponse to CHFE"
+        check: "validate_response_code_class"
+        evidence:
+          - "chfe_to_lis_http"
+          - "lis_to_chfe_http"
+        prep_steps:
+          - *select_chfe_held_request
+          - *select_chfe_held_response
+          - *extract_chfe_held_status
+        precondition: *require_chfe_held_request
+        precondition_error: *err_no_chfe_to_lis_locationrequest_found
+        parameters:
+          expected_response_code_class: *http_success_class
+          response_code: "var.chfe_held_status"
+      - name: "Validate LIS locationResponse to CHFE"
+        check: "validate_held_location_response_xml"
+        evidence:
+          - "chfe_to_lis_http"
+          - "lis_to_chfe_http"
+        prep_steps:
+          - *select_chfe_held_request
+          - *select_chfe_held_response
+          - *extract_chfe_held_response_xml
+        precondition:
+          $result: "var.chfe_held_response"
+          operator: "not_empty"
+        precondition_error: "NOT RUN -> No LIS locationResponse to CHFE found"
+        parameters:
+          xml_body: "var.chfe_held_response_xml"
+
+  - name: "RQ_INTEROP_137"
+    variations: []
+    checks:
+      - name: "Media stream established between OSP and BCF"
+        check: "is_data_present"
+        evidence:
+          - "osp_bcf_media"
+          - "esrp_to_chfe_ack"
+        prep_steps:
+          - *sum_osp_bcf_media_lengths
+          - *compare_osp_bcf_media_length
+        precondition: *require_esrp_to_chfe_ack
+        precondition_error: *err_no_esrp_to_chfe_ack_found
+        parameters:
+          test_data: "var.osp_bcf_media_valid"
+          error: "FAILED -> No bidirectional media stream found between OSP and BCF"
+  - name: "RQ_INTEROP_138"
+    variations: []
+
+  - name: "RQ_INTEROP_141"
+    variations: []
+    checks:
+      # --- BCF INVITE ---
+      - name: "BCF INVITE: Route header added on top"
+        check: "test_adding_header_field_on_top_of_its_section"
+        evidence:
+          - "osp_to_bcf_invite"
+          - "bcf_to_esrp_invite"
+        precondition: *require_bcf_to_esrp_invite
+        precondition_error: *err_no_bcf_to_esrp_invite_found
+        parameters:
+          stimulus: *ev_osp_to_bcf_invite_first
+          output: *ev_bcf_to_esrp_invite_first
+          header_field_name: "Route"
+      - name: "BCF INVITE: Via header added on top"
+        check: "test_adding_header_field_on_top_of_its_section"
+        evidence:
+          - "osp_to_bcf_invite"
+          - "bcf_to_esrp_invite"
+        precondition: *require_bcf_to_esrp_invite
+        precondition_error: *err_no_bcf_to_esrp_invite_found
+        parameters:
+          stimulus: *ev_osp_to_bcf_invite_first
+          output: *ev_bcf_to_esrp_invite_first
+          header_field_name: "Via"
+      - name: "BCF INVITE: Record-Route header added on top"
+        check: "test_adding_header_field_on_top_of_its_section"
+        evidence:
+          - "osp_to_bcf_invite"
+          - "bcf_to_esrp_invite"
+        precondition: *require_bcf_to_esrp_invite
+        precondition_error: *err_no_bcf_to_esrp_invite_found
+        parameters:
+          stimulus: *ev_osp_to_bcf_invite_first
+          output: *ev_bcf_to_esrp_invite_first
+          header_field_name: "Record-Route"
+      - name: "BCF INVITE: out messages headers preserved"
+        check: "test_all_header_fields_are_same"
+        evidence:
+          - "osp_to_bcf_invite"
+          - "bcf_to_esrp_invite"
+        precondition: *require_bcf_to_esrp_invite
+        precondition_error: *err_no_bcf_to_esrp_invite_found
+        parameters:
+          messages:
+            - *ev_osp_to_bcf_invite_first
+            - *ev_bcf_to_esrp_invite_first
+          exception_headers: *bcf_header_exceptions
+          message_descriptions_list:
+            - "OSP to BCF INVITE"
+            - "BCF to ESRP INVITE"
+      - name: "BCF INVITE: 'To' header values preserved"
+        check: "test_header_unchanged_if_equals"
+        evidence:
+          - "osp_to_bcf_invite"
+          - "bcf_to_esrp_invite"
+        precondition: *require_bcf_to_esrp_invite
+        precondition_error: *err_no_bcf_to_esrp_invite_found
+        parameters:
+          stimulus_value:
+            $evidence: "osp_to_bcf_invite"
+            extract: "sip_header"
+            header: "To"
+            optional: true
+          output_values:
+            - *ev_bcf_to_esrp_invite_sip_header_to
+          expected_value: *sos_service_urn
+      - name: "BCF INVITE: 'From' header values preserved"
+        check: "test_from_unchanged_if_valid_verstat"
+        evidence:
+          - "osp_to_bcf_invite"
+          - "bcf_to_esrp_invite"
+        precondition: *require_bcf_to_esrp_invite
+        precondition_error: *err_no_bcf_to_esrp_invite_found
+        parameters:
+          stimulus:
+            $evidence: "osp_to_bcf_invite"
+            extract: "sip_header"
+            header: "From"
+            optional: true
+          outputs:
+            - $evidence: "bcf_to_esrp_invite"
+              extract: "sip_header"
+              header: "From"
+              optional: true
+          message_descriptions_list:
+            - "BCF to ESRP INVITE"
+      - name: "BCF INVITE: 'Request URI' header values preserved"
+        check: "test_header_unchanged_if_equals"
+        evidence:
+          - "osp_to_bcf_invite"
+          - "bcf_to_esrp_invite"
+        precondition: *require_bcf_to_esrp_invite
+        precondition_error: *err_no_bcf_to_esrp_invite_found
+        parameters:
+          stimulus_value:
+            $evidence: "osp_to_bcf_invite"
+            extract: "sip_field"
+            field: "r_uri"
+            optional: true
+          output_values:
+            - *ev_bcf_to_esrp_invite_sip_field_r_uri
+          expected_value: *sos_service_urn
+      - name: "BCF INVITE: 'Resource-Priority' header values preserved"
+        check: "test_resource_priority_unchanged_if_valid"
+        evidence:
+          - "osp_to_bcf_invite"
+          - "bcf_to_esrp_invite"
+        precondition: *require_bcf_to_esrp_invite
+        precondition_error: *err_no_bcf_to_esrp_invite_found
+        parameters:
+          stimulus_rp:
+            $evidence: "osp_to_bcf_invite"
+            extract: "sip_header"
+            header: "Resource-Priority"
+            optional: true
+          outputs:
+            - *ev_bcf_to_esrp_invite_sip_header_resource_priority
+          message_descriptions_list:
+            - "BCF to ESRP INVITE"
+      - name: "BCF INVITE: out messages body preserved except SDP"
+        check: "validate_non_sdp_bodies_preserved"
+        evidence:
+          - "osp_to_bcf_invite"
+          - "bcf_to_esrp_invite"
+        precondition: *require_bcf_to_esrp_invite
+        precondition_error: *err_no_bcf_to_esrp_invite_found
+        parameters:
+          stimulus_message_body_list:
+            $evidence: "osp_to_bcf_invite"
+            extract: "sip_body"
+            optional: true
+          output_message_body_list: *ev_bcf_to_esrp_invite_sip_body
+      - name: "BCF INVITE: To header set to urn:service:sos"
+        check: "test_urn_service_sos_in_to_header_field"
+        evidence: "bcf_to_esrp_invite"
+        precondition: *require_bcf_to_esrp_invite
+        precondition_error: *err_no_bcf_to_esrp_invite_found
+        parameters:
+          output: *ev_bcf_to_esrp_invite_first
+      - name: "BCF INVITE: Request-URI set to urn:service:sos"
+        check: "test_urn_service_sos_in_request_uri"
+        evidence: "bcf_to_esrp_invite"
+        precondition: *require_bcf_to_esrp_invite
+        precondition_error: *err_no_bcf_to_esrp_invite_found
+        parameters:
+          output: *ev_bcf_to_esrp_invite_first
+      - name: "BCF INVITE: Call-Info contains Emergency Call Identifier (CallId)"
+        check: "test_if_parameter_has_expected_value"
+        evidence: "bcf_to_esrp_invite"
+        precondition: *require_bcf_to_esrp_invite
+        precondition_error: *err_no_bcf_to_esrp_invite_found
+        parameters:
+          parameter_name: "Call-Info purpose=CallId"
+          parameter_value: *ev_bcf_to_esrp_invite_sip_call_info_emergency_callid
+          expected_value: "urn:emergency:uid:callid:"
+      - name: "BCF INVITE: Emergency Call Identifier URN"
+        check: "test_emergency_call_id_urn"
+        evidence: "bcf_to_esrp_invite"
+        precondition: *require_bcf_to_esrp_invite
+        precondition_error: *err_no_bcf_to_esrp_invite_found
+        parameters:
+          emergency_call_id_header: *ev_bcf_to_esrp_invite_sip_call_info_emergency_callid
+      - name: "BCF INVITE: Emergency Call Identifier String ID"
+        check: "test_emergency_call_id_string_id"
+        evidence: "bcf_to_esrp_invite"
+        precondition: *require_bcf_to_esrp_invite
+        precondition_error: *err_no_bcf_to_esrp_invite_found
+        parameters:
+          emergency_call_id_header: *ev_bcf_to_esrp_invite_sip_call_info_emergency_callid
+      - name: "BCF INVITE: Emergency Call Identifier FQDN"
+        check: "test_emergency_call_id_fqdn"
+        evidence: "bcf_to_esrp_invite"
+        precondition: *require_bcf_to_esrp_invite
+        precondition_error: *err_no_bcf_to_esrp_invite_found
+        parameters:
+          emergency_call_id_header: *ev_bcf_to_esrp_invite_sip_call_info_emergency_callid
+      - name: "BCF INVITE: Call-Info contains Incident Tracking Identifier (IncidentId)"
+        check: "test_incident_tracking_id_urn"
+        evidence: "bcf_to_esrp_invite"
+        precondition: *require_bcf_to_esrp_invite
+        precondition_error: *err_no_bcf_to_esrp_invite_found
+        parameters:
+          incident_tracking_id_header: *ev_bcf_to_esrp_invite_sip_call_info_emergency_incidentid
+      - name: "BCF INVITE: Incident Tracking Identifier String ID"
+        check: "test_incident_tracking_id_string_id"
+        evidence: "bcf_to_esrp_invite"
+        precondition: *require_bcf_to_esrp_invite
+        precondition_error: *err_no_bcf_to_esrp_invite_found
+        parameters:
+          incident_tracking_id_header: *ev_bcf_to_esrp_invite_sip_call_info_emergency_incidentid
+      - name: "BCF INVITE: Incident Tracking Identifier FQDN"
+        check: "test_incident_tracking_id_fqdn"
+        evidence: "bcf_to_esrp_invite"
+        precondition: *require_bcf_to_esrp_invite
+        precondition_error: *err_no_bcf_to_esrp_invite_found
+        parameters:
+          incident_tracking_id_header: *ev_bcf_to_esrp_invite_sip_call_info_emergency_incidentid
+      - name: "BCF INVITE: Call-Info contains emergency-source"
+        check: "is_data_present"
+        evidence: "bcf_to_esrp_invite"
+        prep_steps:
+          - *extract_bcf_emergency_source_values
+        precondition: *require_bcf_to_esrp_invite
+        precondition_error: *err_no_bcf_to_esrp_invite_found
+        parameters:
+          test_data: "var.bcf_emergency_source_values"
+          error: "FAILED -> Call-Info purpose=emergency-source not found in BCF output"
+      - name: "BCF INVITE: Resource-Priority is esnet value"
+        check: "test_if_parameter_has_one_of_expected_values"
+        evidence: "bcf_to_esrp_invite"
+        precondition: *require_bcf_to_esrp_invite
+        precondition_error: *err_no_bcf_to_esrp_invite_found
+        parameters:
+          parameter_name: "Resource-Priority"
+          parameter_value: *ev_bcf_to_esrp_invite_sip_header_resource_priority
+          expected_values:
+            - "esnet.0"
+            - "esnet.1"
+            - "esnet.2"
+      - name: "BCF INVITE: 'Call-Info' was added with value pattern ALPHANUMERIC_UNIQUE_ID@BCF_FQDN with parameter
+          purpose=emergency-source"
+        check: "validate_bcf_and_source_id"
+        evidence:
+          - "osp_to_bcf_invite"
+          - "bcf_to_esrp_invite"
+        prep_steps:
+          - *extract_bcf_emergency_source_values
+        precondition: *require_bcf_to_esrp_invite
+        precondition_error: *err_no_bcf_to_esrp_invite_found
+        parameters:
+          stimulus_messages: *ev_osp_to_bcf_invite_first
+          bcf_output_messages: *ev_bcf_to_esrp_invite_first
+          source_id_list: "var.bcf_emergency_source_values"
+      - name: "BCF INVITE: 'Contact' header field must be changed to SIP URI with the BCF FQDN/IP"
+        check: "validate_contact_header_field"
+        evidence: "bcf_to_esrp_invite"
+        precondition: *require_bcf_to_esrp_invite
+        precondition_error: *err_no_bcf_to_esrp_invite_found
+        parameters:
+          contact:
+            $evidence: "bcf_to_esrp_invite"
+            extract: "sip_header"
+            header: "Contact"
+            optional: true
+          sip_uri: *ev_bcf_to_esrp_invite_sip_field_r_uri
+          bcf_fqdn_or_ip: *if_bcf_esrp_fqdn_and_ip
+      - name: "BCF INVITE: SDP message body must be changed to anchor media"
+        check: "validate_sdp_media_message_body"
+        evidence: "bcf_to_esrp_invite"
+        precondition: *require_bcf_to_esrp_invite
+        precondition_error: *err_no_bcf_to_esrp_invite_found
+        parameters:
+          media_data: *ev_bcf_to_esrp_invite_sip_body
+          bcf_fqdn_or_ip: *if_bcf_esrp_fqdn_and_ip
+      - name: "BCF INVITE: Geolocation present"
+        check: "test_geolocation_is_valid"
+        evidence: "bcf_to_esrp_invite"
+        precondition: *require_bcf_to_esrp_invite
+        precondition_error: *err_no_bcf_to_esrp_invite_found
+        parameters:
+          message_data:
+            $evidence: "bcf_to_esrp_invite"
+            extract: "geolocation_data"
+            optional: true
+      # --- BCF BYE ---
+      - name: "BCF BYE: Route header added on top"
+        check: "test_adding_header_field_on_top_of_its_section"
+        evidence:
+          - "osp_to_bcf_bye"
+          - "bcf_to_esrp_bye"
+        precondition: *require_osp_to_bcf_bye
+        precondition_error: *err_no_osp_to_bcf_bye_message_found
+        parameters:
+          stimulus: *ev_osp_to_bcf_bye_first
+          output: *ev_bcf_to_esrp_bye_first
+          header_field_name: "Route"
+      - name: "BCF BYE: Via header added on top"
+        check: "test_adding_header_field_on_top_of_its_section"
+        evidence:
+          - "osp_to_bcf_bye"
+          - "bcf_to_esrp_bye"
+        precondition: *require_osp_to_bcf_bye
+        precondition_error: *err_no_osp_to_bcf_bye_message_found
+        parameters:
+          stimulus: *ev_osp_to_bcf_bye_first
+          output: *ev_bcf_to_esrp_bye_first
+          header_field_name: "Via"
+      - name: "BCF BYE: Record-Route header added on top"
+        check: "test_adding_header_field_on_top_of_its_section"
+        evidence:
+          - "osp_to_bcf_bye"
+          - "bcf_to_esrp_bye"
+        precondition: *require_osp_to_bcf_bye
+        precondition_error: *err_no_osp_to_bcf_bye_message_found
+        parameters:
+          stimulus: *ev_osp_to_bcf_bye_first
+          output: *ev_bcf_to_esrp_bye_first
+          header_field_name: "Record-Route"
+      - name: "BCF BYE: out messages headers preserved"
+        check: "test_all_header_fields_are_same"
+        evidence:
+          - "osp_to_bcf_bye"
+          - "bcf_to_esrp_bye"
+        precondition: *require_osp_to_bcf_bye
+        precondition_error: *err_no_osp_to_bcf_bye_message_found
+        parameters:
+          messages:
+            - *ev_osp_to_bcf_bye_first
+            - *ev_bcf_to_esrp_bye_first
+          exception_headers: *bcf_header_exceptions
+          message_descriptions_list:
+            - "OSP to BCF BYE"
+            - "BCF to ESRP BYE"
+      - name: "BCF BYE: 'To' header values preserved"
+        check: "test_header_unchanged_if_equals"
+        evidence:
+          - "osp_to_bcf_bye"
+          - "bcf_to_esrp_bye"
+        precondition: *require_osp_to_bcf_bye
+        precondition_error: *err_no_osp_to_bcf_bye_message_found
+        parameters:
+          stimulus_value:
+            $evidence: "osp_to_bcf_bye"
+            extract: "sip_header"
+            header: "To"
+            optional: true
+          output_values:
+            - *ev_bcf_to_esrp_bye_sip_header_to
+          expected_value: *sos_service_urn
+      - name: "BCF BYE: 'From' header values preserved"
+        check: "test_from_unchanged_if_valid_verstat"
+        evidence:
+          - "osp_to_bcf_bye"
+          - "bcf_to_esrp_bye"
+        precondition: *require_osp_to_bcf_bye
+        precondition_error: *err_no_osp_to_bcf_bye_message_found
+        parameters:
+          stimulus:
+            $evidence: "osp_to_bcf_bye"
+            extract: "sip_header"
+            header: "From"
+            optional: true
+          outputs:
+            - $evidence: "bcf_to_esrp_bye"
+              extract: "sip_header"
+              header: "From"
+              optional: true
+          message_descriptions_list:
+            - "BCF to ESRP BYE"
+      - name: "BCF BYE: 'Request URI' header values preserved"
+        check: "test_header_unchanged_if_equals"
+        evidence:
+          - "osp_to_bcf_bye"
+          - "bcf_to_esrp_bye"
+        precondition: *require_osp_to_bcf_bye
+        precondition_error: *err_no_osp_to_bcf_bye_message_found
+        parameters:
+          stimulus_value:
+            $evidence: "osp_to_bcf_bye"
+            extract: "sip_field"
+            field: "r_uri"
+            optional: true
+          output_values:
+            - *ev_bcf_to_esrp_bye_sip_field_r_uri
+          expected_value: *sos_service_urn
+      - name: "BCF BYE: 'Resource-Priority' header values preserved"
+        check: "test_resource_priority_unchanged_if_valid"
+        evidence:
+          - "osp_to_bcf_bye"
+          - "bcf_to_esrp_bye"
+        precondition: *require_osp_to_bcf_bye
+        precondition_error: *err_no_osp_to_bcf_bye_message_found
+        parameters:
+          stimulus_rp:
+            $evidence: "osp_to_bcf_bye"
+            extract: "sip_header"
+            header: "Resource-Priority"
+            optional: true
+          outputs:
+            - *ev_bcf_to_esrp_bye_sip_header_resource_priority
+          message_descriptions_list:
+            - "BCF to ESRP BYE"
+      # --- ESRP INVITE ---
+      - name: "ESRP INVITE: Route header added on top"
+        check: "test_adding_header_field_on_top_of_its_section"
+        evidence:
+          - "bcf_to_esrp_invite"
+          - "esrp_to_chfe_invite"
+        parameters:
+          stimulus: *ev_bcf_to_esrp_invite_first
+          output: *ev_esrp_to_chfe_invite_first
+          header_field_name: "Route"
+      - name: "ESRP INVITE: Via header added on top"
+        check: "test_adding_header_field_on_top_of_its_section"
+        evidence:
+          - "bcf_to_esrp_invite"
+          - "esrp_to_chfe_invite"
+        parameters:
+          stimulus: *ev_bcf_to_esrp_invite_first
+          output: *ev_esrp_to_chfe_invite_first
+          header_field_name: "Via"
+      - name: "ESRP INVITE: Record-Route header added on top"
+        check: "test_adding_header_field_on_top_of_its_section"
+        evidence:
+          - "bcf_to_esrp_invite"
+          - "esrp_to_chfe_invite"
+        parameters:
+          stimulus: *ev_bcf_to_esrp_invite_first
+          output: *ev_esrp_to_chfe_invite_first
+          header_field_name: "Record-Route"
+      - name: "ESRP INVITE: Non-variable headers preserved"
+        check: "test_all_header_fields_are_same"
+        evidence:
+          - "bcf_to_esrp_invite"
+          - "esrp_to_chfe_invite"
+        parameters:
+          messages:
+            - *ev_bcf_to_esrp_invite_first
+            - *ev_esrp_to_chfe_invite_first
+          exception_headers: *esrp_header_exceptions
+          message_descriptions_list:
+            - "BCF to ESRP INVITE"
+            - "ESRP to CHFE INVITE"
+      - name: "ESRP INVITE: 'To' header values preserved"
+        check: "test_header_unchanged_if_equals"
+        evidence:
+          - "bcf_to_esrp_invite"
+          - "esrp_to_chfe_invite"
+        parameters:
+          stimulus_value: *ev_bcf_to_esrp_invite_sip_header_to
+          output_values:
+            - $evidence: "esrp_to_chfe_invite"
+              extract: "sip_header"
+              header: "To"
+              optional: true
+          expected_value: *sos_service_urn
+      - name: "ESRP INVITE: 'Request URI' header values preserved"
+        check: "test_header_unchanged_if_equals"
+        evidence:
+          - "bcf_to_esrp_invite"
+          - "esrp_to_chfe_invite"
+        parameters:
+          stimulus_value: *ev_bcf_to_esrp_invite_sip_field_r_uri
+          output_values:
+            - $evidence: "esrp_to_chfe_invite"
+              extract: "sip_field"
+              field: "r_uri"
+              optional: true
+          expected_value: *sos_service_urn
+      - name: "ESRP INVITE: 'Resource-Priority' header values preserved"
+        check: "test_resource_priority_unchanged_if_valid"
+        evidence:
+          - "bcf_to_esrp_invite"
+          - "esrp_to_chfe_invite"
+        parameters:
+          stimulus_rp: *ev_bcf_to_esrp_invite_sip_header_resource_priority
+          outputs:
+            - $evidence: "esrp_to_chfe_invite"
+              extract: "sip_header"
+              header: "Resource-Priority"
+              optional: true
+          message_descriptions_list:
+            - "ESRP to CHFE INVITE"
+      - name: "ESRP INVITE: To header remains urn:service:sos"
+        check: "test_urn_service_sos_in_to_header_field"
+        evidence: "esrp_to_chfe_invite"
+        parameters:
+          output: *ev_esrp_to_chfe_invite_first
+      - name: "ESRP INVITE: Request-URI remains urn:service:sos"
+        check: "test_urn_service_sos_in_request_uri"
+        evidence: "esrp_to_chfe_invite"
+        parameters:
+          output: *ev_esrp_to_chfe_invite_first
+      - name: "ESRP INVITE: Emergency Call Identifier (CallId) preserved from BCF"
+        check: "is_test_data_the_same"
+        evidence:
+          - "bcf_to_esrp_invite"
+          - "esrp_to_chfe_invite"
+        parameters:
+          expected_data: *ev_bcf_to_esrp_invite_sip_call_info_emergency_callid
+          actual_data: *ev_esrp_to_chfe_invite_sip_call_info_emergency_callid
+          error: "Call-Info purpose=CallId changed by ESRP"
+      - name: "ESRP INVITE: Emergency Call Identifier URN"
+        check: "test_emergency_call_id_urn"
+        evidence: "esrp_to_chfe_invite"
+        parameters:
+          emergency_call_id_header: *ev_esrp_to_chfe_invite_sip_call_info_emergency_callid
+      - name: "ESRP INVITE: Emergency Call Identifier String ID"
+        check: "test_emergency_call_id_string_id"
+        evidence: "esrp_to_chfe_invite"
+        parameters:
+          emergency_call_id_header: *ev_esrp_to_chfe_invite_sip_call_info_emergency_callid
+      - name: "ESRP INVITE: Emergency Call Identifier FQDN"
+        check: "test_emergency_call_id_fqdn"
+        evidence: "esrp_to_chfe_invite"
+        parameters:
+          emergency_call_id_header: *ev_esrp_to_chfe_invite_sip_call_info_emergency_callid
+      - name: "ESRP INVITE: Incident Tracking Identifier (IncidentId) preserved from BCF"
+        check: "is_test_data_the_same"
+        evidence:
+          - "bcf_to_esrp_invite"
+          - "esrp_to_chfe_invite"
+        parameters:
+          expected_data: *ev_bcf_to_esrp_invite_sip_call_info_emergency_incidentid
+          actual_data:
+            $evidence: "esrp_to_chfe_invite"
+            extract: "sip_call_info"
+            purpose: "purpose=emergency-IncidentId"
+            optional: true
+          error: "Call-Info purpose=IncidentId changed by ESRP"
+      - name: "ESRP INVITE: Geolocation present"
+        check: "test_geolocation_is_valid"
+        evidence: "esrp_to_chfe_invite"
+        parameters:
+          message_data:
+            $evidence: "esrp_to_chfe_invite"
+            extract: "geolocation_data"
+            optional: true
+      # --- ESRP BYE ---
+      - name: "ESRP BYE: Route header added on top"
+        check: "test_adding_header_field_on_top_of_its_section"
+        evidence:
+          - "bcf_to_esrp_bye"
+          - "esrp_to_chfe_bye"
+        precondition: *require_bcf_to_esrp_bye
+        precondition_error: *err_no_bcf_to_esrp_bye_message_found
+        parameters:
+          stimulus: *ev_bcf_to_esrp_bye_first
+          output: *ev_esrp_to_chfe_bye_first
+          header_field_name: "Route"
+      - name: "ESRP BYE: Via header added on top"
+        check: "test_adding_header_field_on_top_of_its_section"
+        evidence:
+          - "bcf_to_esrp_bye"
+          - "esrp_to_chfe_bye"
+        precondition: *require_bcf_to_esrp_bye
+        precondition_error: *err_no_bcf_to_esrp_bye_message_found
+        parameters:
+          stimulus: *ev_bcf_to_esrp_bye_first
+          output: *ev_esrp_to_chfe_bye_first
+          header_field_name: "Via"
+      - name: "ESRP BYE: Record-Route header added on top"
+        check: "test_adding_header_field_on_top_of_its_section"
+        evidence:
+          - "bcf_to_esrp_bye"
+          - "esrp_to_chfe_bye"
+        precondition: *require_bcf_to_esrp_bye
+        precondition_error: *err_no_bcf_to_esrp_bye_message_found
+        parameters:
+          stimulus: *ev_bcf_to_esrp_bye_first
+          output: *ev_esrp_to_chfe_bye_first
+          header_field_name: "Record-Route"
+      - name: "ESRP BYE: Non-variable headers preserved"
+        check: "test_all_header_fields_are_same"
+        evidence:
+          - "bcf_to_esrp_bye"
+          - "esrp_to_chfe_bye"
+        precondition: *require_bcf_to_esrp_bye
+        precondition_error: *err_no_bcf_to_esrp_bye_message_found
+        parameters:
+          messages:
+            - *ev_bcf_to_esrp_bye_first
+            - *ev_esrp_to_chfe_bye_first
+          exception_headers: *esrp_header_exceptions
+          message_descriptions_list:
+            - "BCF to ESRP BYE"
+            - "ESRP to CHFE BYE"
+      - name: "ESRP BYE: 'To' header values preserved"
+        check: "test_header_unchanged_if_equals"
+        evidence:
+          - "bcf_to_esrp_bye"
+          - "esrp_to_chfe_bye"
+        precondition: *require_bcf_to_esrp_bye
+        precondition_error: *err_no_bcf_to_esrp_bye_message_found
+        parameters:
+          stimulus_value: *ev_bcf_to_esrp_bye_sip_header_to
+          output_values:
+            - $evidence: "esrp_to_chfe_bye"
+              extract: "sip_header"
+              header: "To"
+              optional: true
+          expected_value: *sos_service_urn
+      - name: "ESRP BYE: 'Request URI' header values preserved"
+        check: "test_header_unchanged_if_equals"
+        evidence:
+          - "bcf_to_esrp_bye"
+          - "esrp_to_chfe_bye"
+        precondition: *require_bcf_to_esrp_bye
+        precondition_error: *err_no_bcf_to_esrp_bye_message_found
+        parameters:
+          stimulus_value: *ev_bcf_to_esrp_bye_sip_field_r_uri
+          output_values:
+            - $evidence: "esrp_to_chfe_bye"
+              extract: "sip_field"
+              field: "r_uri"
+              optional: true
+          expected_value: *sos_service_urn
+      - name: "ESRP BYE: 'Resource-Priority' header values preserved"
+        check: "test_resource_priority_unchanged_if_valid"
+        evidence:
+          - "bcf_to_esrp_bye"
+          - "esrp_to_chfe_bye"
+        precondition: *require_bcf_to_esrp_bye
+        precondition_error: *err_no_bcf_to_esrp_bye_message_found
+        parameters:
+          stimulus_rp: *ev_bcf_to_esrp_bye_sip_header_resource_priority
+          outputs:
+            - $evidence: "esrp_to_chfe_bye"
+              extract: "sip_header"
+              header: "Resource-Priority"
+              optional: true
+          message_descriptions_list:
+            - "ESRP to CHFE BYE"
+  - name: "RQ_INTEROP_142"
+    variations: []
+  - name: "RQ_INTEROP_145"
+    variations: []
+
+  - name: "RQ_INTEROP_151"
+    variations: []
+    checks:
+      - name: "Media stream established between BCF and CHFE"
+        check: "is_data_present"
+        evidence:
+          - "bcf_chfe_media"
+          - "esrp_to_chfe_ack"
+        prep_steps:
+          - *sum_bcf_chfe_media_lengths
+          - *compare_bcf_chfe_media_length
+        precondition: *require_esrp_to_chfe_ack
+        precondition_error: *err_no_esrp_to_chfe_ack_found
+        parameters:
+          test_data: "var.bcf_chfe_media_valid"
+          error: "FAILED -> No bidirectional media stream found between BCF and CHFE"
+  - name: "RQ_INTEROP_152"
+    variations: []
+  - name: "RQ_INTEROP_153"
+    variations: []
+  - name: "RQ_INTEROP_157"
+    variations: []
+  - name: "RQ_INTEROP_161"
+    variations: []

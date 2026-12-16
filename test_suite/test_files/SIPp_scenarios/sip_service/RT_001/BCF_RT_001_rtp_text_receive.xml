@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+<!--
+
+  BCF: receives the stimulus INVITE, then streams "RTT" as 3 individual
+  RTP Text (RFC 4103) packets (split=true, one char per packet,
+  payload_type=100, ts_step=160) to OSP's plain RTP listener at
+  [remote_ip]:16100.
+
+-->
+<scenario name="RT_001_BCF_RTP_TEXT_RECEIVE">
+  <recv></recv>
+  <media type="rtp_send_text" src_ip="[local_ip]" dst_ip="[peer_ip]" dst_port="16100" text="RTT" payload_type="100" ts_step="160" split="true"/>
+  <pause milliseconds="500"/>
+</scenario>
